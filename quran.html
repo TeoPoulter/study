@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalimāt — app mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EFE9DC; --page-ink:#3E4A45;
+  --s-bg:#F7F3EA; --surface:#FFFFFF; --ink:#20302B; --muted:#6E7D76;
+  --emerald:#14574A; --emerald-deep:#0E3B32; --emerald-soft:#E3EDE9;
+  --gold:#B8923A; --gold-soft:#F4EAD3; --line:#E4DDCC;
+  --good:#2E7D5B; --bad:#B0503C;
+  --shadow:0 18px 50px rgba(30,42,38,.18);
+}
+.dark{
+  --bg:#0A110E; --page-ink:#9FB0A8;
+  --s-bg:#0D1714; --surface:#152420; --ink:#EAE5D6; --muted:#8FA098;
+  --emerald:#2FA98C; --emerald-deep:#0B2C25; --emerald-soft:#1A2F29;
+  --gold:#D4B05E; --gold-soft:#2A2517; --line:#233731;
+  --good:#4CAF82; --bad:#D07A63;
+  --shadow:0 18px 50px rgba(0,0,0,.5);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--page-ink);font-family:'Inter',-apple-system,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 48px;transition:background .3s}
+.ar{font-family:'Amiri','Scheherazade New','Noto Naskh Arabic','Geeza Pro',serif;direction:rtl}
+.display{font-family:'Fraunces',Georgia,serif}
+
+.pagehead{text-align:center;margin-bottom:22px;max-width:640px}
+.pagehead h1{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:26px;color:var(--ink);letter-spacing:.2px}
+.dark .pagehead h1{color:#EAE5D6}
+.pagehead p{font-size:13.5px;margin-top:6px;line-height:1.55}
+.toolbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 24px;max-width:680px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:500;padding:7px 13px;border-radius:999px;cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--gold)}
+.chip.active{background:var(--emerald);border-color:var(--emerald);color:#F6F2E6}
+.chip.theme{background:var(--gold-soft);border-color:transparent}
+
+/* ---------- phone ---------- */
+.phone{width:392px;max-width:96vw;height:800px;background:var(--s-bg);border-radius:48px;box-shadow:var(--shadow),0 0 0 10px #1B211F,0 0 0 12px #3A423F;position:relative;overflow:hidden;transition:background .3s}
+.notch{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:118px;height:28px;background:#1B211F;border-radius:16px;z-index:60}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
+.screen.on{display:flex}
+.scroll{flex:1;overflow-y:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+
+/* pattern header */
+.hero{background:var(--emerald-deep);color:#EFE9D8;padding:64px 24px 24px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;opacity:.1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23D4B05E' stroke-width='1'%3E%3Cpath d='M28 4l6.4 17.6L52 28l-17.6 6.4L28 52l-6.4-17.6L4 28l17.6-6.4z'/%3E%3Ccircle cx='28' cy='28' r='7'/%3E%3C/g%3E%3C/svg%3E")}
+.hero>*{position:relative}
+
+/* home */
+.brandrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.brand{font-size:13px;letter-spacing:2.5px;text-transform:uppercase;color:#C9B896;font-weight:600}
+.brand .ar{letter-spacing:0;font-size:15px}
+.salam{font-family:'Fraunces',Georgia,serif;font-size:21px;margin-top:10px}
+.hero .sub{font-size:12.5px;color:#B9C7C0;margin-top:3px}
+
+.ringwrap{display:flex;flex-direction:column;align-items:center;padding:26px 0 6px}
+.ring{position:relative;width:196px;height:196px}
+.ring svg{transform:rotate(-90deg)}
+.ring .pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .pct b{font-family:'Fraunces',Georgia,serif;font-size:44px;font-weight:600;color:var(--ink);letter-spacing:-1px}
+.ring .pct b small{font-size:22px;color:var(--gold)}
+.ring .pct span{font-size:11px;color:var(--muted);text-align:center;max-width:130px;line-height:1.45;margin-top:4px}
+.homecards{padding:8px 20px 110px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.rowflex{display:flex;align-items:center;gap:14px}
+.statnum{font-family:'Fraunces',Georgia,serif;font-size:26px;font-weight:600;color:var(--ink)}
+.statlab{font-size:11.5px;color:var(--muted);line-height:1.4}
+.split{display:flex;gap:12px}
+.split .card{flex:1;min-width:0}
+.week{display:flex;gap:4px;margin-top:10px}
+.day{width:20px;height:20px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted);background:var(--emerald-soft);flex:none}
+.day.hit{background:var(--emerald);color:#F2EEDF}
+.day.today{box-shadow:inset 0 0 0 2px var(--gold)}
+.cta{display:block;width:100%;background:var(--emerald);color:#F6F2E6;border:none;border-radius:18px;padding:17px;font-size:15.5px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;text-align:center}
+.cta.gold{background:var(--gold);color:#231D0E}
+.cta.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.cta:active{transform:scale(.985)}
+.duecard{display:flex;align-items:center;justify-content:space-between}
+.duecard .n{font-family:'Fraunces',Georgia,serif;font-size:24px;color:var(--gold);font-weight:600}
+.minibtn{background:var(--gold-soft);color:var(--ink);border:none;border-radius:12px;padding:9px 15px;font-weight:600;font-size:12.5px;cursor:pointer;font-family:'Inter',sans-serif}
+
+/* nav */
+.nav{position:absolute;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--line);display:flex;padding:10px 8px 22px;z-index:50}
+.nav button{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--muted);cursor:pointer;font-family:'Inter',sans-serif;font-weight:500}
+.nav button.on{color:var(--emerald)}
+.dark .nav button.on{color:var(--gold)}
+.nav svg{width:22px;height:22px}
+
+/* lesson */
+.lessonhead{padding:60px 22px 12px;display:flex;align-items:center;gap:14px}
+.backbtn{background:var(--surface);border:1px solid var(--line);width:34px;height:34px;border-radius:12px;cursor:pointer;color:var(--ink);font-size:15px;display:flex;align-items:center;justify-content:center;flex:none}
+.lprog{flex:1}
+.lprog .t{font-size:12px;font-weight:600;color:var(--ink)}
+.lprog .bar{height:6px;background:var(--emerald-soft);border-radius:99px;margin-top:6px;overflow:hidden}
+.lprog .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--emerald),var(--gold));border-radius:99px;transition:width .4s}
+.wordstage{flex:1;display:flex;flex-direction:column;padding:6px 22px 24px;overflow-y:auto;scrollbar-width:none}
+.bigword{text-align:center;padding:26px 0 8px}
+.bigword .ar{font-size:64px;line-height:1.25;color:var(--ink);font-weight:700}
+.bigword .tl{font-size:15px;color:var(--gold);font-style:italic;font-family:'Fraunces',Georgia,serif;margin-top:2px}
+.bigword .mean{font-family:'Fraunces',Georgia,serif;font-size:23px;color:var(--ink);margin-top:8px;font-weight:600}
+.tagrow{display:flex;justify-content:center;gap:8px;margin:16px 0 4px;flex-wrap:wrap}
+.tag{font-size:11px;background:var(--emerald-soft);color:var(--emerald);padding:5px 11px;border-radius:99px;font-weight:600}
+.dark .tag{color:#8ED0BC}
+.tag.g{background:var(--gold-soft);color:#8A6B22}
+.dark .tag.g{color:var(--gold)}
+.versebox{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+.versebox .ar{font-size:24px;line-height:2.1;color:var(--ink);text-align:center;display:block}
+.versebox .hl{color:var(--gold);font-weight:700;background:var(--gold-soft);border-radius:6px;padding:0 4px}
+.versebox .tr{font-size:12.5px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.55;font-style:italic}
+.versebox .ref{font-size:10.5px;color:var(--gold);text-align:center;margin-top:7px;letter-spacing:1.2px;text-transform:uppercase;font-weight:600}
+.audiorow{display:flex;gap:10px;margin-top:14px}
+.audiorow button{flex:1;background:var(--emerald-soft);border:none;border-radius:13px;padding:11px;font-size:12.5px;font-weight:600;color:var(--emerald);cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px}
+.dark .audiorow button{color:#8ED0BC}
+.lessonfoot{padding:0 22px 30px}
+
+/* quiz */
+.qq{font-family:'Fraunces',Georgia,serif;font-size:20px;color:var(--ink);text-align:center;padding:18px 10px 6px;font-weight:600;line-height:1.4}
+.qq .ar{font-size:40px;display:block;margin-top:10px;font-weight:700}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.opt{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:15px 18px;font-size:15px;color:var(--ink);cursor:pointer;text-align:center;font-family:'Inter',sans-serif;font-weight:500;transition:all .15s}
+.opt .ar{font-size:26px}
+.opt:hover{border-color:var(--gold)}
+.opt.correct{background:var(--good);border-color:var(--good);color:#fff}
+.opt.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.dim{opacity:.45;pointer-events:none}
+.feedback{text-align:center;font-size:13px;margin-top:14px;min-height:20px;font-weight:600}
+.feedback.ok{color:var(--good)} .feedback.no{color:var(--bad)}
+
+/* complete */
+.celebrate{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 30px;text-align:center}
+.celebrate .star{font-size:52px;color:var(--gold)}
+.celebrate h2{font-family:'Fraunces',Georgia,serif;font-size:26px;color:var(--ink);margin-top:14px;font-weight:600}
+.celebrate .delta{font-family:'Fraunces',Georgia,serif;font-size:19px;color:var(--gold);margin-top:22px;font-weight:600}
+.celebrate p{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6;max-width:250px}
+.statrowc{display:flex;gap:12px;margin-top:26px;width:100%}
+.statrowc .card{flex:1;text-align:center}
+
+/* review */
+.srscard{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:34px 22px;text-align:center;margin-top:18px}
+.srscard .ar{font-size:56px;color:var(--ink);font-weight:700}
+.reveal{margin-top:16px}
+.grade{display:flex;gap:8px;margin-top:20px}
+.grade button{flex:1;border:none;border-radius:13px;padding:12px 4px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;color:#fff}
+.g1{background:#B0503C}.g2{background:#C08A3E}.g3{background:#2E7D5B}.g4{background:#14574A}
+.dark .g4{background:#2FA98C}
+.hint{font-size:11.5px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.5}
+
+/* words list */
+.listhead{padding:60px 22px 14px}
+.listhead h2{font-family:'Fraunces',Georgia,serif;font-size:24px;color:var(--ink);font-weight:600}
+.listhead p{font-size:12px;color:var(--muted);margin-top:3px}
+.grouplab{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);font-weight:700;padding:16px 22px 8px}
+.wrow{display:flex;align-items:center;gap:14px;padding:11px 22px;cursor:pointer;border-bottom:1px solid var(--line)}
+.wrow:hover{background:var(--surface)}
+.wrow .ar{font-size:27px;color:var(--ink);width:86px;text-align:right;font-weight:700;flex:none}
+.wrow .mid{flex:1;min-width:0}
+.wrow .tl{font-size:12px;color:var(--gold);font-style:italic;font-family:'Fraunces',Georgia,serif}
+.wrow .en{font-size:13px;color:var(--ink);font-weight:500}
+.wrow .badge{font-size:10px;color:var(--muted);text-align:right;flex:none}
+.wrow .badge b{display:block;font-size:11px;color:var(--emerald);font-weight:700}
+.dark .wrow .badge b{color:#8ED0BC}
+.wrow .state{width:8px;height:8px;border-radius:99px;flex:none}
+.st-done{background:var(--good)} .st-mid{background:var(--gold)} .st-new{background:var(--line)}
+
+/* intro overlay */
+.overlay{position:absolute;inset:0;background:rgba(14,26,22,.55);backdrop-filter:blur(3px);z-index:100;display:flex;align-items:flex-end}
+.sheet{background:var(--s-bg);border-radius:30px 30px 0 0;padding:30px 26px 40px;width:100%}
+.sheet h3{font-family:'Fraunces',Georgia,serif;font-size:21px;color:var(--ink);font-weight:600}
+.sheet p{font-size:13.5px;color:var(--muted);line-height:1.6;margin:10px 0 20px}
+.toast{position:absolute;bottom:105px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--s-bg);font-size:12px;padding:10px 18px;border-radius:99px;opacity:0;transition:all .3s;z-index:90;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.footnote{margin-top:26px;font-size:12px;max-width:560px;text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="pagehead">
+  <h1>Kalimāt <span class="ar">· كَلِمَات</span></h1>
+  <p>Clickable design mockup — serene &amp; elegant direction. Every number, word and verse below is real, computed from the Quranic corpus. Tap around inside the phone.</p>
+</div>
+<div class="toolbar">
+  <button class="chip active" data-go="home">Home</button>
+  <button class="chip" data-go="lesson">Word card</button>
+  <button class="chip" data-go="quiz">Quiz</button>
+  <button class="chip" data-go="complete">Lesson done</button>
+  <button class="chip" data-go="review">Review</button>
+  <button class="chip" data-go="words">Word list</button>
+  <button class="chip theme" id="themeBtn">◐ Dark mode</button>
+</div>
+
+<div class="phone" id="phone">
+  <div class="notch"></div>
+
+  <!-- HOME -->
+  <div class="screen on" id="scr-home">
+    <div class="scroll">
+      <div class="hero">
+        <div class="brandrow">
+          <span class="brand">Kalimāt</span>
+          <span class="brand ar">كَلِمَات</span>
+        </div>
+        <div class="salam">Good evening, Milan</div>
+        <div class="sub">Day 12 · Lesson 3 in progress</div>
+      </div>
+      <div class="ringwrap">
+        <div class="ring">
+          <svg width="196" height="196">
+            <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#B8923A"/><stop offset="100%" stop-color="#14574A"/>
+            </linearGradient></defs>
+            <circle cx="98" cy="98" r="86" fill="none" stroke="var(--emerald-soft)" stroke-width="13"/>
+            <circle id="ringArc" cx="98" cy="98" r="86" fill="none" stroke="url(#gg)" stroke-width="13" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35"/>
+          </svg>
+          <div class="pct"><b id="pctNum">0<small>%</small></b><span>of the Qur'an's words you can now recognize</span></div>
+        </div>
+      </div>
+      <div class="homecards">
+        <div class="split">
+          <div class="card">
+            <div class="statnum" style="color:var(--gold)">✦ 12</div>
+            <div class="statlab">day streak</div>
+            <div class="week">
+              <div class="day hit">M</div><div class="day hit">T</div><div class="day hit">W</div>
+              <div class="day hit">T</div><div class="day hit">F</div><div class="day hit">S</div>
+              <div class="day today">S</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="statnum">24<span style="font-size:15px;color:var(--muted)">/500</span></div>
+            <div class="statlab">words learned</div>
+            <div class="statlab" style="margin-top:9px">≈ <b>52,800</b> of 104,602 word occurrences</div>
+          </div>
+        </div>
+        <div class="card duecard">
+          <div>
+            <div class="n">14 due</div>
+            <div class="statlab">words ready for review</div>
+          </div>
+          <button class="minibtn" data-go="review">Review now</button>
+        </div>
+        <button class="cta" data-go="lesson">Continue — Lesson 3 · Faith &amp; Signs</button>
+      </div>
+    </div>
+    <div class="nav" data-navfor="home"></div>
+  </div>
+
+  <!-- LESSON WORD CARD -->
+  <div class="screen" id="scr-lesson">
+    <div class="lessonhead">
+      <button class="backbtn" data-go="home">‹</button>
+      <div class="lprog"><div class="t" id="lessonT">Lesson 3 · Faith &amp; Signs</div>
+        <div class="bar"><i id="lessonBar" style="width:45%"></i></div></div>
+    </div>
+    <div class="wordstage" id="wordStage"></div>
+    <div class="lessonfoot"><button class="cta" id="lessonNext">Continue</button></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="scr-quiz">
+    <div class="lessonhead">
+      <button class="backbtn" data-go="lesson">‹</button>
+      <div class="lprog"><div class="t">Lesson 3 · Check</div>
+        <div class="bar"><i id="quizBar" style="width:70%"></i></div></div>
+    </div>
+    <div class="wordstage" id="quizStage"></div>
+  </div>
+
+  <!-- COMPLETE -->
+  <div class="screen" id="scr-complete">
+    <div class="celebrate">
+      <div class="star">✦</div>
+      <h2>Lesson 3 complete</h2>
+      <p>Ten more words of the Qur'an are now yours.</p>
+      <div class="delta">+5.2% of the Qur'an unlocked</div>
+      <div class="statrowc">
+        <div class="card"><div class="statnum">30</div><div class="statlab">words learned</div></div>
+        <div class="card"><div class="statnum" style="color:var(--gold)">55.7%</div><div class="statlab">now recognizable</div></div>
+      </div>
+      <div style="width:100%;margin-top:26px;display:flex;flex-direction:column;gap:10px">
+        <button class="cta gold" data-go="home">Back to home</button>
+        <button class="cta ghost" data-go="words">See my words</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REVIEW -->
+  <div class="screen" id="scr-review">
+    <div class="lessonhead">
+      <button class="backbtn" data-go="home">‹</button>
+      <div class="lprog"><div class="t">Review · 14 due today</div>
+        <div class="bar"><i style="width:20%"></i></div></div>
+    </div>
+    <div class="wordstage">
+      <div class="srscard" id="srsCard">
+        <div class="ar">رَسُول</div>
+        <div class="reveal" id="srsReveal" style="display:none">
+          <div class="bigword" style="padding:6px 0 0">
+            <div class="tl" style="font-size:15px;color:var(--gold);font-style:italic;font-family:'Fraunces',Georgia,serif">rasūl</div>
+            <div class="mean" style="font-size:20px">messenger</div>
+          </div>
+        </div>
+        <button class="cta ghost" id="srsShow" style="margin-top:20px;padding:12px">Tap to reveal</button>
+        <div class="grade" id="srsGrade" style="display:none">
+          <button class="g1">Again</button><button class="g2">Hard</button>
+          <button class="g3">Good</button><button class="g4">Easy</button>
+        </div>
+      </div>
+      <div class="hint">Spaced repetition brings each word back just before you'd forget it — a few minutes a day keeps all 500 alive.</div>
+    </div>
+    <div class="nav" data-navfor="review"></div>
+  </div>
+
+  <!-- WORDS -->
+  <div class="screen" id="scr-words">
+    <div class="listhead">
+      <h2>Your words</h2>
+      <p>The 500 most frequent words, in order — learn them and the Qur'an opens up.</p>
+    </div>
+    <div class="scroll" id="wordList" style="padding-bottom:100px"></div>
+    <div class="nav" data-navfor="words"></div>
+  </div>
+
+  <!-- WORD DETAIL -->
+  <div class="screen" id="scr-detail">
+    <div class="lessonhead">
+      <button class="backbtn" data-go="words">‹</button>
+      <div class="lprog"><div class="t">Word detail</div><div class="bar"><i style="width:100%"></i></div></div>
+    </div>
+    <div class="wordstage" id="detailStage"></div>
+  </div>
+
+  <!-- intro overlay -->
+  <div class="overlay" id="overlay">
+    <div class="sheet">
+      <h3>This is a design mockup</h3>
+      <p>A feel for the real app: the serene direction, with genuine data — word frequencies from the Quranic corpus, real verses, and the honest "% of the Qur'an" metric. Buttons are tappable; nothing is saved.</p>
+      <button class="cta gold" id="startBtn">Explore</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<p class="footnote">Working title &amp; palette are placeholders — everything is changeable. The real app adds audio recitation on every word and verse, notifications, and offline use.</p>
+
+<script>
+const DATA = {
+ "total": 104602,
+ "totalWords": 77429,
+ "distinctLemmas": 4776,
+ "top500coverage": 86.4,
+ "lessons": [
+  {
+   "title": "First Keys",
+   "words": [
+    {
+     "ar": "و",
+     "tr": "wa-",
+     "en": "and",
+     "root": null,
+     "n": 9594,
+     "ex": {
+      "s": 103,
+      "a": 1,
+      "w": 1,
+      "text": "وَٱلْعَصْرِ",
+      "tr": "By time"
+     }
+    },
+    {
+     "ar": "ال",
+     "tr": "al-",
+     "en": "the",
+     "root": null,
+     "n": 8377,
+     "ex": {
+      "s": 103,
+      "a": 1,
+      "w": 1,
+      "text": "وَٱلْعَصْرِ",
+      "tr": "By time"
+     }
+    },
+    {
+     "ar": "ب",
+     "tr": "bi-",
+     "en": "with, by, in",
+     "root": null,
+     "n": 2544,
+     "ex": {
+      "s": 1,
+      "a": 1,
+      "w": 1,
+      "text": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+      "tr": "In the name of Allah, the Entirely Merciful, the Especially Merciful"
+     }
+    },
+    {
+     "ar": "ل",
+     "tr": "li-",
+     "en": "for, to",
+     "root": null,
+     "n": 4380,
+     "ex": {
+      "s": 94,
+      "a": 4,
+      "w": 2,
+      "text": "وَرَفَعْنَا لَكَ ذِكْرَكَ",
+      "tr": "And raised high for you your repute"
+     }
+    },
+    {
+     "ar": "مِن",
+     "tr": "min",
+     "en": "from, of",
+     "root": null,
+     "n": 3226,
+     "ex": {
+      "s": 114,
+      "a": 6,
+      "w": 1,
+      "text": "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ",
+      "tr": "From among the jinn and mankind"
+     }
+    },
+    {
+     "ar": "فِي",
+     "tr": "fī",
+     "en": "in",
+     "root": null,
+     "n": 1701,
+     "ex": {
+      "s": 103,
+      "a": 2,
+      "w": 3,
+      "text": "إِنَّ ٱلْإِنسَٰنَ لَفِي خُسْرٍ",
+      "tr": "Indeed, mankind is in loss"
+     }
+    },
+    {
+     "ar": "عَلَى",
+     "tr": "ʿalā",
+     "en": "on, upon",
+     "root": null,
+     "n": 1445,
+     "ex": {
+      "s": 36,
+      "a": 4,
+      "w": 1,
+      "text": "عَلَىٰ صِرَٰطٍ مُّسْتَقِيمٍ",
+      "tr": "On a straight path"
+     }
+    },
+    {
+     "ar": "إِلَى",
+     "tr": "ilā",
+     "en": "to, towards",
+     "root": null,
+     "n": 742,
+     "ex": {
+      "s": 94,
+      "a": 8,
+      "w": 1,
+      "text": "وَإِلَىٰ رَبِّكَ فَٱرْغَب",
+      "tr": "And to your Lord direct [your] longing"
+     }
+    },
+    {
+     "ar": "اللَّه",
+     "tr": "Allāh",
+     "en": "Allah, God",
+     "root": "أله",
+     "n": 2699,
+     "ex": {
+      "s": 112,
+      "a": 2,
+      "w": 1,
+      "text": "ٱللَّهُ ٱلصَّمَدُ",
+      "tr": "Allah, the Eternal Refuge"
+     }
+    },
+    {
+     "ar": "رَبّ",
+     "tr": "rabb",
+     "en": "Lord, Sustainer",
+     "root": "ربب",
+     "n": 975,
+     "ex": {
+      "s": 94,
+      "a": 8,
+      "w": 2,
+      "text": "وَإِلَىٰ رَبِّكَ فَٱرْغَب",
+      "tr": "And to your Lord direct [your] longing"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Said & Was",
+   "words": [
+    {
+     "ar": "قالَ",
+     "tr": "qāla",
+     "en": "he said",
+     "root": "قول",
+     "n": 1618,
+     "ex": {
+      "s": 112,
+      "a": 1,
+      "w": 1,
+      "text": "قُلْ هُوَ ٱللَّهُ أَحَدٌ",
+      "tr": "Say, \"He is Allah, [who is] One"
+     }
+    },
+    {
+     "ar": "كانَ",
+     "tr": "kāna",
+     "en": "he was",
+     "root": "كون",
+     "n": 1358,
+     "ex": {
+      "s": 112,
+      "a": 4,
+      "w": 2,
+      "text": "وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدُ",
+      "tr": "Nor is there to Him any equivalent"
+     }
+    },
+    {
+     "ar": "ما",
+     "tr": "mā",
+     "en": "what; not",
+     "root": null,
+     "n": 2565,
+     "ex": {
+      "s": 113,
+      "a": 2,
+      "w": 3,
+      "text": "مِن شَرِّ مَا خَلَقَ",
+      "tr": "From the evil of that which He created"
+     }
+    },
+    {
+     "ar": "لا",
+     "tr": "lā",
+     "en": "no, not",
+     "root": null,
+     "n": 1742,
+     "ex": {
+      "s": 37,
+      "a": 155,
+      "w": 1,
+      "text": "أَفَلَا تَذَكَّرُونَ",
+      "tr": "Then will you not be reminded"
+     }
+    },
+    {
+     "ar": "إِنّ",
+     "tr": "inna",
+     "en": "indeed, truly",
+     "root": null,
+     "n": 1682,
+     "ex": {
+      "s": 108,
+      "a": 1,
+      "w": 1,
+      "text": "إِنَّآ أَعْطَيْنَٰكَ ٱلْكَوْثَرَ",
+      "tr": "Indeed, We have granted you, [O Muhammad], al-Kawthar"
+     }
+    },
+    {
+     "ar": "الَّذِي",
+     "tr": "alladhī",
+     "en": "who, which",
+     "root": null,
+     "n": 1468,
+     "ex": {
+      "s": 94,
+      "a": 3,
+      "w": 1,
+      "text": "ٱلَّذِيٓ أَنقَضَ ظَهْرَكَ",
+      "tr": "Which had weighed upon your back"
+     }
+    },
+    {
+     "ar": "مَن",
+     "tr": "man",
+     "en": "who, whoever",
+     "root": null,
+     "n": 871,
+     "ex": {
+      "s": 74,
+      "a": 55,
+      "w": 1,
+      "text": "فَمَن شَآءَ ذَكَرَهُ",
+      "tr": "Then whoever wills will remember it"
+     }
+    },
+    {
+     "ar": "إِلّا",
+     "tr": "illā",
+     "en": "except",
+     "root": null,
+     "n": 659,
+     "ex": {
+      "s": 70,
+      "a": 22,
+      "w": 1,
+      "text": "إِلَّا ٱلْمُصَلِّينَ",
+      "tr": "Except the observers of prayer"
+     }
+    },
+    {
+     "ar": "ف",
+     "tr": "fa-",
+     "en": "so, then",
+     "root": null,
+     "n": 3001,
+     "ex": {
+      "s": 94,
+      "a": 7,
+      "w": 1,
+      "text": "فَإِذَا فَرَغْتَ فَٱنصَبْ",
+      "tr": "So when you have finished [your duties], then stand up [for worship]"
+     }
+    },
+    {
+     "ar": "يَوْم",
+     "tr": "yawm",
+     "en": "day",
+     "root": "يوم",
+     "n": 475,
+     "ex": {
+      "s": 1,
+      "a": 4,
+      "w": 2,
+      "text": "مَٰلِكِ يَوْمِ ٱلدِّينِ",
+      "tr": "Sovereign of the Day of Recompense"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Faith & Signs",
+   "words": [
+    {
+     "ar": "آمَنَ",
+     "tr": "āmana",
+     "en": "he believed",
+     "root": "أمن",
+     "n": 537,
+     "ex": {
+      "s": 7,
+      "a": 121,
+      "w": 2,
+      "text": "قَالُوٓاْ ءَامَنَّا بِرَبِّ ٱلْعَٰلَمِينَ",
+      "tr": "They said, \"We have believed in the Lord of the worlds"
+     }
+    },
+    {
+     "ar": "عَلِمَ",
+     "tr": "ʿalima",
+     "en": "he knew",
+     "root": "علم",
+     "n": 382,
+     "ex": {
+      "s": 78,
+      "a": 4,
+      "w": 2,
+      "text": "كَلَّا سَيَعْلَمُونَ",
+      "tr": "No! They are going to know"
+     }
+    },
+    {
+     "ar": "جَعَلَ",
+     "tr": "jaʿala",
+     "en": "he made, placed",
+     "root": "جعل",
+     "n": 340,
+     "ex": {
+      "s": 56,
+      "a": 36,
+      "w": 1,
+      "text": "فَجَعَلْنَٰهُنَّ أَبْكَارًا",
+      "tr": "And made them virgins"
+     }
+    },
+    {
+     "ar": "أَرْض",
+     "tr": "arḍ",
+     "en": "earth, land",
+     "root": "أرض",
+     "n": 461,
+     "ex": {
+      "s": 55,
+      "a": 10,
+      "w": 1,
+      "text": "وَٱلْأَرْضَ وَضَعَهَا لِلْأَنَامِ",
+      "tr": "And the earth He laid [out] for the creatures"
+     }
+    },
+    {
+     "ar": "قَوْم",
+     "tr": "qawm",
+     "en": "people, nation",
+     "root": "قوم",
+     "n": 383,
+     "ex": {
+      "s": 15,
+      "a": 62,
+      "w": 3,
+      "text": "قَالَ إِنَّكُمْ قَوْمً مُّنكَرُونَ",
+      "tr": "He said, \"Indeed, you are people unknown"
+     }
+    },
+    {
+     "ar": "آيَة",
+     "tr": "āyah",
+     "en": "sign, verse",
+     "root": "أيي",
+     "n": 382,
+     "ex": {
+      "s": 78,
+      "a": 28,
+      "w": 2,
+      "text": "وَكَذَّبُواْ بِـَٔايَٰتِنَا كِذَّابٌا",
+      "tr": "And denied Our verses with [emphatic] denial"
+     }
+    },
+    {
+     "ar": "رَسُول",
+     "tr": "rasūl",
+     "en": "messenger",
+     "root": "رسل",
+     "n": 332,
+     "ex": {
+      "s": 77,
+      "a": 11,
+      "w": 2,
+      "text": "وَإِذَا ٱلرُّسُلُ أُقِّتَتْ",
+      "tr": "And when the messengers' time has come"
+     }
+    },
+    {
+     "ar": "كُلّ",
+     "tr": "kull",
+     "en": "every, all",
+     "root": "كلل",
+     "n": 359,
+     "ex": {
+      "s": 7,
+      "a": 112,
+      "w": 2,
+      "text": "يَأْتُوكَ بِكُلِّ سَٰحِرٍ عَلِيمٍ",
+      "tr": "Who will bring you every learned magician"
+     }
+    },
+    {
+     "ar": "ثُمّ",
+     "tr": "thumma",
+     "en": "then",
+     "root": null,
+     "n": 338,
+     "ex": {
+      "s": 74,
+      "a": 21,
+      "w": 1,
+      "text": "ثُمَّ نَظَرَ",
+      "tr": "Then he considered [again]"
+     }
+    },
+    {
+     "ar": "قَد",
+     "tr": "qad",
+     "en": "indeed, already",
+     "root": null,
+     "n": 406,
+     "ex": {
+      "s": 23,
+      "a": 1,
+      "w": 1,
+      "text": "قَدْ أَفْلَحَ ٱلْمُؤْمِنُونَ",
+      "tr": "Certainly will the believers have succeeded"
+     }
+    }
+   ]
+  },
+  {
+   "title": "The Message",
+   "words": [
+    {
+     "ar": "كِتاب",
+     "tr": "kitāb",
+     "en": "book, scripture",
+     "root": "كتب",
+     "n": 260,
+     "ex": {
+      "s": 43,
+      "a": 2,
+      "w": 1,
+      "text": "وَٱلْكِتَٰبِ ٱلْمُبِينِ",
+      "tr": "By the clear Book"
+     }
+    },
+    {
+     "ar": "أَنزَلَ",
+     "tr": "anzala",
+     "en": "he sent down",
+     "root": "نزل",
+     "n": 183,
+     "ex": {
+      "s": 97,
+      "a": 1,
+      "w": 2,
+      "text": "إِنَّآ أَنزَلْنَٰهُ فِي لَيْلَةِ ٱلْقَدْرِ",
+      "tr": "Indeed, We sent the Qur'an down during the Night of Decree"
+     }
+    },
+    {
+     "ar": "حَقّ",
+     "tr": "ḥaqq",
+     "en": "truth, right",
+     "root": "حقق",
+     "n": 247,
+     "ex": {
+      "s": 69,
+      "a": 51,
+      "w": 2,
+      "text": "وَإِنَّهُ لَحَقُّ ٱلْيَقِينِ",
+      "tr": "And indeed, it is the truth of certainty"
+     }
+    },
+    {
+     "ar": "كَفَرَ",
+     "tr": "kafara",
+     "en": "he disbelieved",
+     "root": "كفر",
+     "n": 289,
+     "ex": {
+      "s": 37,
+      "a": 170,
+      "w": 1,
+      "text": "فَكَفَرُواْ بِهِ فَسَوْفَ يَعْلَمُونَ",
+      "tr": "But they disbelieved in it, so they are going to know"
+     }
+    },
+    {
+     "ar": "كَذَّبَ",
+     "tr": "kadhdhaba",
+     "en": "he denied",
+     "root": "كذب",
+     "n": 176,
+     "ex": {
+      "s": 79,
+      "a": 21,
+      "w": 1,
+      "text": "فَكَذَّبَ وَعَصَىٰ",
+      "tr": "But Pharaoh denied and disobeyed"
+     }
+    },
+    {
+     "ar": "سَبِيل",
+     "tr": "sabīl",
+     "en": "way, path",
+     "root": "سبل",
+     "n": 176,
+     "ex": {
+      "s": 15,
+      "a": 76,
+      "w": 2,
+      "text": "وَإِنَّهَا لَبِسَبِيلٍ مُّقِيمٍ",
+      "tr": "And indeed, those cities are [situated] on an established road"
+     }
+    },
+    {
+     "ar": "ناس",
+     "tr": "nās",
+     "en": "mankind, people",
+     "root": "أنس",
+     "n": 241,
+     "ex": {
+      "s": 114,
+      "a": 2,
+      "w": 2,
+      "text": "مَلِكِ ٱلنَّاسِ",
+      "tr": "The Sovereign of mankind"
+     }
+    },
+    {
+     "ar": "مُؤْمِن",
+     "tr": "muʾmin",
+     "en": "believer",
+     "root": "أمن",
+     "n": 202,
+     "ex": {
+      "s": 23,
+      "a": 1,
+      "w": 3,
+      "text": "قَدْ أَفْلَحَ ٱلْمُؤْمِنُونَ",
+      "tr": "Certainly will the believers have succeeded"
+     }
+    },
+    {
+     "ar": "عَمِلَ",
+     "tr": "ʿamila",
+     "en": "he did, worked",
+     "root": "عمل",
+     "n": 276,
+     "ex": {
+      "s": 15,
+      "a": 93,
+      "w": 3,
+      "text": "عَمَّا كَانُواْ يَعْمَلُونَ",
+      "tr": "About what they used to do"
+     }
+    },
+    {
+     "ar": "خَلَقَ",
+     "tr": "khalaqa",
+     "en": "he created",
+     "root": "خلق",
+     "n": 184,
+     "ex": {
+      "s": 113,
+      "a": 2,
+      "w": 4,
+      "text": "مِن شَرِّ مَا خَلَقَ",
+      "tr": "From the evil of that which He created"
+     }
+    }
+   ]
+  }
+ ],
+ "browse": [
+  {
+   "ar": "و",
+   "tr": "wa-",
+   "en": "and",
+   "root": null,
+   "n": 9594,
+   "ex": {
+    "s": 103,
+    "a": 1,
+    "w": 1,
+    "text": "وَٱلْعَصْرِ",
+    "tr": "By time"
+   }
+  },
+  {
+   "ar": "ال",
+   "tr": "al-",
+   "en": "the",
+   "root": null,
+   "n": 8377,
+   "ex": {
+    "s": 103,
+    "a": 1,
+    "w": 1,
+    "text": "وَٱلْعَصْرِ",
+    "tr": "By time"
+   }
+  },
+  {
+   "ar": "ل",
+   "tr": "li-",
+   "en": "for, to",
+   "root": null,
+   "n": 4380,
+   "ex": {
+    "s": 94,
+    "a": 4,
+    "w": 2,
+    "text": "وَرَفَعْنَا لَكَ ذِكْرَكَ",
+    "tr": "And raised high for you your repute"
+   }
+  },
+  {
+   "ar": "مِن",
+   "tr": "min",
+   "en": "from, of",
+   "root": null,
+   "n": 3226,
+   "ex": {
+    "s": 114,
+    "a": 6,
+    "w": 1,
+    "text": "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ",
+    "tr": "From among the jinn and mankind"
+   }
+  },
+  {
+   "ar": "ف",
+   "tr": "fa-",
+   "en": "so, then",
+   "root": null,
+   "n": 3001,
+   "ex": {
+    "s": 94,
+    "a": 7,
+    "w": 1,
+    "text": "فَإِذَا فَرَغْتَ فَٱنصَبْ",
+    "tr": "So when you have finished [your duties], then stand up [for worship]"
+   }
+  },
+  {
+   "ar": "اللَّه",
+   "tr": "Allāh",
+   "en": "Allah, God",
+   "root": "أله",
+   "n": 2699,
+   "ex": {
+    "s": 112,
+    "a": 2,
+    "w": 1,
+    "text": "ٱللَّهُ ٱلصَّمَدُ",
+    "tr": "Allah, the Eternal Refuge"
+   }
+  },
+  {
+   "ar": "ما",
+   "tr": "mā",
+   "en": "what; not",
+   "root": null,
+   "n": 2565,
+   "ex": {
+    "s": 113,
+    "a": 2,
+    "w": 3,
+    "text": "مِن شَرِّ مَا خَلَقَ",
+    "tr": "From the evil of that which He created"
+   }
+  },
+  {
+   "ar": "ب",
+   "tr": "bi-",
+   "en": "with, by, in",
+   "root": null,
+   "n": 2544,
+   "ex": {
+    "s": 1,
+    "a": 1,
+    "w": 1,
+    "text": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+    "tr": "In the name of Allah, the Entirely Merciful, the Especially Merciful"
+   }
+  },
+  {
+   "ar": "لا",
+   "tr": "lā",
+   "en": "no, not",
+   "root": null,
+   "n": 1742,
+   "ex": {
+    "s": 37,
+    "a": 155,
+    "w": 1,
+    "text": "أَفَلَا تَذَكَّرُونَ",
+    "tr": "Then will you not be reminded"
+   }
+  },
+  {
+   "ar": "فِي",
+   "tr": "fī",
+   "en": "in",
+   "root": null,
+   "n": 1701,
+   "ex": {
+    "s": 103,
+    "a": 2,
+    "w": 3,
+    "text": "إِنَّ ٱلْإِنسَٰنَ لَفِي خُسْرٍ",
+    "tr": "Indeed, mankind is in loss"
+   }
+  },
+  {
+   "ar": "إِنّ",
+   "tr": "inna",
+   "en": "indeed, truly",
+   "root": null,
+   "n": 1682,
+   "ex": {
+    "s": 108,
+    "a": 1,
+    "w": 1,
+    "text": "إِنَّآ أَعْطَيْنَٰكَ ٱلْكَوْثَرَ",
+    "tr": "Indeed, We have granted you, [O Muhammad], al-Kawthar"
+   }
+  },
+  {
+   "ar": "قالَ",
+   "tr": "qāla",
+   "en": "he said",
+   "root": "قول",
+   "n": 1618,
+   "ex": {
+    "s": 112,
+    "a": 1,
+    "w": 1,
+    "text": "قُلْ هُوَ ٱللَّهُ أَحَدٌ",
+    "tr": "Say, \"He is Allah, [who is] One"
+   }
+  },
+  {
+   "ar": "الَّذِي",
+   "tr": "alladhī",
+   "en": "who, which",
+   "root": null,
+   "n": 1468,
+   "ex": {
+    "s": 94,
+    "a": 3,
+    "w": 1,
+    "text": "ٱلَّذِيٓ أَنقَضَ ظَهْرَكَ",
+    "tr": "Which had weighed upon your back"
+   }
+  },
+  {
+   "ar": "عَلَى",
+   "tr": "ʿalā",
+   "en": "on, upon",
+   "root": null,
+   "n": 1445,
+   "ex": {
+    "s": 36,
+    "a": 4,
+    "w": 1,
+    "text": "عَلَىٰ صِرَٰطٍ مُّسْتَقِيمٍ",
+    "tr": "On a straight path"
+   }
+  },
+  {
+   "ar": "كانَ",
+   "tr": "kāna",
+   "en": "he was",
+   "root": "كون",
+   "n": 1358,
+   "ex": {
+    "s": 112,
+    "a": 4,
+    "w": 2,
+    "text": "وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدُ",
+    "tr": "Nor is there to Him any equivalent"
+   }
+  },
+  {
+   "ar": "ذا",
+   "tr": "dhā",
+   "en": "this, that",
+   "root": null,
+   "n": 1058,
+   "ex": {
+    "s": 56,
+    "a": 11,
+    "w": 1,
+    "text": "أُوْلَـٰٓئِكَ ٱلْمُقَرَّبُونَ",
+    "tr": "Those are the ones brought near [to Allah]"
+   }
+  },
+  {
+   "ar": "رَبّ",
+   "tr": "rabb",
+   "en": "Lord, Sustainer",
+   "root": "ربب",
+   "n": 975,
+   "ex": {
+    "s": 94,
+    "a": 8,
+    "w": 2,
+    "text": "وَإِلَىٰ رَبِّكَ فَٱرْغَب",
+    "tr": "And to your Lord direct [your] longing"
+   }
+  },
+  {
+   "ar": "مَن",
+   "tr": "man",
+   "en": "who, whoever",
+   "root": null,
+   "n": 871,
+   "ex": {
+    "s": 74,
+    "a": 55,
+    "w": 1,
+    "text": "فَمَن شَآءَ ذَكَرَهُ",
+    "tr": "Then whoever wills will remember it"
+   }
+  },
+  {
+   "ar": "إِلَى",
+   "tr": "ilā",
+   "en": "to, towards",
+   "root": null,
+   "n": 742,
+   "ex": {
+    "s": 94,
+    "a": 8,
+    "w": 1,
+    "text": "وَإِلَىٰ رَبِّكَ فَٱرْغَب",
+    "tr": "And to your Lord direct [your] longing"
+   }
+  },
+  {
+   "ar": "إِن",
+   "tr": "in",
+   "en": "if",
+   "root": null,
+   "n": 703,
+   "ex": {
+    "s": 37,
+    "a": 167,
+    "w": 1,
+    "text": "وَإِن كَانُواْ لَيَقُولُونَ",
+    "tr": "And indeed, the disbelievers used to say"
+   }
+  },
+  {
+   "ar": "إِلّا",
+   "tr": "illā",
+   "en": "except",
+   "root": null,
+   "n": 659,
+   "ex": {
+    "s": 70,
+    "a": 22,
+    "w": 1,
+    "text": "إِلَّا ٱلْمُصَلِّينَ",
+    "tr": "Except the observers of prayer"
+   }
+  },
+  {
+   "ar": "أَن",
+   "tr": "an",
+   "en": "that, to",
+   "root": null,
+   "n": 616,
+   "ex": {
+    "s": 37,
+    "a": 104,
+    "w": 2,
+    "text": "وَنَٰدَيْنَٰهُ أَن يَـٰٓإِبْرَٰهِيمُ",
+    "tr": "We called to him, \"O Abraham"
+   }
+  },
+  {
+   "ar": "آمَنَ",
+   "tr": "āmana",
+   "en": "he believed",
+   "root": "أمن",
+   "n": 537,
+   "ex": {
+    "s": 7,
+    "a": 121,
+    "w": 2,
+    "text": "قَالُوٓاْ ءَامَنَّا بِرَبِّ ٱلْعَٰلَمِينَ",
+    "tr": "They said, \"We have believed in the Lord of the worlds"
+   }
+  },
+  {
+   "ar": "يَوْم",
+   "tr": "yawm",
+   "en": "day",
+   "root": "يوم",
+   "n": 475,
+   "ex": {
+    "s": 1,
+    "a": 4,
+    "w": 2,
+    "text": "مَٰلِكِ يَوْمِ ٱلدِّينِ",
+    "tr": "Sovereign of the Day of Recompense"
+   }
+  },
+  {
+   "ar": "عَن",
+   "tr": "ʿan",
+   "en": "from, about",
+   "root": null,
+   "n": 465,
+   "ex": {
+    "s": 94,
+    "a": 2,
+    "w": 2,
+    "text": "وَوَضَعْنَا عَنكَ وِزْرَكَ",
+    "tr": "And We removed from you your burden"
+   }
+  },
+  {
+   "ar": "أَرْض",
+   "tr": "arḍ",
+   "en": "earth, land",
+   "root": "أرض",
+   "n": 461,
+   "ex": {
+    "s": 55,
+    "a": 10,
+    "w": 1,
+    "text": "وَٱلْأَرْضَ وَضَعَهَا لِلْأَنَامِ",
+    "tr": "And the earth He laid [out] for the creatures"
+   }
+  },
+  {
+   "ar": "إِذا",
+   "tr": "idhā",
+   "en": "when, if",
+   "root": null,
+   "n": 423,
+   "ex": {
+    "s": 94,
+    "a": 7,
+    "w": 1,
+    "text": "فَإِذَا فَرَغْتَ فَٱنصَبْ",
+    "tr": "So when you have finished [your duties], then stand up [for worship]"
+   }
+  },
+  {
+   "ar": "قَد",
+   "tr": "qad",
+   "en": "indeed, already",
+   "root": null,
+   "n": 406,
+   "ex": {
+    "s": 23,
+    "a": 1,
+    "w": 1,
+    "text": "قَدْ أَفْلَحَ ٱلْمُؤْمِنُونَ",
+    "tr": "Certainly will the believers have succeeded"
+   }
+  },
+  {
+   "ar": "قَوْم",
+   "tr": "qawm",
+   "en": "people, nation",
+   "root": "قوم",
+   "n": 383,
+   "ex": {
+    "s": 15,
+    "a": 62,
+    "w": 3,
+    "text": "قَالَ إِنَّكُمْ قَوْمً مُّنكَرُونَ",
+    "tr": "He said, \"Indeed, you are people unknown"
+   }
+  },
+  {
+   "ar": "عَلِمَ",
+   "tr": "ʿalima",
+   "en": "he knew",
+   "root": "علم",
+   "n": 382,
+   "ex": {
+    "s": 78,
+    "a": 4,
+    "w": 2,
+    "text": "كَلَّا سَيَعْلَمُونَ",
+    "tr": "No! They are going to know"
+   }
+  },
+  {
+   "ar": "آيَة",
+   "tr": "āyah",
+   "en": "sign, verse",
+   "root": "أيي",
+   "n": 382,
+   "ex": {
+    "s": 78,
+    "a": 28,
+    "w": 2,
+    "text": "وَكَذَّبُواْ بِـَٔايَٰتِنَا كِذَّابٌا",
+    "tr": "And denied Our verses with [emphatic] denial"
+   }
+  },
+  {
+   "ar": "أَنّ",
+   "tr": "anna",
+   "en": "that",
+   "root": null,
+   "n": 362,
+   "ex": {
+    "s": 75,
+    "a": 28,
+    "w": 2,
+    "text": "وَظَنَّ أَنَّهُ ٱلْفِرَاقُ",
+    "tr": "And the dying one is certain that it is the [time of] separation"
+   }
+  },
+  {
+   "ar": "كُلّ",
+   "tr": "kull",
+   "en": "every, all",
+   "root": "كلل",
+   "n": 359,
+   "ex": {
+    "s": 7,
+    "a": 112,
+    "w": 2,
+    "text": "يَأْتُوكَ بِكُلِّ سَٰحِرٍ عَلِيمٍ",
+    "tr": "Who will bring you every learned magician"
+   }
+  },
+  {
+   "ar": "لَم",
+   "tr": "lam",
+   "en": "not (past)",
+   "root": null,
+   "n": 348,
+   "ex": {
+    "s": 94,
+    "a": 1,
+    "w": 1,
+    "text": "أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ",
+    "tr": "Did We not expand for you, [O Muhammad], your breast"
+   }
+  },
+  {
+   "ar": "جَعَلَ",
+   "tr": "jaʿala",
+   "en": "he made, placed",
+   "root": "جعل",
+   "n": 340,
+   "ex": {
+    "s": 56,
+    "a": 36,
+    "w": 1,
+    "text": "فَجَعَلْنَٰهُنَّ أَبْكَارًا",
+    "tr": "And made them virgins"
+   }
+  },
+  {
+   "ar": "ثُمّ",
+   "tr": "thumma",
+   "en": "then",
+   "root": null,
+   "n": 338,
+   "ex": {
+    "s": 74,
+    "a": 21,
+    "w": 1,
+    "text": "ثُمَّ نَظَرَ",
+    "tr": "Then he considered [again]"
+   }
+  },
+  {
+   "ar": "رَسُول",
+   "tr": "rasūl",
+   "en": "messenger",
+   "root": "رسل",
+   "n": 332,
+   "ex": {
+    "s": 77,
+    "a": 11,
+    "w": 2,
+    "text": "وَإِذَا ٱلرُّسُلُ أُقِّتَتْ",
+    "tr": "And when the messengers' time has come"
+   }
+  },
+  {
+   "ar": "عَذاب",
+   "tr": "ʿadhāb",
+   "en": "punishment",
+   "root": "عذب",
+   "n": 322,
+   "ex": {
+    "s": 26,
+    "a": 204,
+    "w": 1,
+    "text": "أَفَبِعَذَابِنَا يَسْتَعْجِلُونَ",
+    "tr": "So for Our punishment are they impatient"
+   }
+  },
+  {
+   "ar": "سَماء",
+   "tr": "samāʾ",
+   "en": "sky, heaven",
+   "root": "سمو",
+   "n": 310,
+   "ex": {
+    "s": 86,
+    "a": 1,
+    "w": 1,
+    "text": "وَٱلسَّمَآءِ وَٱلطَّارِقِ",
+    "tr": "By the sky and the night comer"
+   }
+  },
+  {
+   "ar": "إِذ",
+   "tr": "idh",
+   "en": "when, behold",
+   "root": null,
+   "n": 309,
+   "ex": {
+    "s": 52,
+    "a": 11,
+    "w": 2,
+    "text": "فَوَيْلً يَوْمَئِذٍ لِّلْمُكَذِّبِينَ",
+    "tr": "Then woe, that Day, to the deniers"
+   }
+  },
+  {
+   "ar": "نَفْس",
+   "tr": "nafs",
+   "en": "soul, self",
+   "root": "نفس",
+   "n": 295,
+   "ex": {
+    "s": 20,
+    "a": 41,
+    "w": 2,
+    "text": "وَٱصْطَنَعْتُكَ لِنَفْسِي",
+    "tr": "And I produced you for Myself"
+   }
+  },
+  {
+   "ar": "كَفَرَ",
+   "tr": "kafara",
+   "en": "he disbelieved",
+   "root": "كفر",
+   "n": 289,
+   "ex": {
+    "s": 37,
+    "a": 170,
+    "w": 1,
+    "text": "فَكَفَرُواْ بِهِ فَسَوْفَ يَعْلَمُونَ",
+    "tr": "But they disbelieved in it, so they are going to know"
+   }
+  },
+  {
+   "ar": "ك",
+   "tr": "ka-",
+   "en": "like, as",
+   "root": null,
+   "n": 287,
+   "ex": {
+    "s": 44,
+    "a": 46,
+    "w": 1,
+    "text": "كَغَلْيِ ٱلْحَمِيمِ",
+    "tr": "Like the boiling of scalding water"
+   }
+  },
+  {
+   "ar": "شَىْء",
+   "tr": "shayʾ",
+   "en": "thing",
+   "root": "شيأ",
+   "n": 283,
+   "ex": {
+    "s": 19,
+    "a": 89,
+    "w": 3,
+    "text": "لَّقَدْ جِئْتُمْ شَيْـًٔا إِدٌّا",
+    "tr": "You have done an atrocious thing"
+   }
+  },
+  {
+   "ar": "أَو",
+   "tr": "aw",
+   "en": "or",
+   "root": null,
+   "n": 280,
+   "ex": {
+    "s": 77,
+    "a": 6,
+    "w": 2,
+    "text": "عُذْرًا أَوْ نُذْرًا",
+    "tr": "As justification or warning"
+   }
+  },
+  {
+   "ar": "جاءَ",
+   "tr": "jāʾa",
+   "en": "he came",
+   "root": "جيأ",
+   "n": 278,
+   "ex": {
+    "s": 110,
+    "a": 1,
+    "w": 2,
+    "text": "إِذَا جَآءَ نَصْرُ ٱللَّهِ وَٱلْفَتْحُ",
+    "tr": "When the victory of Allah has come and the conquest"
+   }
+  },
+  {
+   "ar": "عَمِلَ",
+   "tr": "ʿamila",
+   "en": "he did, worked",
+   "root": "عمل",
+   "n": 276,
+   "ex": {
+    "s": 15,
+    "a": 93,
+    "w": 3,
+    "text": "عَمَّا كَانُواْ يَعْمَلُونَ",
+    "tr": "About what they used to do"
+   }
+  },
+  {
+   "ar": "آتَى",
+   "tr": "ātā",
+   "en": "he gave",
+   "root": "أتي",
+   "n": 271,
+   "ex": {
+    "s": 37,
+    "a": 117,
+    "w": 1,
+    "text": "وَءَاتَيْنَٰهُمَا ٱلْكِتَٰبَ ٱلْمُسْتَبِينَ",
+    "tr": "And We gave them the explicit Scripture"
+   }
+  },
+  {
+   "ar": "رَأَى",
+   "tr": "raʾā",
+   "en": "he saw",
+   "root": "رأي",
+   "n": 271,
+   "ex": {
+    "s": 70,
+    "a": 7,
+    "w": 1,
+    "text": "وَنَرَىٰهُ قَرِيبٌا",
+    "tr": "But We see it [as] near"
+   }
+  },
+  {
+   "ar": "بَيْن",
+   "tr": "bayna",
+   "en": "between",
+   "root": "بين",
+   "n": 266,
+   "ex": {
+    "s": 55,
+    "a": 20,
+    "w": 1,
+    "text": "بَيْنَهُمَا بَرْزَخً لَّا يَبْغِيَانِ",
+    "tr": "Between them is a barrier [so] neither of them transgresses"
+   }
+  },
+  {
+   "ar": "أَتَى",
+   "tr": "atā",
+   "en": "he came",
+   "root": "أتي",
+   "n": 264,
+   "ex": {
+    "s": 74,
+    "a": 47,
+    "w": 2,
+    "text": "حَتَّىٰٓ أَتَىٰنَا ٱلْيَقِينُ",
+    "tr": "Until there came to us the certainty"
+   }
+  },
+  {
+   "ar": "كِتاب",
+   "tr": "kitāb",
+   "en": "book, scripture",
+   "root": "كتب",
+   "n": 260,
+   "ex": {
+    "s": 43,
+    "a": 2,
+    "w": 1,
+    "text": "وَٱلْكِتَٰبِ ٱلْمُبِينِ",
+    "tr": "By the clear Book"
+   }
+  },
+  {
+   "ar": "حَقّ",
+   "tr": "ḥaqq",
+   "en": "truth, right",
+   "root": "حقق",
+   "n": 247,
+   "ex": {
+    "s": 69,
+    "a": 51,
+    "w": 2,
+    "text": "وَإِنَّهُ لَحَقُّ ٱلْيَقِينِ",
+    "tr": "And indeed, it is the truth of certainty"
+   }
+  },
+  {
+   "ar": "قَبْل",
+   "tr": "qabl",
+   "en": "before",
+   "root": "قبل",
+   "n": 242,
+   "ex": {
+    "s": 37,
+    "a": 71,
+    "w": 3,
+    "text": "وَلَقَدْ ضَلَّ قَبْلَهُمْ أَكْثَرُ ٱلْأَوَّلِينَ",
+    "tr": "And there had already strayed before them most of the former peoples"
+   }
+  },
+  {
+   "ar": "ناس",
+   "tr": "nās",
+   "en": "mankind, people",
+   "root": "أنس",
+   "n": 241,
+   "ex": {
+    "s": 114,
+    "a": 2,
+    "w": 2,
+    "text": "مَلِكِ ٱلنَّاسِ",
+    "tr": "The Sovereign of mankind"
+   }
+  },
+  {
+   "ar": "شاءَ",
+   "tr": "shāʾa",
+   "en": "he willed",
+   "root": "شيأ",
+   "n": 236,
+   "ex": {
+    "s": 74,
+    "a": 55,
+    "w": 2,
+    "text": "فَمَن شَآءَ ذَكَرَهُ",
+    "tr": "Then whoever wills will remember it"
+   }
+  },
+  {
+   "ar": "مُؤْمِن",
+   "tr": "muʾmin",
+   "en": "believer",
+   "root": "أمن",
+   "n": 202,
+   "ex": {
+    "s": 23,
+    "a": 1,
+    "w": 3,
+    "text": "قَدْ أَفْلَحَ ٱلْمُؤْمِنُونَ",
+    "tr": "Certainly will the believers have succeeded"
+   }
+  },
+  {
+   "ar": "لَو",
+   "tr": "law",
+   "en": "if only",
+   "root": null,
+   "n": 201,
+   "ex": {
+    "s": 75,
+    "a": 15,
+    "w": 1,
+    "text": "وَلَوْ أَلْقَىٰ مَعَاذِيرَهُ",
+    "tr": "Even if he presents his excuses"
+   }
+  },
+  {
+   "ar": "بَعْد",
+   "tr": "baʿd",
+   "en": "after",
+   "root": "بعد",
+   "n": 199,
+   "ex": {
+    "s": 26,
+    "a": 120,
+    "w": 3,
+    "text": "ثُمَّ أَغْرَقْنَا بَعْدُ ٱلْبَاقِينَ",
+    "tr": "Then We drowned thereafter the remaining ones"
+   }
+  },
+  {
+   "ar": "عِند",
+   "tr": "ʿinda",
+   "en": "with, at",
+   "root": "عند",
+   "n": 197,
+   "ex": {
+    "s": 53,
+    "a": 14,
+    "w": 1,
+    "text": "عِندَ سِدْرَةِ ٱلْمُنتَهَىٰ",
+    "tr": "At the Lote Tree of the Utmost Boundary"
+   }
+  },
+  {
+   "ar": "خَلَقَ",
+   "tr": "khalaqa",
+   "en": "he created",
+   "root": "خلق",
+   "n": 184,
+   "ex": {
+    "s": 113,
+    "a": 2,
+    "w": 4,
+    "text": "مِن شَرِّ مَا خَلَقَ",
+    "tr": "From the evil of that which He created"
+   }
+  },
+  {
+   "ar": "أَنزَلَ",
+   "tr": "anzala",
+   "en": "he sent down",
+   "root": "نزل",
+   "n": 183,
+   "ex": {
+    "s": 97,
+    "a": 1,
+    "w": 2,
+    "text": "إِنَّآ أَنزَلْنَٰهُ فِي لَيْلَةِ ٱلْقَدْرِ",
+    "tr": "Indeed, We sent the Qur'an down during the Night of Decree"
+   }
+  },
+  {
+   "ar": "خَيْر",
+   "tr": "khayr",
+   "en": "good, better",
+   "root": "خير",
+   "n": 178,
+   "ex": {
+    "s": 87,
+    "a": 17,
+    "w": 2,
+    "text": "وَٱلْأٓخِرَةُ خَيْرً وَأَبْقَىٰٓ",
+    "tr": "While the Hereafter is better and more enduring"
+   }
+  },
+  {
+   "ar": "كَذَّبَ",
+   "tr": "kadhdhaba",
+   "en": "he denied",
+   "root": "كذب",
+   "n": 176,
+   "ex": {
+    "s": 79,
+    "a": 21,
+    "w": 1,
+    "text": "فَكَذَّبَ وَعَصَىٰ",
+    "tr": "But Pharaoh denied and disobeyed"
+   }
+  },
+  {
+   "ar": "سَبِيل",
+   "tr": "sabīl",
+   "en": "way, path",
+   "root": "سبل",
+   "n": 176,
+   "ex": {
+    "s": 15,
+    "a": 76,
+    "w": 2,
+    "text": "وَإِنَّهَا لَبِسَبِيلٍ مُّقِيمٍ",
+    "tr": "And indeed, those cities are [situated] on an established road"
+   }
+  },
+  {
+   "ar": "دَعا",
+   "tr": "daʿā",
+   "en": "he called",
+   "root": "دعو",
+   "n": 170,
+   "ex": {
+    "s": 96,
+    "a": 17,
+    "w": 1,
+    "text": "فَلْيَدْعُ نَادِيَهُ",
+    "tr": "Then let him call his associates"
+   }
+  },
+  {
+   "ar": "اتَّقَى",
+   "tr": "ittaqā",
+   "en": "he was mindful of God",
+   "root": "وقي",
+   "n": 166,
+   "ex": {
+    "s": 26,
+    "a": 108,
+    "w": 1,
+    "text": "فَٱتَّقُواْ ٱللَّهَ وَأَطِيعُونِ",
+    "tr": "So fear Allah and obey me"
+   }
+  },
+  {
+   "ar": "أَمْر",
+   "tr": "amr",
+   "en": "command, affair",
+   "root": "أمر",
+   "n": 166,
+   "ex": {
+    "s": 51,
+    "a": 4,
+    "w": 2,
+    "text": "فَٱلْمُقَسِّمَٰتِ أَمْرًا",
+    "tr": "And those [angels] apportioning [each] matter"
+   }
+  },
+  {
+   "ar": "لَمّا",
+   "tr": "lammā",
+   "en": "when",
+   "root": null,
+   "n": 165,
+   "ex": {
+    "s": 20,
+    "a": 11,
+    "w": 1,
+    "text": "فَلَمَّآ أَتَىٰهَا نُودِيَ يَٰمُوسَىٰٓ",
+    "tr": "And when he came to it, he was called, \"O Moses"
+   }
+  },
+  {
+   "ar": "مَع",
+   "tr": "maʿa",
+   "en": "with",
+   "root": null,
+   "n": 164,
+   "ex": {
+    "s": 94,
+    "a": 5,
+    "w": 2,
+    "text": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+    "tr": "For indeed, with hardship [will be] ease"
+   }
+  }
+ ]
+};
+
+/* ---------- state ---------- */
+const lesson3 = DATA.lessons[2];
+let wordIdx = 4;            // currently on 5th word of lesson 3
+let quizIdx = 0;
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const el = (t,c,h) => {const e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e;};
+const pad = n => String(n).padStart(3,'0');
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600);}
+function playAudio(url,label){
+  const a=new Audio(url);
+  a.play().then(()=>toast('▶ '+label)).catch(()=>toast('Audio streams in the real app'));
+  a.onerror=()=>toast('Audio streams in the real app');
+}
+function verseHTML(ex){
+  const toks=ex.text.split(' ');
+  return toks.map((t,i)=> i===ex.w-1 ? `<span class="hl">${t}</span>` : t).join(' ');
+}
+const SURAH_NAMES={1:'Al-Fātiḥah',2:'Al-Baqarah',3:'Āl ʿImrān',7:'Al-Aʿrāf',11:'Hūd',12:'Yūsuf',15:'Al-Ḥijr',18:'Al-Kahf',19:'Maryam',20:'Ṭā-Hā',21:'Al-Anbiyāʾ',23:'Al-Muʾminūn',26:'Ash-Shuʿarāʾ',36:'Yā-Sīn',51:'Adh-Dhāriyāt',55:'Ar-Raḥmān',67:'Al-Mulk',94:'Ash-Sharḥ',97:'Al-Qadr',103:'Al-ʿAṣr',108:'Al-Kawthar',110:'An-Naṣr',112:'Al-Ikhlāṣ',113:'Al-Falaq',114:'An-Nās'};
+const ref = ex => (SURAH_NAMES[ex.s]?SURAH_NAMES[ex.s]+' · ':'')+ex.s+':'+ex.a;
+
+/* ---------- router ---------- */
+function go(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  $('#scr-'+name).classList.add('on');
+  document.querySelectorAll('.toolbar .chip[data-go]').forEach(c=>c.classList.toggle('active',c.dataset.go===name));
+  if(name==='home') animateRing();
+  if(name==='lesson') renderWord();
+  if(name==='quiz'){quizIdx=0;renderQuiz();}
+  if(name==='words') renderList();
+}
+document.body.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');
+  if(g) go(g.dataset.go);
+});
+
+/* ---------- nav bars ---------- */
+const NAV=[['home','Home','M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z'],
+ ['lesson','Learn','M5 4h9a3 3 0 0 1 3 3v13a3 3 0 0 0-3-3H5zM17 7a3 3 0 0 1 3-3h-1v13'],
+ ['review','Review','M4 12a8 8 0 1 0 3-6.2M4 5v3h3'],
+ ['words','Words','M4 6h16M4 12h16M4 18h10']];
+document.querySelectorAll('.nav').forEach(nav=>{
+  const cur=nav.dataset.navfor;
+  NAV.forEach(([id,label,d])=>{
+    const b=el('button',id===cur?'on':'');
+    b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${label}`;
+    b.addEventListener('click',()=>go(id==='lesson'?'lesson':id));
+    nav.appendChild(b);
+  });
+});
+
+/* ---------- home ring ---------- */
+const C=2*Math.PI*86;
+function animateRing(){
+  const target=50.5, arc=$('#ringArc');
+  arc.style.transition='none'; arc.style.strokeDashoffset=C;
+  requestAnimationFrame(()=>{requestAnimationFrame(()=>{
+    arc.style.transition='stroke-dashoffset 1.2s cubic-bezier(.22,.8,.3,1)';
+    arc.style.strokeDashoffset=C*(1-target/100);
+  });});
+  let n=0; const num=$('#pctNum');
+  clearInterval(num._h);
+  num._h=setInterval(()=>{n+=1.7;if(n>=target){n=target;clearInterval(num._h);}num.innerHTML=n.toFixed(1)+'<small>%</small>';},28);
+}
+
+/* ---------- lesson word card ---------- */
+function renderWord(){
+  const w=lesson3.words[wordIdx];
+  $('#lessonT').textContent=`Lesson 3 · Faith & Signs · ${wordIdx+1} of 10`;
+  $('#lessonBar').style.width=((wordIdx+1)/10*100)+'%';
+  const st=$('#wordStage'); st.innerHTML='';
+  st.appendChild(el('div','bigword',`
+    <div class="ar">${w.ar}</div>
+    <div class="tl">${w.tr}</div>
+    <div class="mean">${w.en}</div>`));
+  const tags=el('div','tagrow');
+  if(w.root) tags.appendChild(el('span','tag ar',`جذر · ${w.root.split('').join(' ')}`));
+  tags.appendChild(el('span','tag g',`appears ${w.n.toLocaleString()}× in the Qur'an`));
+  st.appendChild(tags);
+  const vb=el('div','versebox',`
+    <span class="ar">${verseHTML(w.ex)}</span>
+    <div class="tr">“${w.ex.tr}”</div>
+    <div class="ref">${ref(w.ex)}</div>`);
+  st.appendChild(vb);
+  const ar=el('div','audiorow');
+  const b1=el('button','',`<span>▶</span> Hear word`);
+  b1.addEventListener('click',()=>playAudio(`https://audio.qurancdn.com/wbw/${pad(w.ex.s)}_${pad(w.ex.a)}_${pad(w.ex.w)}.mp3`,w.tr));
+  const b2=el('button','',`<span>▶</span> Hear verse`);
+  b2.addEventListener('click',()=>playAudio(`https://everyayah.com/data/Alafasy_128kbps/${pad(w.ex.s)}${pad(w.ex.a)}.mp3`,ref(w.ex)));
+  ar.append(b1,b2); st.appendChild(ar);
+}
+$('#lessonNext').addEventListener('click',()=>{
+  if(wordIdx<6){wordIdx++;renderWord();}
+  else go('quiz');
+});
+
+/* ---------- quiz ---------- */
+const QUIZ=[
+ {type:'a2e', word:lesson3.words[4], opts:['people, nation','punishment','book, scripture','he created']},
+ {type:'e2a', word:lesson3.words[5], opts:[lesson3.words[5].ar, lesson3.words[8].ar, DATA.lessons[3].words[0].ar, lesson3.words[6].ar]},
+ {type:'a2e', word:lesson3.words[6], opts:['messenger','sky, heaven','truth, right','way, path']},
+];
+function shuffle(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=(i*7+3)%(i+1);[x[i],x[j]]=[x[j],x[i]];}return x;}
+function renderQuiz(){
+  const q=QUIZ[quizIdx];
+  $('#quizBar').style.width=((quizIdx+1)/QUIZ.length*100)+'%';
+  const st=$('#quizStage'); st.innerHTML='';
+  const isA2E=q.type==='a2e';
+  st.appendChild(el('div','qq', isA2E
+    ? `What does this word mean?<span class="ar">${q.word.ar}</span>`
+    : `Which word means<br>“${q.word.en}”?`));
+  const opts=el('div','opts');
+  const correct=isA2E?q.word.en:q.word.ar;
+  shuffle(q.opts).forEach(o=>{
+    const b=el('button','opt', isA2E?o:`<span class="ar">${o}</span>`);
+    b.addEventListener('click',()=>{
+      if(b.dataset.done)return;
+      const ok=o===correct;
+      b.classList.add(ok?'correct':'wrong');
+      opts.querySelectorAll('.opt').forEach(x=>{x.dataset.done=1;if(x!==b)x.classList.add('dim');});
+      const fb=$('#quizFb');
+      fb.textContent=ok?'✦ Right — '+q.word.tr+' · '+q.word.en:'Not quite — '+q.word.ar+' ('+q.word.tr+') means “'+q.word.en+'”';
+      fb.className='feedback '+(ok?'ok':'no');
+      setTimeout(()=>{quizIdx++; quizIdx<QUIZ.length?renderQuiz():go('complete');},1400);
+    });
+    opts.appendChild(b);
+  });
+  st.appendChild(opts);
+  st.appendChild(el('div','feedback','')).id='quizFb';
+}
+
+/* ---------- review ---------- */
+$('#srsShow').addEventListener('click',()=>{
+  $('#srsReveal').style.display='block';
+  $('#srsShow').style.display='none';
+  $('#srsGrade').style.display='flex';
+});
+document.querySelectorAll('.grade button').forEach(b=>b.addEventListener('click',()=>{
+  toast('Scheduled — next review in '+({'Again':'10 min','Hard':'2 days','Good':'6 days','Easy':'14 days'}[b.textContent]));
+  setTimeout(()=>{ $('#srsReveal').style.display='none';$('#srsGrade').style.display='none';$('#srsShow').style.display='block';
+    $('#srsCard .ar').textContent='عَذاب';},900);
+}));
+
+/* ---------- words list ---------- */
+function renderList(){
+  const host=$('#wordList'); if(host.dataset.done)return; host.dataset.done=1;
+  const learned=new Set(); DATA.lessons.slice(0,2).forEach(L=>L.words.forEach(w=>learned.add(w.ar)));
+  DATA.lessons[2].words.slice(0,4).forEach(w=>learned.add(w.ar));
+  let lastGroup='';
+  DATA.browse.forEach((w,i)=>{
+    const grp = learned.has(w.ar)?'Learned':'Up next';
+    if(grp!==lastGroup){host.appendChild(el('div','grouplab',grp));lastGroup=grp;}
+    const row=el('div','wrow');
+    const stateCls=learned.has(w.ar)?(i<10?'st-done':'st-mid'):'st-new';
+    row.innerHTML=`<span class="state ${stateCls}"></span>
+      <span class="ar">${w.ar}</span>
+      <span class="mid"><div class="tl">${w.tr}</div><div class="en">${w.en}</div></span>
+      <span class="badge"><b>#${i+1}</b>${w.n.toLocaleString()}×</span>`;
+    row.addEventListener('click',()=>{renderDetail(w);go('detail');});
+    host.appendChild(row);
+  });
+}
+function renderDetail(w){
+  const st=$('#detailStage'); st.innerHTML='';
+  st.appendChild(el('div','bigword',`
+    <div class="ar">${w.ar}</div>
+    <div class="tl">${w.tr}</div>
+    <div class="mean">${w.en}</div>`));
+  const tags=el('div','tagrow');
+  if(w.root) tags.appendChild(el('span','tag ar',`جذر · ${w.root.split('').join(' ')}`));
+  tags.appendChild(el('span','tag g',`appears ${w.n.toLocaleString()}×`));
+  tags.appendChild(el('span','tag',`${(100*w.n/DATA.total).toFixed(2)}% of the Qur'an`));
+  st.appendChild(tags);
+  const vb=el('div','versebox',`
+    <span class="ar">${verseHTML(w.ex)}</span>
+    <div class="tr">“${w.ex.tr}”</div>
+    <div class="ref">${ref(w.ex)}</div>`);
+  st.appendChild(vb);
+  const ar2=el('div','audiorow');
+  const b1=el('button','',`<span>▶</span> Hear word`);
+  b1.addEventListener('click',()=>playAudio(`https://audio.qurancdn.com/wbw/${pad(w.ex.s)}_${pad(w.ex.a)}_${pad(w.ex.w)}.mp3`,w.tr));
+  const b2=el('button','',`<span>▶</span> Hear verse`);
+  b2.addEventListener('click',()=>playAudio(`https://everyayah.com/data/Alafasy_128kbps/${pad(w.ex.s)}${pad(w.ex.a)}.mp3`,ref(w.ex)));
+  ar2.append(b1,b2); st.appendChild(ar2);
+}
+
+/* ---------- theme & boot ---------- */
+$('#themeBtn').addEventListener('click',()=>{
+  document.documentElement.classList.toggle('dark');
+  document.body.classList.toggle('dark');
+  $('#themeBtn').textContent=document.body.classList.contains('dark')?'◑ Light mode':'◐ Dark mode';
+});
+$('#startBtn').addEventListener('click',()=>{$('#overlay').style.display='none';animateRing();});
+</script>
+</body>
+</html>
