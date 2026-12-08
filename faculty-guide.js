@@ -14,6 +14,22 @@
     });
   }
 
+  // A reader can dismiss a source tooltip while keeping its link focused.
+  if (document.querySelector('.reference-icon')) {
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      for (const link of document.querySelectorAll('.reference-icon:is(:hover, :focus-visible)')) {
+        link.dataset.tipDismissed = '';
+      }
+    });
+    function restoreTooltip(event) {
+      const link = event.target.closest?.('.reference-icon[data-tip-dismissed]');
+      if (link && !link.contains(event.relatedTarget)) delete link.dataset.tipDismissed;
+    }
+    document.addEventListener('pointerover', restoreTooltip);
+    document.addEventListener('focusin', restoreTooltip);
+  }
+
   const box = document.querySelector('[data-search-box]');
   if (!box) return;
   const input = box.querySelector('input');

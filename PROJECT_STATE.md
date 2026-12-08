@@ -18,9 +18,9 @@ At the start of a task, fetch the latest branch and compare it with the live dep
 
 ## Faculty study guides, 8 December 2026
 
-The unlisted faculty menu is in faculties.html. It shows twelve bilingual faculty cards in distinct colours. The Sharīʿah card opens its guide. Selecting one of the other eleven reveals “(Coming soon)” on its card. Replace that disclosure with a guide link when the faculty curriculum is ready. Both Sharīʿah pages link back to the menu.
+The unlisted faculty menu is in faculties.html. It shows twelve bilingual faculty cards in distinct colours. The Sharīʿah card opens its guide. Selecting one of the other eleven reveals “(Coming soon)” on its card. Replace that disclosure with a guide link when the faculty curriculum is ready. All three Sharīʿah pages link back to the menu.
 
-The two guide sources use Jekyll permalinks and share the faculty guide stylesheet and search script. Keep the menu and the guides out of public navigation and the sitemap. The curriculum follows the 1447 AH programme guide. Show the courses by year and semester and keep sources in a closed section at the bottom. The reading list groups course texts, teaching notes and supporting references.
+The subjects, books and summary pages use Jekyll permalinks and share the faculty guide stylesheet and script. Keep the menu and the guides out of public navigation and the sitemap. The curriculum follows the 1447 AH programme guide. Show the courses by year and semester and keep sources in a closed section at the bottom. The detailed reading list groups course texts, teaching notes and supporting references. The Summary lists the individual titles explicitly designated as main references, with a separate lecturer-reported fiqh text and course booklets. Source icons link each entry to the evidence for its role. The Qur’an course names explain memorisation and recitation.
 
 ## Vellum
 
