@@ -22,21 +22,94 @@ sitemap: false
   <script>try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}</script>
   <script defer src="/faculty-guide.js?v=2"></script>
   <style>
-    .faculty-menu { max-width: 62rem; padding-block: clamp(2.4rem, 6vw, 4.8rem) 4rem; }
-    .faculty-menu h1 { margin-bottom: .65rem; }
+    .faculty-menu { max-width: 72rem; padding-block: clamp(2.2rem, 5vw, 4rem) 4rem; }
+    .faculty-menu h1 { margin-bottom: .6rem; }
     .directory-intro { color: var(--secondary); font-size: 1.06rem; }
-    .featured-guide { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .9rem 2rem; margin-block: 1.8rem 2.8rem; padding: clamp(1.35rem, 4vw, 2.4rem); color: #fff; background: linear-gradient(110deg, #123746, #085570); border: 1px solid #377187; border-radius: 1rem; text-decoration: none; }
-    .featured-guide:hover { color: #fff; border-color: #9cdae9; }
-    .featured-guide strong { font: 500 clamp(2.1rem, 4.3vw, 3.25rem)/1.1 var(--serif); letter-spacing: -.035em; }
-    .featured-guide .arabic { color: #d3eaf0; }
-    .featured-action { display: inline-flex; align-items: center; padding: .55rem .95rem; border-radius: .55rem; background: #e0f3f6; color: #123746; font-size: .94rem; font-weight: 650; }
-    .featured-guide:hover .featured-action { background: white; }
-    .forthcoming h2 { font-size: clamp(1.55rem, 2.5vw, 2rem); }
-    .faculty-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(1.2rem, 5vw, 3.8rem); padding: 0; margin: 1.15rem 0 0; list-style: none; }
-    .faculty-list li { padding: .85rem 0; border-top: 1px solid var(--rule); line-height: 1.4; }
-    .faculty-list strong { font-size: 1rem; font-weight: 600; }
-    .faculty-list .arabic { font-size: 1rem; line-height: 1.5; }
-    @media (max-width: 38rem) { .faculty-list { grid-template-columns: 1fr; } }
+    .faculty-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .95rem;
+      list-style: none;
+      margin: clamp(1.45rem, 3.4vw, 2.45rem) 0 0;
+      padding: 0;
+    }
+    .faculty-card {
+      isolation: isolate;
+      position: relative;
+      display: grid;
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--tone);
+      border-radius: .95rem;
+      color: #fff;
+      background: linear-gradient(115deg, var(--shade) 10%, var(--tone));
+    }
+    /* Two overlapping foil squares form the eight-pointed motif. */
+    .faculty-card::before, .faculty-card::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+      width: 7.7rem;
+      height: 7.7rem;
+      inset: -2.6rem -3.2rem auto auto;
+      border: 1px solid var(--foil);
+      opacity: .25;
+      box-shadow: inset 0 0 0 .45rem var(--tone), inset 0 0 0 calc(.45rem + 1px) var(--foil);
+      transform: rotate(12deg);
+    }
+    .faculty-card::after { transform: rotate(57deg); }
+    .faculty-card:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
+    .faculty-card details { display: flex; flex-direction: column; height: 100%; }
+    .faculty-choice {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: .28rem;
+      min-height: 9.4rem;
+      height: 100%;
+      padding: 1.55rem clamp(1.15rem, 2vw, 1.7rem) 1.85rem;
+      color: #fff;
+      text-decoration: none;
+      list-style: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .faculty-choice::-webkit-details-marker { display: none; }
+    .faculty-choice:hover, .faculty-choice:focus-visible { color: #fff; }
+    .faculty-choice:focus-visible { outline: none; }
+    .faculty-name { max-width: 17ch; font: 500 clamp(1.55rem, 2.45vw, 2rem)/1.12 var(--serif); letter-spacing: -.025em; text-wrap: balance; }
+    .faculty-choice .arabic { color: #fff; margin: 0; font-size: 1.08rem; line-height: 1.5; }
+    .availability { margin: 0; padding: 0 1.7rem .85rem; color: #fff; font-size: .96rem; font-weight: 650; }
+    .faculty-card details[open] > summary { height: auto; min-height: 7.3rem; padding-bottom: .5rem; }
+    .faculty-card details[open] > summary + .availability { animation: reveal-status .16s ease-out; }
+    @keyframes reveal-status { from { opacity: 0; } to { opacity: 1; } }
+    @media (hover: hover) {
+      .faculty-card { transition: transform .18s ease, box-shadow .18s ease; }
+      .faculty-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px #07121936; border-color: var(--foil); }
+    }
+    @media (max-width: 60rem) {
+      .faculty-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 38rem) {
+      .faculty-grid { grid-template-columns: 1fr; gap: .72rem; }
+      .faculty-choice { min-height: 6.85rem; padding: 1.3rem 1.35rem; }
+      .faculty-name { max-width: 22ch; font-size: 1.65rem; }
+      .faculty-card details[open] > summary { min-height: 5rem; }
+      .availability { padding-inline: 1.35rem; }
+    }
+    .turquoise { --shade: #104554; --tone: #0c6870; --foil: #91e3da; }
+    .emerald { --shade: #103e32; --tone: #23694c; --foil: #abe7b6; }
+    .amber { --shade: #53371d; --tone: #795421; --foil: #f4d284; }
+    .plum { --shade: #432943; --tone: #74436f; --foil: #efb6e2; }
+    .claret { --shade: #4e2935; --tone: #813d4f; --foil: #ffc2c6; }
+    .indigo { --shade: #2c3159; --tone: #514d88; --foil: #cecbff; }
+    .cobalt { --shade: #183555; --tone: #285a91; --foil: #a8d7ff; }
+    .copper { --shade: #512e25; --tone: #88472c; --foil: #ffbc9b; }
+    .lagoon { --shade: #173c42; --tone: #22636b; --foil: #a1e4e6; }
+    .olive { --shade: #373e25; --tone: #5b6633; --foil: #d5e8a4; }
+    .slate { --shade: #29394a; --tone: #465a74; --foil: #cbdfed; }
+    .amethyst { --shade: #382a50; --tone: #664581; --foil: #e1bdf4; }
   </style>
 </head>
 <body>
@@ -50,26 +123,113 @@ sitemap: false
   <main class="wrap faculty-menu" id="faculties">
     <h1>Choose a faculty</h1>
     <p class="directory-intro">Explore the courses and books studied at the Islamic University of Madinah.</p>
-    <a class="featured-guide" href="/faculties/sharia/">
-      <span><strong>Sharīʿah</strong><span class="arabic" lang="ar" dir="rtl">كلية الشريعة</span></span>
-      <span class="featured-action">View courses and books</span>
-    </a>
-    <section class="forthcoming">
-      <h2>Upcoming faculty guides</h2>
-      <ul class="faculty-list">
-        <li><strong>Holy Qur’an</strong><span class="arabic" lang="ar" dir="rtl">كلية القرآن الكريم</span></li>
-        <li><strong>Noble Hadith</strong><span class="arabic" lang="ar" dir="rtl">كلية الحديث الشريف</span></li>
-        <li><strong>Creed and Daʿwah</strong><span class="arabic" lang="ar" dir="rtl">كلية العقيدة والدعوة</span></li>
-        <li><strong>Arabic Language and Humanities</strong><span class="arabic" lang="ar" dir="rtl">كلية اللغة العربية والدراسات الإنسانية</span></li>
-        <li><strong>Law and Economics</strong><span class="arabic" lang="ar" dir="rtl">كلية القانون والاقتصاد</span></li>
-        <li><strong>Computing and Information Systems</strong><span class="arabic" lang="ar" dir="rtl">كلية الحاسب الآلي ونظم المعلومات</span></li>
-        <li><strong>Engineering</strong><span class="arabic" lang="ar" dir="rtl">كلية الهندسة</span></li>
-        <li><strong>Science</strong><span class="arabic" lang="ar" dir="rtl">كلية العلوم</span></li>
-        <li><strong>Business</strong><span class="arabic" lang="ar" dir="rtl">كلية الأعمال</span></li>
-        <li><strong>Applied College</strong><span class="arabic" lang="ar" dir="rtl">الكلية التطبيقية</span></li>
-        <li><strong>Languages and Translation</strong><span class="arabic" lang="ar" dir="rtl">كلية اللغات والترجمة</span></li>
-      </ul>
-    </section>
+    <ul class="faculty-grid" aria-label="Faculties">
+      <li class="faculty-card turquoise">
+          <a class="faculty-choice" href="/faculties/sharia/">
+              <span class="faculty-name">Sharīʿah</span>
+              <span class="arabic" lang="ar" dir="rtl">كلية الشريعة</span>
+            </a>
+      </li>
+      <li class="faculty-card emerald">
+          <details name="faculty-choice">
+            <summary class="faculty-choice">
+              <span class="faculty-name">Holy Qur’an</span>
+              <span class="arabic" lang="ar" dir="rtl">كلية القرآن الكريم</span>
+            </summary>
+            <p class="availability">(Coming soon)</p>
+          </details>
+      </li>
+      <li class="faculty-card amber">
+          <details name="faculty-choice">
+            <summary class="faculty-choice">
+              <span class="faculty-name">Noble Hadith</span>
+              <span class="arabic" lang="ar" dir="rtl">كلية الحديث الشريف</span>
+            </summary>
+            <p class="availability">(Coming soon)</p>
+          </details>
+      </li>
+      <li class="faculty-card plum">
+          <details name="faculty-choice">
+            <summary class="faculty-choice">
+              <span class="faculty-name">Creed and Daʿwah</span>
+              <span class="arabic" lang="ar" dir="rtl">كلية العقيدة والدعوة</span>
+            </summary>
+            <p class="availability">(Coming soon)</p>
+          </details>
+      </li>
+      <li class="faculty-card claret">
+          <details name="faculty-choice">
+            <summary class="faculty-choice">
+              <span class="faculty-name">Arabic Language and Humanities</span>
+              <span class="arabic" lang="ar" dir="rtl">كلية اللغة العربية والدراسات الإنسانية</span>
+            </summary>
+            <p class="availability">(Coming soon)</p>
+          </details>
+      </li>
+      <li class="faculty-card indigo">
+          <details name="faculty-choice">
+            <summary class="faculty-choice">
+              <span class="faculty-name">Law and Economics</span>
+              <span class="arabic" lang="ar" dir="rtl">كلية القانون والاقتصاد</span>
+            </summary>
+            <p class="availability">(Coming soon)</p>
+          </details>
+      </li>
+      <li class="faculty-card cobalt">
+          <details name="faculty-choice">
+            <summary class="faculty-choice">
+              <span class="faculty-name">Computing and Information Systems</span>
+              <span class="arabic" lang="ar" dir="rtl">كلية الحاسب الآلي ونظم المعلومات</span>
+            </summary>
+            <p class="availability">(Coming soon)</p>
+          </details>
+      </li>
+      <li class="faculty-card copper">
+          <details name="faculty-choice">
+            <summary class="faculty-choice">
+              <span class="faculty-name">Engineering</span>
+              <span class="arabic" lang="ar" dir="rtl">كلية الهندسة</span>
+            </summary>
+            <p class="availability">(Coming soon)</p>
+          </details>
+      </li>
+      <li class="faculty-card lagoon">
+          <details name="faculty-choice">
+            <summary class="faculty-choice">
+              <span class="faculty-name">Science</span>
+              <span class="arabic" lang="ar" dir="rtl">كلية العلوم</span>
+            </summary>
+            <p class="availability">(Coming soon)</p>
+          </details>
+      </li>
+      <li class="faculty-card olive">
+          <details name="faculty-choice">
+            <summary class="faculty-choice">
+              <span class="faculty-name">Business</span>
+              <span class="arabic" lang="ar" dir="rtl">كلية الأعمال</span>
+            </summary>
+            <p class="availability">(Coming soon)</p>
+          </details>
+      </li>
+      <li class="faculty-card slate">
+          <details name="faculty-choice">
+            <summary class="faculty-choice">
+              <span class="faculty-name">Applied College</span>
+              <span class="arabic" lang="ar" dir="rtl">الكلية التطبيقية</span>
+            </summary>
+            <p class="availability">(Coming soon)</p>
+          </details>
+      </li>
+      <li class="faculty-card amethyst">
+          <details name="faculty-choice">
+            <summary class="faculty-choice">
+              <span class="faculty-name">Languages and Translation</span>
+              <span class="arabic" lang="ar" dir="rtl">كلية اللغات والترجمة</span>
+            </summary>
+            <p class="availability">(Coming soon)</p>
+          </details>
+      </li>
+    </ul>
   </main>
   <footer class="footer"><div class="wrap"><span>Study in Madinah</span><a href="https://iu.edu.sa/en-us/Colleges">University faculty directory</a></div></footer>
 </body>
