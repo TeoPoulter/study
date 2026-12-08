@@ -189,3 +189,50 @@ h3 { font: 650 1.18rem/1.35 var(--sans); letter-spacing: -.022em; }
   h2, h3 { break-after: avoid; }
   .year + .year { margin-top: 1.2rem; }
 }
+
+/* Faculty navigation and the bilingual study lists. */
+.bar-actions { display: flex; align-items: center; gap: .9rem; }
+.faculty-back { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; color: var(--ink); font-size: .94rem; font-weight: 650; text-decoration: none; }
+.faculty-back::before { content: ''; width: .47rem; height: .47rem; border-inline-start: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg); }
+.faculty-back:hover { color: var(--link); text-decoration: underline; }
+.hero { margin-top: 1.25rem; padding: clamp(1.65rem, 3.8vw, 3.1rem); grid-template-columns: minmax(0, 1fr) clamp(7rem, 13vw, 10.5rem); }
+.hero h1 { font-size: clamp(2.6rem, 5vw, 4.25rem); }
+.course { padding-block: .78rem; }
+.course-info { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: .25rem 1.2rem; align-items: baseline; }
+.course-info > .arabic { width: auto; margin: 0; justify-self: end; line-height: 1.45; }
+.course-info > .note { grid-column: 1 / -1; margin: 0; max-width: 68ch; }
+.reading-set { margin: 1rem 0 0; }
+.reading-set .book-list { margin-top: .35rem; }
+.reading-label, .reading-set > summary { margin: 0; font: 650 1rem/1.5 var(--sans); color: var(--ink); }
+.reading-group .further-reading { margin-top: 1rem; padding-top: .7rem; }
+.reading-group .further-reading > summary { color: var(--link); }
+.sources > summary { width: fit-content; color: var(--secondary); font-weight: 650; padding-block: .3rem; }
+.sources[open] > summary { margin-bottom: .6rem; }
+.sources .source-link { margin: 0; }
+@media (max-width: 40rem) {
+  .bar-actions { gap: .65rem; }
+  .course-info { display: block; }
+  .course-info > .arabic { width: fit-content; margin-top: .1rem; }
+  .course-info > .note { margin-top: .3rem; }
+  .brand small { display: none; }
+}
+@media (max-width: 26rem) {
+  .bar { flex-wrap: wrap; gap: .1rem .7rem; padding-block: .55rem; }
+  .bar-actions { gap: .65rem; }
+  .theme-toggle { font-size: .85rem; padding-inline: .5rem; }
+  .faculty-back { font-size: .89rem; }
+}
+
+@media screen {
+  html { scroll-padding-top: 5.6rem; }
+  .site-header { position: sticky; top: 0; z-index: 8; background: var(--paper); }
+}
+@media screen and (min-width: 52.01rem) {
+  .sidebar { top: 5.6rem; max-height: calc(100dvh - 6.7rem); }
+}
+@media (max-width: 26rem) {
+  .bar { flex-wrap: nowrap; }
+  .bar-actions { flex-shrink: 0; }
+  .bar .brand { font-size: .94rem; }
+  .bar .brand img { display: none; }
+}

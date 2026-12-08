@@ -1,4 +1,19 @@
 (() => {
+  const switcher = document.querySelector('[data-theme-switch]');
+  if (switcher) {
+    const setLabel = () => {
+      switcher.textContent = document.documentElement.dataset.theme === 'light' ? 'Dark mode' : 'Light mode';
+    };
+    setLabel();
+    switcher.hidden = false;
+    switcher.addEventListener('click', () => {
+      const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      try { localStorage.setItem('theme', theme); } catch {}
+      setLabel();
+    });
+  }
+
   const box = document.querySelector('[data-search-box]');
   if (!box) return;
   const input = box.querySelector('input');
@@ -7,6 +22,9 @@
   const unit = box.dataset.unit;
   const rows = [...document.querySelectorAll('[data-entry]')];
   const sections = [...document.querySelectorAll('[data-filter-section]')].reverse();
+
+  const disclosures = [...document.querySelectorAll('[data-search-disclosure]')];
+  let originalOpenState;
 
   function normalise(value) {
     return value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
@@ -22,6 +40,9 @@
   function apply() {
     const query = normalise(input.value);
     const words = query.split(/\s+/).filter(Boolean);
+    if (query && !originalOpenState) {
+      originalOpenState = disclosures.map(element => element.open);
+    }
     let matches = 0;
     rows.forEach((row, i) => {
       const shown = words.every(word => entries[i].includes(word));
@@ -30,6 +51,12 @@
     });
     for (const section of sections) {
       section.hidden = !section.querySelector('[data-entry]:not([hidden])');
+    }
+    if (originalOpenState) {
+      disclosures.forEach((element, index) => {
+        element.open = query ? !element.hidden : originalOpenState[index];
+      });
+      if (!query) originalOpenState = undefined;
     }
     empty.hidden = matches !== 0;
     status.textContent = query ? matches + ' matching ' + (matches === 1 ? unit : box.dataset.plural) : '';
@@ -49,18 +76,5 @@
     apply();
     input.focus();
   });
-  const switcher = document.querySelector('[data-theme-switch]');
-  if (switcher) {
-    const setLabel = () => {
-      switcher.textContent = document.documentElement.dataset.theme === 'light' ? 'Dark mode' : 'Light mode';
-    };
-    setLabel();
-    switcher.hidden = false;
-    switcher.addEventListener('click', () => {
-      const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-      document.documentElement.dataset.theme = theme;
-      try { localStorage.setItem('theme', theme); } catch {}
-      setLabel();
-    });
-  }
+
 })();
