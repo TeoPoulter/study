@@ -26,6 +26,8 @@ The 1448 AH admissions guide places Economics under Business. The active Data Sc
 
 Prepared on main against d741d0a. Prepublication checks covered mobile and desktop layouts, both languages, themes, programme selection and deep links, search, source icons, return navigation, real static content and noindex on the directory and all 36 guide pages. The maintainer's release notes record the deployed commit and live checks.
 
+The directory has a page-specific WhatsApp sharing image, faculty-guides-preview-v1.jpg. Its twelve cards use the directory’s English and Arabic labels and CSS colours beside the university emblem. Use a new image filename when revising this artwork. Prepared on main against 1bae5d6. Checked all twelve labels for fit and the 1080 × 1080 JPEG against WhatsApp’s image size limit. Release verification covers the published directory metadata and image response.
+
 ## Vellum
 
 Vellum is hosted at /vellum/ using production release 96925ea45a16 and its existing Supabase project. Its offline worker is scoped to /vellum/. Named screens use Jekyll permalinks. The root 404 handles Vellum set and session links before they reach the app. Preserve the route bootstrap when updating the release. Guest progress is local to each origin and can be moved through Settings using full backup export and restore.
