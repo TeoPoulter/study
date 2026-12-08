@@ -184,8 +184,10 @@ sitemap: false
     elif d.get('note'):
         html+=note(d['note'],'reading-intro')
     for p,uid in zip(progs,ids):
+        degree=p.get('degree','')
+        if degree in {"Bachelor’s","Bachelor's"}: degree="Bachelor’s degree"
         hdr=icon(p.get('source'),f'University source for {p["name"]}','University programme or study plan')
-        html+=f'<section class="programme-panel" data-programme id="{uid}"><div class="programme-heading"><p class="degree">{e(p.get("degree"))}</p><div class="programme-title"><h2>{e(p["name"])}</h2>{hdr}</div>{arabic(p.get("arabic"))}</div>'
+        html+=f'<section class="programme-panel" data-programme id="{uid}"><div class="programme-heading"><p class="degree">{e(degree)}</p><div class="programme-title"><h2>{e(p["name"])}</h2>{hdr}</div>{arabic(p.get("arabic"))}</div>'
         if tab==0:
             html+=note(p.get('note'),'programme-note')
             if p.get('tracks'):
@@ -206,8 +208,9 @@ sitemap: false
             else: html+=subjects(p,uid)
         else:
             html+=books(p,summary=tab==2,uid=uid)
-        html+=sources(p.get('sources',[]))+'</section>'
-    html+=sources(d.get('sources',[]))+'</div></main>'+template[template.index('<footer class="footer">'):]
+        html+=sources(p.get('sources',[])+d.get('sources',[]))+'</section>'
+    if not progs: html+=sources(d.get('sources',[]))
+    html+='</div></main>'+template[template.index('<footer class="footer">'):]
     dest=ROOT/(f'guide-{slug}'+('-'+kind.strip('/') if kind else '')+'.html')
     dest.write_text(html)
 
