@@ -15,3 +15,7 @@ At the start of a task, fetch the latest branch and compare it with the live dep
 - Changes made and checks run
 - Preview or live URL and what was verified
 - Next concrete step or open question
+
+## Faculty study guides, 8 December 2026
+
+The Sharīʿah curriculum and reading list have separate unlisted pages. The two HTML sources use Jekyll permalinks and share the faculty guide stylesheet and search script. Keep the faculty pages out of public navigation and the sitemap. The curriculum follows the 1447 AH programme guide, with 87 semester entries and 179 credits. Book entries identify the type and scope of their source.
