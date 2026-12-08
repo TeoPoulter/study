@@ -18,9 +18,13 @@ At the start of a task, fetch the latest branch and compare it with the live dep
 
 ## Faculty study guides, 8 December 2026
 
-The unlisted faculty menu is in faculties.html. It shows twelve bilingual faculty cards in distinct colours. The Sharīʿah card opens its guide. Selecting one of the other eleven reveals “(Coming soon)” on its card. Replace that disclosure with a guide link when the faculty curriculum is ready. All three Sharīʿah pages link back to the menu.
+The unlisted directory at /faculties/ groups the four dedicated Islamic sciences first and the other eight faculties below. All cards open three linked views. Keep faculty pages out of global navigation and the sitemap. The approved Sharīʿah pages follow the 1447 AH programme guide. Preserve their existing subjects, Books and Summary when updating the other faculties.
 
-The subjects, books and summary pages use Jekyll permalinks and share the faculty guide stylesheet and script. Keep the menu and the guides out of public navigation and the sitemap. The curriculum follows the 1447 AH programme guide. Show the courses by year and semester and keep sources in a closed section at the bottom. The detailed reading list groups course texts, teaching notes and supporting references. The Summary lists the individual titles explicitly designated as main references, with a separate lecturer-reported fiqh text and course booklets. Source icons link each entry to the evidence for its role. The Qur’an course names explain memorisation and recitation.
+The other eleven guides use individual programme plans. The checked source records, including original titles, roles and links, are in _faculty-programmes.json. Run python3 _render-faculties.py from the repository to rebuild their 33 static HTML pages and the directory. Subjects and reading lists remain readable without JavaScript. The enhanced interface remembers the selected degree across tabs and searches in both languages. Dated and historical plans are identified on the page. Summary deduplicates main titles within a degree and leaves consultation-only works in Books.
+
+The 1448 AH admissions guide places Economics under Business. The active Data Science page repeats the Computer Science module table. No independently verified semester sequence is available for Data Science, Industrial Engineering, Chemical Engineering or Media. The university confirms four Media tracks. Languages and Translation and the Applied College have official faculty pages but no verified public undergraduate degree plan. The Applied College announcement concerns a standalone training course. Revisit these gaps when the faculty or academic portal publishes further material.
+
+Prepared on main against d741d0a. Prepublication checks covered mobile and desktop layouts, both languages, themes, programme selection and deep links, search, source icons, return navigation, real static content and noindex on the directory and all 36 guide pages. The maintainer's release notes record the deployed commit and live checks.
 
 ## Vellum
 

@@ -1,0 +1,37 @@
+.programme-hero { background: linear-gradient(110deg, var(--faculty-shade), var(--faculty-tone)); border-color: var(--faculty-tone); }
+.programme-wrap { max-width: 62rem; padding-block: clamp(1.6rem, 3.5vw, 2.8rem) 4rem; }
+.programme-picker { margin-bottom: 2rem; }
+.programme-picker h2, .degree { color: var(--quiet); font: 700 .8rem/1.45 var(--sans); letter-spacing: .07em; text-transform: uppercase; }
+.programme-picker h2 { margin-bottom: .65rem; }
+.programme-picker > div, .year-jumps { display: flex; flex-wrap: wrap; gap: .45rem; }
+.programme-picker a, .year-jumps a { display: inline-flex; align-items: center; padding: .48rem .85rem; min-height: 2.65rem; border: 1px solid var(--rule); border-radius: .55rem; background: var(--panel); text-decoration: none; line-height: 1.4; font-weight: 580; }
+.programme-picker a:hover, .year-jumps a:hover { background: var(--inset); }
+.programme-picker a[aria-current="true"] { border-color: var(--gold); color: var(--ink); background: var(--inset); }
+.programme-panel + .programme-panel { margin-top: 2.5rem; }
+.programme-panel[hidden] + .programme-panel, .programme-picker ~ .programme-panel:not([hidden]) { margin-top: 0; }
+.programme-heading { margin-bottom: 1.15rem; }
+.programme-heading > .arabic { margin-top: .15rem; line-height: 1.4; }
+.programme-title, .activity .book-title-line { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
+.programme-title h2 { font-size: clamp(1.9rem, 4vw, 3.25rem); }
+.degree { margin-bottom: .36rem; }
+.programme-panel > h2 { margin-bottom: .75rem; }
+.programme-note, .reading-intro, .guide-footnote { max-width: 75ch; color: var(--secondary); margin: .75rem 0 1.35rem; }
+.year-jumps { margin: 1.25rem 0; }
+.year-jumps a { background: transparent; padding: .28rem .65rem; border-radius: .45rem; font-size: .92rem; color: var(--secondary); }
+.plan-year { margin-top: 2.3rem; }
+.plan-year-title { font: 500 clamp(1.6rem, 2.8vw, 2.3rem)/1.15 var(--serif); letter-spacing: -.035em; }
+.semester-head h4 { margin: 0; font-size: 1.06rem; }
+.programme-panel, .plan-year { scroll-margin-block-start: 1rem; }
+.programme-wrap .book-title-line { justify-content: space-between; }
+.programme-wrap .summary-list { max-width: 48rem; }
+.programme-wrap .book-title, .programme-wrap .summary-title { min-width: 0; }
+.programme-wrap .sources { padding-top: .9rem; margin-top: 1.4rem; }
+.programme-wrap .sources summary { color: var(--link); font-size: .94rem; font-weight: 600; width: fit-content; }
+.programme-panel > .reading-group { margin-top: 1rem; }
+@media (max-width: 36rem) {
+  .programme-wrap { padding-bottom: 2.2rem; }
+  .programme-picker, .programme-heading { margin-bottom: 1.1rem; }
+  .programme-picker a, .year-jumps a { min-height: 2.75rem; }
+}
+.earlier-plan { margin-top: 2rem; border-top: 1px solid var(--rule); padding-block-start: 1rem; }
+.earlier-plan > summary { color: var(--link); font-weight: 650; }

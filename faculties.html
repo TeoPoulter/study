@@ -13,7 +13,7 @@ sitemap: false
   <title>Faculty guides | Study in Madinah</title>
   <meta name="description" content="Choose a faculty at the Islamic University of Madinah to explore its courses and books.">
   <meta property="og:title" content="Faculty guides · Study in Madinah">
-  <meta property="og:description" content="Explore the Sharīʿah curriculum and reading list at the Islamic University of Madinah.">
+  <meta property="og:description" content="Explore the subjects and reading lists of the faculties at the Islamic University of Madinah.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://studyinmadinah.uk/faculties/">
   <meta property="og:image" content="https://studyinmadinah.uk/university-emblem.png">
@@ -110,6 +110,11 @@ sitemap: false
     .olive { --shade: #373e25; --tone: #5b6633; --foil: #d5e8a4; }
     .slate { --shade: #29394a; --tone: #465a74; --foil: #cbdfed; }
     .amethyst { --shade: #382a50; --tone: #664581; --foil: #e1bdf4; }
+  .faculty-section { margin-top: clamp(2.1rem, 4vw, 3.2rem); }
+    .faculty-section + .faculty-section { padding-top: clamp(1.7rem, 3.5vw, 2.75rem); border-top: 1px solid var(--rule); }
+    .faculty-section h2 { font-size: clamp(1.75rem, 3vw, 2.45rem); }
+    .faculty-section .faculty-grid { margin-top: 1.05rem; }
+    @media (min-width: 62rem) { .faculty-section:first-of-type .faculty-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   </style>
 </head>
 <body>
@@ -123,113 +128,20 @@ sitemap: false
   <main class="wrap faculty-menu" id="faculties">
     <h1>Choose a faculty</h1>
     <p class="directory-intro">Explore the courses and books studied at the Islamic University of Madinah.</p>
-    <ul class="faculty-grid" aria-label="Faculties">
-      <li class="faculty-card turquoise">
-          <a class="faculty-choice" href="/faculties/sharia/">
-              <span class="faculty-name">Sharīʿah</span>
-              <span class="arabic" lang="ar" dir="rtl">كلية الشريعة</span>
-            </a>
-      </li>
-      <li class="faculty-card emerald">
-          <details name="faculty-choice">
-            <summary class="faculty-choice">
-              <span class="faculty-name">Holy Qur’an</span>
-              <span class="arabic" lang="ar" dir="rtl">كلية القرآن الكريم</span>
-            </summary>
-            <p class="availability">(Coming soon)</p>
-          </details>
-      </li>
-      <li class="faculty-card amber">
-          <details name="faculty-choice">
-            <summary class="faculty-choice">
-              <span class="faculty-name">Noble Hadith</span>
-              <span class="arabic" lang="ar" dir="rtl">كلية الحديث الشريف</span>
-            </summary>
-            <p class="availability">(Coming soon)</p>
-          </details>
-      </li>
-      <li class="faculty-card plum">
-          <details name="faculty-choice">
-            <summary class="faculty-choice">
-              <span class="faculty-name">Creed and Daʿwah</span>
-              <span class="arabic" lang="ar" dir="rtl">كلية العقيدة والدعوة</span>
-            </summary>
-            <p class="availability">(Coming soon)</p>
-          </details>
-      </li>
-      <li class="faculty-card claret">
-          <details name="faculty-choice">
-            <summary class="faculty-choice">
-              <span class="faculty-name">Arabic Language and Humanities</span>
-              <span class="arabic" lang="ar" dir="rtl">كلية اللغة العربية والدراسات الإنسانية</span>
-            </summary>
-            <p class="availability">(Coming soon)</p>
-          </details>
-      </li>
-      <li class="faculty-card indigo">
-          <details name="faculty-choice">
-            <summary class="faculty-choice">
-              <span class="faculty-name">Law and Economics</span>
-              <span class="arabic" lang="ar" dir="rtl">كلية القانون والاقتصاد</span>
-            </summary>
-            <p class="availability">(Coming soon)</p>
-          </details>
-      </li>
-      <li class="faculty-card cobalt">
-          <details name="faculty-choice">
-            <summary class="faculty-choice">
-              <span class="faculty-name">Computing and Information Systems</span>
-              <span class="arabic" lang="ar" dir="rtl">كلية الحاسب الآلي ونظم المعلومات</span>
-            </summary>
-            <p class="availability">(Coming soon)</p>
-          </details>
-      </li>
-      <li class="faculty-card copper">
-          <details name="faculty-choice">
-            <summary class="faculty-choice">
-              <span class="faculty-name">Engineering</span>
-              <span class="arabic" lang="ar" dir="rtl">كلية الهندسة</span>
-            </summary>
-            <p class="availability">(Coming soon)</p>
-          </details>
-      </li>
-      <li class="faculty-card lagoon">
-          <details name="faculty-choice">
-            <summary class="faculty-choice">
-              <span class="faculty-name">Science</span>
-              <span class="arabic" lang="ar" dir="rtl">كلية العلوم</span>
-            </summary>
-            <p class="availability">(Coming soon)</p>
-          </details>
-      </li>
-      <li class="faculty-card olive">
-          <details name="faculty-choice">
-            <summary class="faculty-choice">
-              <span class="faculty-name">Business</span>
-              <span class="arabic" lang="ar" dir="rtl">كلية الأعمال</span>
-            </summary>
-            <p class="availability">(Coming soon)</p>
-          </details>
-      </li>
-      <li class="faculty-card slate">
-          <details name="faculty-choice">
-            <summary class="faculty-choice">
-              <span class="faculty-name">Applied College</span>
-              <span class="arabic" lang="ar" dir="rtl">الكلية التطبيقية</span>
-            </summary>
-            <p class="availability">(Coming soon)</p>
-          </details>
-      </li>
-      <li class="faculty-card amethyst">
-          <details name="faculty-choice">
-            <summary class="faculty-choice">
-              <span class="faculty-name">Languages and Translation</span>
-              <span class="arabic" lang="ar" dir="rtl">كلية اللغات والترجمة</span>
-            </summary>
-            <p class="availability">(Coming soon)</p>
-          </details>
-      </li>
-    </ul>
+<section class="faculty-section" aria-labelledby="islamic-sciences"><h2 id="islamic-sciences">Islamic sciences</h2><ul class="faculty-grid">
+<li class="faculty-card turquoise"><a class="faculty-choice" href="/faculties/sharia/"><span class="faculty-name">Sharīʿah</span><span class="arabic" lang="ar" dir="rtl">كلية الشريعة</span></a></li>
+<li class="faculty-card emerald"><a class="faculty-choice" href="/faculties/quran/"><span class="faculty-name">Holy Qur’an</span><span class="arabic" lang="ar" dir="rtl">كلية القرآن الكريم</span></a></li>
+<li class="faculty-card amber"><a class="faculty-choice" href="/faculties/hadith/"><span class="faculty-name">Noble Hadith</span><span class="arabic" lang="ar" dir="rtl">كلية الحديث الشريف</span></a></li>
+<li class="faculty-card plum"><a class="faculty-choice" href="/faculties/creed/"><span class="faculty-name">Creed and Daʿwah</span><span class="arabic" lang="ar" dir="rtl">كلية العقيدة والدعوة</span></a></li></ul></section>
+<section class="faculty-section" aria-labelledby="other-faculties"><h2 id="other-faculties">Other faculties</h2><ul class="faculty-grid">
+<li class="faculty-card claret"><a class="faculty-choice" href="/faculties/arabic/"><span class="faculty-name">Arabic Language and Humanities</span><span class="arabic" lang="ar" dir="rtl">كلية اللغة العربية والدراسات الإنسانية</span></a></li>
+<li class="faculty-card indigo"><a class="faculty-choice" href="/faculties/law/"><span class="faculty-name">Law and Economics</span><span class="arabic" lang="ar" dir="rtl">كلية القانون والاقتصاد</span></a></li>
+<li class="faculty-card cobalt"><a class="faculty-choice" href="/faculties/computing/"><span class="faculty-name">Computing and Information Systems</span><span class="arabic" lang="ar" dir="rtl">كلية الحاسب الآلي ونظم المعلومات</span></a></li>
+<li class="faculty-card copper"><a class="faculty-choice" href="/faculties/engineering/"><span class="faculty-name">Engineering</span><span class="arabic" lang="ar" dir="rtl">كلية الهندسة</span></a></li>
+<li class="faculty-card lagoon"><a class="faculty-choice" href="/faculties/science/"><span class="faculty-name">Science</span><span class="arabic" lang="ar" dir="rtl">كلية العلوم</span></a></li>
+<li class="faculty-card olive"><a class="faculty-choice" href="/faculties/business/"><span class="faculty-name">Business</span><span class="arabic" lang="ar" dir="rtl">كلية الأعمال</span></a></li>
+<li class="faculty-card slate"><a class="faculty-choice" href="/faculties/applied/"><span class="faculty-name">Applied College</span><span class="arabic" lang="ar" dir="rtl">الكلية التطبيقية</span></a></li>
+<li class="faculty-card amethyst"><a class="faculty-choice" href="/faculties/languages/"><span class="faculty-name">Languages and Translation</span><span class="arabic" lang="ar" dir="rtl">كلية اللغات والترجمة</span></a></li></ul></section>
   </main>
   <footer class="footer"><div class="wrap"><span>Study in Madinah</span><a href="https://iu.edu.sa/en-us/Colleges">University faculty directory</a></div></footer>
 </body>
