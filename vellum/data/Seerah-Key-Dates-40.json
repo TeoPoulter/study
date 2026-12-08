@@ -1,0 +1,1666 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "vellum-seerah-40-v1",
+  "datasetVersion": 1,
+  "title": "Seerah — 40 Key Dates & Chronology Anchors",
+  "description": "A concise chronology of the life of Prophet Muhammad ﷺ, with sourced dates, age anchors and explicit historical uncertainty.",
+  "termLanguage": "en-GB",
+  "definitionLanguage": "en-GB",
+  "expectedTermCount": 40,
+  "visibility": "public",
+  "isDefaultSet": true,
+  "contentType": "historical_chronology",
+  "createdAt": "2026-10-21",
+  "sourcesCheckedAt": "2026-10-21",
+  "editorialNotes": [
+    "This starter set follows commonly taught Sunni Seerah chronology while distinguishing reported ages, approximate CE years, broad Hijri dates and disputed exact dates. It does not claim an independent review by a religious scholar.",
+    "AH is the lunar Hijri calendar; CE is the common-era year. A Hijri year can span parts of two CE years. Preserve the calendar requested by each question; never infer that 1 AH equals the whole of 622 CE.",
+    "Approximate and disputed labels are part of the content and must remain visible in every study mode and after answer grading.",
+    "Birth is given as approximately 570–571 CE. Isra and Miraj receives no forced exact date. Death is tested at month-and-year precision because the day of the month is disputed.",
+    "The common Trench dating of 5 AH is asked explicitly; the existence of 4 AH reconstructions is retained in its note.",
+    "All English card questions, explanations and answer wording are newly composed concise teaching text; source references support the underlying facts.",
+    "Do not append precise Gregorian dates through an automatic calendar converter: early lunar observations, intercalation and chronology can make such precision misleading."
+  ],
+  "studyDefaults": {
+    "direction": "term_to_definition",
+    "gradingProfile": "historical_date",
+    "learnQuestionTypes": [
+      "multiple_choice",
+      "written"
+    ],
+    "showCalendarInPrompt": true,
+    "showUncertaintyLabel": true,
+    "reverseFlashcardsAllowed": true,
+    "reverseGeneratedQuestions": "only_when_the_date_plus_visible_context_identifies_one_event"
+  },
+  "gradingRequirements": [
+    "Use per-card answerRule and reviewed aliases; do not use substring matching or arbitrary semantic guesses.",
+    "A bare number is accepted only when the question already identifies the unit/calendar and answerRule explicitly permits omission.",
+    "Month-and-year or day-month-year prompts require every specified component; a correct year alone is incomplete.",
+    "Support case, whitespace, curly-apostrophe, hyphen, Arabic-digit and ordinal-suffix normalization without removing calendar distinctions.",
+    "A learner supplying a documented alternative chronology should be shown the editorial note and allowed to flag the card; do not present the alternative as a fabricated historical claim.",
+    "Equal dates shared by several events must never become ambiguous distractors or one-to-one matching pairs. Restrict reverse generation or add event-specific context.",
+    "Written answers can be correctly assessed at the requested date/chronology precision. Do not apply French spelling/accents or Arabic orthography mastery rules to this set.",
+    "For date distractors, reduce candidate dates to the requested precision and calendar before checking equivalence. A year-only question must not offer both 2 AH and 17 Ramadan 2 AH as competing options; both refer to year 2 AH. Do not mix age, interval and calendar-date values as if interchangeable.",
+    "Additional day/month precision is assessed only to the granularity requested by the question; a correct requested month/year with an added disputed day is not automatically wrong, but the day is not verified. Parse the full response and reject conflicting required components.",
+    "Exclude all reviewed accepted alternatives from wrong choices, including either endpoint of an accepted approximate-year range."
+  ],
+  "sections": [
+    {
+      "id": "seerah-early",
+      "title": "Early life — ages and approximate dates",
+      "count": 5
+    },
+    {
+      "id": "seerah-makkah",
+      "title": "The Makkan mission",
+      "count": 11
+    },
+    {
+      "id": "seerah-madinah",
+      "title": "Hijrah and the Madinan years",
+      "count": 12
+    },
+    {
+      "id": "seerah-final",
+      "title": "The final years",
+      "count": 9
+    },
+    {
+      "id": "seerah-anchors",
+      "title": "Lifetime chronology anchors",
+      "count": 3
+    }
+  ],
+  "sources": [
+    {
+      "id": "SR01",
+      "title": "PBS, Muhammad: Legacy of a Prophet — Life of Muhammad timeline",
+      "url": "https://www.pbs.org/muhammad/timeline_html.shtml",
+      "evidenceNote": "Published educational chronology; used for broad CE anchors and approximate childhood ages.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR02",
+      "title": "Islamic Relief UK — Birth commemoration of Prophet Muhammad",
+      "url": "https://www.islamic-relief.org.uk/resources/islamic-calendar/rabi-al-awwal/12th-rabi-al-awwal-the-birth-commemoration-of-prophet-muhammad-pbuh/",
+      "evidenceNote": "Search-indexed passage gives 570 or 571 CE. This set does not adopt a disputed exact birthday.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR03",
+      "title": "Ibn Kathir, abridged tafsir on Quran 2:127, citing Ibn Ishaq",
+      "url": "https://quran.com/al-baqarah/127/tafsirs/en-tafisr-ibn-kathir",
+      "evidenceNote": "Section on rebuilding the Kaabah gives the age of thirty-five and the Black Stone arbitration.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR04",
+      "title": "Sahih al-Bukhari 3902",
+      "url": "https://sunnah.com/bukhari:3902",
+      "evidenceNote": "Traditional age forty at first revelation, thirteen Makkan years, ten Madinan years and age sixty-three at death.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR05",
+      "title": "History of Islam — Muslims in Mecca, chronology discussion",
+      "url": "https://historyofislam.org/muslims-in-mecca/",
+      "evidenceNote": "Uses a provisional CE chronology; employed only for approximate migration, boycott and Taif ordering, not as proof of exact dates.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR06",
+      "title": "Islamic Relief UK — Finding light through the storm",
+      "url": "https://www.islamic-relief.org.uk/finding-light-through-the-storm-mental-health-in-the-lives-of-the-prophets/",
+      "evidenceNote": "Search-indexed passage places the Year of Sorrow around 619 CE, tenth year of prophethood.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR07",
+      "title": "Sahih al-Bukhari 3896",
+      "url": "https://sunnah.com/bukhari:3896",
+      "evidenceNote": "Places Khadijah’s death three years before the departure to Madinah.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR08",
+      "title": "Hadith Answers — The Date of Miraj",
+      "url": "https://hadithanswers.com/the-date-of-meraj/",
+      "evidenceNote": "Discusses the many scholarly opinions and lack of a conclusively established exact date.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR09",
+      "title": "Madain Project — Bayah Mosque",
+      "url": "https://madainproject.com/bayah_mosque",
+      "evidenceNote": "Dates the first and second Aqabah pledges to 621 and 622 CE.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR10",
+      "title": "IslamWeb — Al-Madeenah Al-Munawwarah II",
+      "url": "https://www.islamweb.net/en/article/141973/al-madeenah-al-munawwarah-ii",
+      "evidenceNote": "Used for selected broad AH-year placements. Its fourth-year Trench placement is not adopted; the separately sourced common fifth-year chronology is used.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR11",
+      "title": "Sahih al-Bukhari 40",
+      "url": "https://sunnah.com/bukhari:40",
+      "evidenceNote": "Qiblah changed after sixteen or seventeen months in Madinah.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR12",
+      "title": "Naielah Ackbarali — Why Fast? Motivation From Revelation",
+      "url": "https://islamqa.org/hanafi/muslimacoaching/158081/why-fast-motivation-from-revelation/",
+      "evidenceNote": "States that Ramadan fasting was prescribed in the second year after the Hijrah.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR13",
+      "title": "Islamic Relief UK — The Battle of Badr",
+      "url": "https://www.islamic-relief.org.uk/giving/islamic-giving/ramadan/battle-of-badr/",
+      "evidenceNote": "Traditional date 17 Ramadan 2 AH. No precise modern-calendar conversion is required by this set.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR14",
+      "title": "Learn Seerah — The Battle of Uhud",
+      "url": "https://seerah.learnislam.org.uk/battle-of-uhud/",
+      "evidenceNote": "Shawwal 3 AH; this set deliberately does not require the disputed day of the month.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR15",
+      "title": "Madinah College — The Battle of the Trench",
+      "url": "https://madinahcollege.uk/blogs/the-battle-of-the-trench",
+      "evidenceNote": "Common chronology: 5 AH. Other chronological reconstructions exist.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR16",
+      "title": "Madinah College — The Treaty of Hudaybiyyah (6 AH)",
+      "url": "https://madinahcollege.uk/blogs/the-treaty-of-hudaybiyyah-6-ah",
+      "evidenceNote": "Opening dating statement: Dhu al-Qadah 6 AH. Only chronology is used.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR17",
+      "title": "IslamWeb — Umrat ul-Qadhaa, The Compensatory Umrah I",
+      "url": "https://islamweb.net/en/print.php?id=158239",
+      "evidenceNote": "Dhu al-Qadah 7 AH.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR18",
+      "title": "Sahih al-Bukhari 1778",
+      "url": "https://sunnah.com/bukhari:1778",
+      "evidenceNote": "Places the fulfilled Umrah in Dhu al-Qadah in the year after Hudaybiyyah.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR19",
+      "title": "IslamWeb — The Battle of Mutah",
+      "url": "https://islamweb.org/en/print.php?id=157807",
+      "evidenceNote": "Places the expedition in the eighth Hijri year; the Prophet was in Madinah.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR20",
+      "title": "Sahih al-Bukhari 4276",
+      "url": "https://sunnah.com/bukhari:4276",
+      "evidenceNote": "Conquest expedition in Ramadan; broad AH-year placement is corroborated with SR10.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR21",
+      "title": "IslamWeb — Causes and Events of Hunayn and Taif I",
+      "url": "https://www.islamweb.net/en/print.php?id=160497",
+      "evidenceNote": "Hunayn followed the Conquest of Makkah; the expedition was in Shawwal.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR22",
+      "title": "Learn Seerah — The Battle of Tabuk",
+      "url": "https://seerah.learnislam.org.uk/the-battle-of-tabuk/",
+      "evidenceNote": "Rajab 9 AH.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR23",
+      "title": "IslamWeb — The Year of Delegations (9 AH) II",
+      "url": "https://www.islamweb.net/en/article/158934/the-year-of-delegations-9-ah-ii",
+      "evidenceNote": "Explicit year in the title; only the broad chronology label is used.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR24",
+      "title": "Sahih Muslim 1218a — Jabir’s account of the Hajj",
+      "url": "https://sunnah.com/muslim:1218a",
+      "evidenceNote": "The tenth-year Hajj and the progression from 8 Dhu al-Hijjah to Arafah the following day.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR26",
+      "title": "IslamWeb — Date of Israa and Miraj",
+      "url": "https://www.islamweb.net/en/printfatwa.php?id=116141",
+      "evidenceNote": "Records different pre-Hijrah placements and explains that an exact date is not established.",
+      "accessedAt": "2026-10-21"
+    },
+    {
+      "id": "SR25",
+      "title": "Hadith Answers — The Date of the Passing of Rasulullah",
+      "url": "https://hadithanswers.com/the-date-of-the-passing-of-rasulullah-sallallahu-alayhi-wa-sallam/",
+      "evidenceNote": "Monday in Rabi al-Awwal 11 AH; records disagreement over the exact day of the month.",
+      "accessedAt": "2026-10-21"
+    }
+  ],
+  "terms": [
+    {
+      "id": "seerah-001",
+      "order": 1,
+      "sectionId": "seerah-early",
+      "term": "Approximately which CE year was Prophet Muhammad ﷺ born?",
+      "definition": "c. 570–571 CE",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "c. 570–571 CE",
+        "570",
+        "571",
+        "570 CE",
+        "571 CE",
+        "570 AD",
+        "571 AD",
+        "570-571",
+        "570-571 CE",
+        "around 570 CE",
+        "around 571 CE"
+      ],
+      "datePrecision": "approximate",
+      "calendar": "CE",
+      "context": "Early CE dating is approximate. Do not teach one exact birthday as undisputed.",
+      "answerRule": {
+        "kind": "calendar_year_or_range",
+        "calendar": "CE",
+        "acceptedYears": [
+          570,
+          571
+        ],
+        "acceptedRanges": [
+          [
+            570,
+            571
+          ]
+        ],
+        "approximate": true,
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR01",
+        "SR02"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-002",
+      "order": 2,
+      "sectionId": "seerah-early",
+      "term": "About how old was the Prophet ﷺ when his mother Aminah died?",
+      "definition": "About 6 years old",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "About 6 years old",
+        "6",
+        "6 years",
+        "6 years old",
+        "5",
+        "5 years",
+        "about five years old",
+        "five or six",
+        "5 or 6",
+        "5-6 years"
+      ],
+      "datePrecision": "approximate",
+      "calendar": "reported_age",
+      "context": "Often reported as about six; the source says five or six. Do not derive an exact CE year from this age.",
+      "answerRule": {
+        "kind": "quantity_or_range",
+        "unit": "years_old",
+        "acceptedValues": [
+          5,
+          6
+        ],
+        "unitMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": true,
+        "requireWholeAnswer": true,
+        "acceptedRanges": [
+          [
+            5,
+            6
+          ]
+        ]
+      },
+      "sourceIds": [
+        "SR01"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-003",
+      "order": 3,
+      "sectionId": "seerah-early",
+      "term": "About how old was the Prophet ﷺ when his grandfather Abd al-Muttalib died?",
+      "definition": "About 8 years old",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "About 8 years old",
+        "8",
+        "8 years",
+        "8 years old"
+      ],
+      "datePrecision": "approximate",
+      "calendar": "reported_age",
+      "context": "He then entered the care of his uncle Abu Talib.",
+      "answerRule": {
+        "kind": "quantity",
+        "unit": "years_old",
+        "acceptedValues": [
+          8
+        ],
+        "unitMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": true,
+        "requireWholeAnswer": true
+      },
+      "sourceIds": [
+        "SR01"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-004",
+      "order": 4,
+      "sectionId": "seerah-early",
+      "term": "About how old was the Prophet ﷺ when he married Khadijah?",
+      "definition": "About 25 years old",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "About 25 years old",
+        "25",
+        "25 years",
+        "25 years old"
+      ],
+      "datePrecision": "approximate",
+      "calendar": "reported_age",
+      "context": "A traditional early-life age anchor.",
+      "answerRule": {
+        "kind": "quantity",
+        "unit": "years_old",
+        "acceptedValues": [
+          25
+        ],
+        "unitMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": true,
+        "requireWholeAnswer": true
+      },
+      "sourceIds": [
+        "SR01"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-005",
+      "order": 5,
+      "sectionId": "seerah-early",
+      "term": "About how old was the Prophet ﷺ at the Kaabah rebuilding and Black Stone arbitration?",
+      "definition": "About 35 years old",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "About 35 years old",
+        "35",
+        "35 years",
+        "35 years old"
+      ],
+      "datePrecision": "approximate",
+      "calendar": "reported_age",
+      "context": "This report appears in Ibn Ishaq’s biography as cited by Ibn Kathir.",
+      "answerRule": {
+        "kind": "quantity",
+        "unit": "years_old",
+        "acceptedValues": [
+          35
+        ],
+        "unitMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": true,
+        "requireWholeAnswer": true
+      },
+      "sourceIds": [
+        "SR03"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-006",
+      "order": 6,
+      "sectionId": "seerah-makkah",
+      "term": "Approximately which CE year did the first revelation at Hira occur?",
+      "definition": "c. 610 CE",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "c. 610 CE",
+        "610 CE",
+        "610",
+        "610 AD",
+        "AD 610"
+      ],
+      "datePrecision": "approximate",
+      "calendar": "CE",
+      "context": "",
+      "answerRule": {
+        "kind": "calendar_year",
+        "calendar": "CE",
+        "acceptedYears": [
+          610
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": true,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR01"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-007",
+      "order": 7,
+      "sectionId": "seerah-makkah",
+      "term": "What age is reported for the Prophet ﷺ when revelation began?",
+      "definition": "40 years old",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "40 years old",
+        "40",
+        "40 years"
+      ],
+      "datePrecision": "reported_age",
+      "calendar": "reported_age",
+      "context": "",
+      "answerRule": {
+        "kind": "quantity",
+        "unit": "years_old",
+        "acceptedValues": [
+          40
+        ],
+        "unitMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": false,
+        "requireWholeAnswer": true
+      },
+      "sourceIds": [
+        "SR04"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-008",
+      "order": 8,
+      "sectionId": "seerah-makkah",
+      "term": "Approximately which CE year did the public call in Makkah begin?",
+      "definition": "c. 613 CE",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "c. 613 CE",
+        "613 CE",
+        "613",
+        "613 AD",
+        "AD 613"
+      ],
+      "datePrecision": "approximate",
+      "calendar": "CE",
+      "context": "",
+      "answerRule": {
+        "kind": "calendar_year",
+        "calendar": "CE",
+        "acceptedYears": [
+          613
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": true,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR01"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-009",
+      "order": 9,
+      "sectionId": "seerah-makkah",
+      "term": "Approximately which CE year did the first migration to Abyssinia take place?",
+      "definition": "c. 615 CE",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "c. 615 CE",
+        "615 CE",
+        "615",
+        "615 AD",
+        "AD 615"
+      ],
+      "datePrecision": "approximate",
+      "calendar": "CE",
+      "context": "Commonly placed in the fifth year of the prophetic mission.",
+      "answerRule": {
+        "kind": "calendar_year",
+        "calendar": "CE",
+        "acceptedYears": [
+          615
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": true,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR05"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-010",
+      "order": 10,
+      "sectionId": "seerah-makkah",
+      "term": "Approximately how many years did the boycott of Banu Hashim last?",
+      "definition": "About three years",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "About three years",
+        "3",
+        "3 years",
+        "three years",
+        "about 3 years",
+        "two or three years",
+        "2-3 years",
+        "2",
+        "2 years",
+        "two years",
+        "about two years"
+      ],
+      "datePrecision": "approximate",
+      "calendar": "duration",
+      "context": "Sources commonly describe two to three years; precise CE endpoints vary.",
+      "answerRule": {
+        "kind": "quantity_or_range",
+        "unit": "years",
+        "acceptedValues": [
+          2,
+          3
+        ],
+        "acceptedRanges": [
+          [
+            2,
+            3
+          ]
+        ],
+        "approximate": true,
+        "unitMayBeOmittedBecausePromptSpecifiesIt": true,
+        "requireWholeAnswer": true
+      },
+      "sourceIds": [
+        "SR05"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-011",
+      "order": 11,
+      "sectionId": "seerah-makkah",
+      "term": "Approximately which CE year is known as the Year of Sorrow?",
+      "definition": "c. 619 CE",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "c. 619 CE",
+        "619 CE",
+        "619",
+        "619 AD",
+        "AD 619"
+      ],
+      "datePrecision": "approximate",
+      "calendar": "CE",
+      "context": "Khadijah and Abu Talib died during this period.",
+      "answerRule": {
+        "kind": "calendar_year",
+        "calendar": "CE",
+        "acceptedYears": [
+          619
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": true,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR06"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-012",
+      "order": 12,
+      "sectionId": "seerah-makkah",
+      "term": "How many years before the Hijrah did Khadijah die, according to Bukhari 3896?",
+      "definition": "Three years before the Hijrah",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "Three years before the Hijrah",
+        "3",
+        "3 years",
+        "three years",
+        "3 years before the Hijrah",
+        "3 years before hijra"
+      ],
+      "datePrecision": "reported_interval",
+      "calendar": "relative_to_hijrah",
+      "context": "The question asks for the reported interval, not a calculated modern date.",
+      "answerRule": {
+        "kind": "quantity",
+        "unit": "years_before_hijrah",
+        "acceptedValues": [
+          3
+        ],
+        "unitMayBeOmittedBecausePromptSpecifiesIt": true,
+        "requireWholeAnswer": true
+      },
+      "sourceIds": [
+        "SR07"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-013",
+      "order": 13,
+      "sectionId": "seerah-makkah",
+      "term": "Did the Prophet’s ﷺ appeal at Taif occur before or after the Hijrah?",
+      "definition": "Before the Hijrah",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "Before the Hijrah",
+        "before",
+        "before hijrah",
+        "before the hijra",
+        "before hijra"
+      ],
+      "datePrecision": "relative",
+      "calendar": "relative_to_hijrah",
+      "context": "Placed after the Year of Sorrow in the late Makkan period; this card avoids an overprecise CE date.",
+      "answerRule": {
+        "kind": "reviewed_aliases",
+        "requireWholeAnswer": true
+      },
+      "sourceIds": [
+        "SR05"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-014",
+      "order": 14,
+      "sectionId": "seerah-makkah",
+      "term": "Did Isra’ and Mi‘raj occur before or after the Hijrah?",
+      "definition": "Before the Hijrah; the exact date is disputed",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "Before the Hijrah; the exact date is disputed",
+        "before",
+        "before the Hijrah",
+        "before hijrah",
+        "before the hijra",
+        "before hijra"
+      ],
+      "datePrecision": "disputed",
+      "calendar": "relative_to_hijrah",
+      "context": "The traditional chronology places it in the Makkan period. No exact day, month or year is required; 27 Rajab must not be presented as conclusively established.",
+      "answerRule": {
+        "kind": "reviewed_aliases",
+        "requireWholeAnswer": true
+      },
+      "sourceIds": [
+        "SR08",
+        "SR26"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-015",
+      "order": 15,
+      "sectionId": "seerah-makkah",
+      "term": "Which CE year is commonly assigned to the First Pledge of Aqabah?",
+      "definition": "c. 621 CE",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "c. 621 CE",
+        "621 CE",
+        "621",
+        "621 AD",
+        "AD 621"
+      ],
+      "datePrecision": "approximate",
+      "calendar": "CE",
+      "context": "",
+      "answerRule": {
+        "kind": "calendar_year",
+        "calendar": "CE",
+        "acceptedYears": [
+          621
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": true,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR09"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-016",
+      "order": 16,
+      "sectionId": "seerah-makkah",
+      "term": "Which CE year is commonly assigned to the Second Pledge of Aqabah?",
+      "definition": "c. 622 CE",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "c. 622 CE",
+        "622 CE",
+        "622",
+        "622 AD",
+        "AD 622"
+      ],
+      "datePrecision": "approximate",
+      "calendar": "CE",
+      "context": "",
+      "answerRule": {
+        "kind": "calendar_year",
+        "calendar": "CE",
+        "acceptedYears": [
+          622
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": true,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR09"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-017",
+      "order": 17,
+      "sectionId": "seerah-madinah",
+      "term": "In which CE year did the Hijrah to Madinah occur?",
+      "definition": "622 CE",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "622 CE",
+        "622",
+        "622 AD",
+        "AD 622"
+      ],
+      "datePrecision": "year",
+      "calendar": "CE",
+      "context": "The migration occurred during the year later numbered 1 AH. A whole Hijri year is not identical to a whole CE year.",
+      "answerRule": {
+        "kind": "calendar_year",
+        "calendar": "CE",
+        "acceptedYears": [
+          622
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": false,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR01"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-018",
+      "order": 18,
+      "sectionId": "seerah-madinah",
+      "term": "In which AH year did the Prophet ﷺ arrive at Quba during the Hijrah?",
+      "definition": "1 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "1 AH",
+        "1",
+        "AH 1",
+        "1 Hijri"
+      ],
+      "datePrecision": "year",
+      "calendar": "AH",
+      "context": "",
+      "answerRule": {
+        "kind": "calendar_year",
+        "calendar": "AH",
+        "acceptedYears": [
+          1
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": false,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR10"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-019",
+      "order": 19,
+      "sectionId": "seerah-madinah",
+      "term": "In which AH year was Masjid an-Nabawi first established?",
+      "definition": "1 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "1 AH",
+        "1",
+        "AH 1",
+        "1 Hijri"
+      ],
+      "datePrecision": "year",
+      "calendar": "AH",
+      "context": "",
+      "answerRule": {
+        "kind": "calendar_year",
+        "calendar": "AH",
+        "acceptedYears": [
+          1
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": false,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR10"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-020",
+      "order": 20,
+      "sectionId": "seerah-madinah",
+      "term": "In which AH year did the qiblah change towards the Kaabah?",
+      "definition": "2 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "2 AH",
+        "2",
+        "AH 2",
+        "2 Hijri"
+      ],
+      "datePrecision": "year",
+      "calendar": "AH",
+      "context": "Bukhari records sixteen or seventeen months after arrival in Madinah; this card does not require a disputed exact day.",
+      "answerRule": {
+        "kind": "calendar_year",
+        "calendar": "AH",
+        "acceptedYears": [
+          2
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": false,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR10",
+        "SR11"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-021",
+      "order": 21,
+      "sectionId": "seerah-madinah",
+      "term": "In which AH year was fasting Ramadan prescribed?",
+      "definition": "2 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "2 AH",
+        "2",
+        "AH 2",
+        "2 Hijri"
+      ],
+      "datePrecision": "year",
+      "calendar": "AH",
+      "context": "",
+      "answerRule": {
+        "kind": "calendar_year",
+        "calendar": "AH",
+        "acceptedYears": [
+          2
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": false,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR12"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-022",
+      "order": 22,
+      "sectionId": "seerah-madinah",
+      "term": "What is the traditional Hijri date of the Battle of Badr?",
+      "definition": "17 Ramadan 2 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "17 Ramadan 2 AH",
+        "17 Ramadan 2",
+        "17 Ramadhan 2 AH",
+        "17 Ramadhan 2",
+        "17th Ramadan 2 AH",
+        "17th of Ramadan 2 AH"
+      ],
+      "datePrecision": "day",
+      "calendar": "AH",
+      "context": "Learn the traditional Hijri date; no exact CE conversion is required.",
+      "answerRule": {
+        "kind": "calendar_day_month_year",
+        "calendar": "AH",
+        "day": 17,
+        "monthNumber": 9,
+        "year": 2,
+        "acceptedMonthNames": [
+          "Ramadan",
+          "Ramadhan"
+        ],
+        "requireAllSpecifiedComponents": true,
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "requireWholeAnswer": true
+      },
+      "sourceIds": [
+        "SR13"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-023",
+      "order": 23,
+      "sectionId": "seerah-madinah",
+      "term": "In which Hijri month and year did the Battle of Uhud occur?",
+      "definition": "Shawwal 3 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "Shawwal 3 AH",
+        "Shawwal 3",
+        "Shawwal, 3 AH",
+        "Shawwaal 3 AH",
+        "Shawwaal 3",
+        "Shawwaal, 3 AH"
+      ],
+      "datePrecision": "month",
+      "calendar": "AH",
+      "context": "Day-of-month reports differ, so the card tests only month and year.",
+      "answerRule": {
+        "kind": "calendar_month_year",
+        "calendar": "AH",
+        "year": 3,
+        "monthNumber": 10,
+        "acceptedMonthNames": [
+          "Shawwal",
+          "Shawwaal"
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "requireAllSpecifiedComponents": true,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR14"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-024",
+      "order": 24,
+      "sectionId": "seerah-madinah",
+      "term": "Which AH year does the common chronology assign to the Battle of the Trench?",
+      "definition": "5 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "5 AH",
+        "5",
+        "AH 5",
+        "5 Hijri"
+      ],
+      "datePrecision": "year",
+      "calendar": "AH",
+      "context": "The fifth-year dating is common; some historical reconstructions use 4 AH. Keep that distinction in the explanation.",
+      "answerRule": {
+        "kind": "calendar_year",
+        "calendar": "AH",
+        "acceptedYears": [
+          5
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": false,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR15",
+        "SR10"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-025",
+      "order": 25,
+      "sectionId": "seerah-madinah",
+      "term": "In which Hijri month and year was the Treaty of Hudaybiyyah concluded?",
+      "definition": "Dhu al-Qadah 6 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "Dhu al-Qadah 6 AH",
+        "Dhu al-Qadah 6",
+        "Dhu al-Qadah, 6 AH",
+        "Dhu al-Qa'dah 6 AH",
+        "Dhu al-Qa'dah 6",
+        "Dhu al-Qa'dah, 6 AH",
+        "Dhul Qadah 6 AH",
+        "Dhul Qadah 6",
+        "Dhul Qadah, 6 AH",
+        "Dhul Qa'dah 6 AH",
+        "Dhul Qa'dah 6",
+        "Dhul Qa'dah, 6 AH",
+        "Dhul Qidah 6 AH",
+        "Dhul Qidah 6",
+        "Dhul Qidah, 6 AH",
+        "Dhu al-Qi'dah 6 AH",
+        "Dhu al-Qi'dah 6",
+        "Dhu al-Qi'dah, 6 AH"
+      ],
+      "datePrecision": "month",
+      "calendar": "AH",
+      "context": "",
+      "answerRule": {
+        "kind": "calendar_month_year",
+        "calendar": "AH",
+        "year": 6,
+        "monthNumber": 11,
+        "acceptedMonthNames": [
+          "Dhu al-Qadah",
+          "Dhu al-Qa'dah",
+          "Dhul Qadah",
+          "Dhul Qa'dah",
+          "Dhul Qidah",
+          "Dhu al-Qi'dah"
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "requireAllSpecifiedComponents": true,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR16"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-026",
+      "order": 26,
+      "sectionId": "seerah-madinah",
+      "term": "In which AH year did Bayat al-Ridwan, the pledge at Hudaybiyyah, take place?",
+      "definition": "6 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "6 AH",
+        "6",
+        "AH 6",
+        "6 Hijri"
+      ],
+      "datePrecision": "year",
+      "calendar": "AH",
+      "context": "",
+      "answerRule": {
+        "kind": "calendar_year",
+        "calendar": "AH",
+        "acceptedYears": [
+          6
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": false,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR10",
+        "SR16"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-027",
+      "order": 27,
+      "sectionId": "seerah-madinah",
+      "term": "In which AH year does the common chronology place Khaybar?",
+      "definition": "7 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "7 AH",
+        "7",
+        "AH 7",
+        "7 Hijri"
+      ],
+      "datePrecision": "year",
+      "calendar": "AH",
+      "context": "The set tests the commonly taught year rather than a disputed exact month.",
+      "answerRule": {
+        "kind": "calendar_year",
+        "calendar": "AH",
+        "acceptedYears": [
+          7
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": false,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR10"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-028",
+      "order": 28,
+      "sectionId": "seerah-madinah",
+      "term": "In which Hijri month and year was Umrat al-Qada, the fulfilled Umrah?",
+      "definition": "Dhu al-Qadah 7 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "Dhu al-Qadah 7 AH",
+        "Dhu al-Qadah 7",
+        "Dhu al-Qadah, 7 AH",
+        "Dhu al-Qa'dah 7 AH",
+        "Dhu al-Qa'dah 7",
+        "Dhu al-Qa'dah, 7 AH",
+        "Dhul Qadah 7 AH",
+        "Dhul Qadah 7",
+        "Dhul Qadah, 7 AH",
+        "Dhul Qa'dah 7 AH",
+        "Dhul Qa'dah 7",
+        "Dhul Qa'dah, 7 AH",
+        "Dhul Qidah 7 AH",
+        "Dhul Qidah 7",
+        "Dhul Qidah, 7 AH",
+        "Dhu al-Qi'dah 7 AH",
+        "Dhu al-Qi'dah 7",
+        "Dhu al-Qi'dah, 7 AH"
+      ],
+      "datePrecision": "month",
+      "calendar": "AH",
+      "context": "",
+      "answerRule": {
+        "kind": "calendar_month_year",
+        "calendar": "AH",
+        "year": 7,
+        "monthNumber": 11,
+        "acceptedMonthNames": [
+          "Dhu al-Qadah",
+          "Dhu al-Qa'dah",
+          "Dhul Qadah",
+          "Dhul Qa'dah",
+          "Dhul Qidah",
+          "Dhu al-Qi'dah"
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "requireAllSpecifiedComponents": true,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR17",
+        "SR18"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-029",
+      "order": 29,
+      "sectionId": "seerah-final",
+      "term": "In which AH year was the expedition of Mutah?",
+      "definition": "8 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "8 AH",
+        "8",
+        "AH 8",
+        "8 Hijri"
+      ],
+      "datePrecision": "year",
+      "calendar": "AH",
+      "context": "The Prophet ﷺ sent the expedition; he did not personally accompany it.",
+      "answerRule": {
+        "kind": "calendar_year",
+        "calendar": "AH",
+        "acceptedYears": [
+          8
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": false,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR19"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-030",
+      "order": 30,
+      "sectionId": "seerah-final",
+      "term": "In which Hijri month and year was the Conquest of Makkah?",
+      "definition": "Ramadan 8 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "Ramadan 8 AH",
+        "Ramadan 8",
+        "Ramadan, 8 AH",
+        "Ramadhan 8 AH",
+        "Ramadhan 8",
+        "Ramadhan, 8 AH"
+      ],
+      "datePrecision": "month",
+      "calendar": "AH",
+      "context": "",
+      "answerRule": {
+        "kind": "calendar_month_year",
+        "calendar": "AH",
+        "year": 8,
+        "monthNumber": 9,
+        "acceptedMonthNames": [
+          "Ramadan",
+          "Ramadhan"
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "requireAllSpecifiedComponents": true,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR10",
+        "SR20"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-031",
+      "order": 31,
+      "sectionId": "seerah-final",
+      "term": "In which Hijri month and year did the Battle of Hunayn take place?",
+      "definition": "Shawwal 8 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "Shawwal 8 AH",
+        "Shawwal 8",
+        "Shawwal, 8 AH",
+        "Shawwaal 8 AH",
+        "Shawwaal 8",
+        "Shawwaal, 8 AH"
+      ],
+      "datePrecision": "month",
+      "calendar": "AH",
+      "context": "It followed the Conquest of Makkah.",
+      "answerRule": {
+        "kind": "calendar_month_year",
+        "calendar": "AH",
+        "year": 8,
+        "monthNumber": 10,
+        "acceptedMonthNames": [
+          "Shawwal",
+          "Shawwaal"
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "requireAllSpecifiedComponents": true,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR10",
+        "SR21"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-032",
+      "order": 32,
+      "sectionId": "seerah-final",
+      "term": "In which Hijri month and year did the Tabuk expedition take place?",
+      "definition": "Rajab 9 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "Rajab 9 AH",
+        "Rajab 9",
+        "Rajab, 9 AH"
+      ],
+      "datePrecision": "month",
+      "calendar": "AH",
+      "context": "",
+      "answerRule": {
+        "kind": "calendar_month_year",
+        "calendar": "AH",
+        "year": 9,
+        "monthNumber": 7,
+        "acceptedMonthNames": [
+          "Rajab"
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "requireAllSpecifiedComponents": true,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR22"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-033",
+      "order": 33,
+      "sectionId": "seerah-final",
+      "term": "Which AH year is commonly called the Year of Delegations?",
+      "definition": "9 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "9 AH",
+        "9",
+        "AH 9",
+        "9 Hijri"
+      ],
+      "datePrecision": "year",
+      "calendar": "AH",
+      "context": "Delegations also arrived in other years; this is the conventional label for the main influx.",
+      "answerRule": {
+        "kind": "calendar_year",
+        "calendar": "AH",
+        "acceptedYears": [
+          9
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": false,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR23"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-034",
+      "order": 34,
+      "sectionId": "seerah-final",
+      "term": "In which AH year did Abu Bakr lead the Hajj before the Farewell Pilgrimage?",
+      "definition": "9 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "9 AH",
+        "9",
+        "AH 9",
+        "9 Hijri"
+      ],
+      "datePrecision": "year",
+      "calendar": "AH",
+      "context": "",
+      "answerRule": {
+        "kind": "calendar_year",
+        "calendar": "AH",
+        "acceptedYears": [
+          9
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": false,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR10"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-035",
+      "order": 35,
+      "sectionId": "seerah-final",
+      "term": "In which AH year did the Prophet ﷺ perform the Farewell Pilgrimage?",
+      "definition": "10 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "10 AH",
+        "10",
+        "AH 10",
+        "10 Hijri"
+      ],
+      "datePrecision": "year",
+      "calendar": "AH",
+      "context": "",
+      "answerRule": {
+        "kind": "calendar_year",
+        "calendar": "AH",
+        "acceptedYears": [
+          10
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": false,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR24"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-036",
+      "order": 36,
+      "sectionId": "seerah-final",
+      "term": "What Hijri date was the Day of Arafah during the Farewell Pilgrimage?",
+      "definition": "9 Dhu al-Hijjah 10 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "9 Dhu al-Hijjah 10 AH",
+        "9 Dhu al-Hijjah 10",
+        "9 Dhul Hijjah 10 AH",
+        "9 Dhul Hijjah 10",
+        "9 Dhu al-Hijja 10 AH",
+        "9 Dhul Hajj 10 AH",
+        "9th Dhu al-Hijjah 10 AH"
+      ],
+      "datePrecision": "day",
+      "calendar": "AH",
+      "context": "Jabir’s account describes 8 Dhu al-Hijjah at Mina, followed by the journey to Arafah the next day.",
+      "answerRule": {
+        "kind": "calendar_day_month_year",
+        "calendar": "AH",
+        "day": 9,
+        "monthNumber": 12,
+        "year": 10,
+        "acceptedMonthNames": [
+          "Dhu al-Hijjah",
+          "Dhul Hijjah",
+          "Dhu al-Hijja",
+          "Dhul Hajj"
+        ],
+        "requireAllSpecifiedComponents": true,
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "requireWholeAnswer": true
+      },
+      "sourceIds": [
+        "SR24"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-037",
+      "order": 37,
+      "sectionId": "seerah-final",
+      "term": "In which Hijri month and year did the Prophet ﷺ pass away?",
+      "definition": "Rabi al-Awwal 11 AH",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "Rabi al-Awwal 11 AH",
+        "Rabi al-Awwal 11",
+        "Rabi al-Awwal, 11 AH",
+        "Rabi' al-Awwal 11 AH",
+        "Rabi' al-Awwal 11",
+        "Rabi' al-Awwal, 11 AH",
+        "Rabi ul Awwal 11 AH",
+        "Rabi ul Awwal 11",
+        "Rabi ul Awwal, 11 AH",
+        "Rabiul Awwal 11 AH",
+        "Rabiul Awwal 11",
+        "Rabiul Awwal, 11 AH",
+        "Rabee al-Awwal 11 AH",
+        "Rabee al-Awwal 11",
+        "Rabee al-Awwal, 11 AH"
+      ],
+      "datePrecision": "month",
+      "calendar": "AH",
+      "context": "He passed away on a Monday. Scholars differ over the exact day of the month; do not require 12 Rabi al-Awwal as the only correct date.",
+      "answerRule": {
+        "kind": "calendar_month_year",
+        "calendar": "AH",
+        "year": 11,
+        "monthNumber": 3,
+        "acceptedMonthNames": [
+          "Rabi al-Awwal",
+          "Rabi' al-Awwal",
+          "Rabi ul Awwal",
+          "Rabiul Awwal",
+          "Rabee al-Awwal"
+        ],
+        "calendarMayBeOmittedBecausePromptSpecifiesIt": true,
+        "requireAllSpecifiedComponents": true,
+        "requireWholeAnswer": true,
+        "extraPrecisionPolicy": "Parse the complete response. Grade only the requested precision when all required components and the calendar are correct; an additional traditional/disputed day is not independently verified and must retain the qualification in feedback. Reject conflicting required components; send unsupported compound responses to review."
+      },
+      "sourceIds": [
+        "SR25"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-038",
+      "order": 38,
+      "sectionId": "seerah-anchors",
+      "term": "How many years of revelation in Makkah are reported in Bukhari 3902?",
+      "definition": "Thirteen years",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "Thirteen years",
+        "13",
+        "13 years",
+        "thirteen"
+      ],
+      "datePrecision": "reported_interval",
+      "calendar": "duration",
+      "context": "Use the report’s traditional duration; it is not a precise solar-year subtraction.",
+      "answerRule": {
+        "kind": "quantity",
+        "unit": "years",
+        "acceptedValues": [
+          13
+        ],
+        "unitMayBeOmittedBecausePromptSpecifiesIt": true,
+        "requireWholeAnswer": true
+      },
+      "sourceIds": [
+        "SR04"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-039",
+      "order": 39,
+      "sectionId": "seerah-anchors",
+      "term": "How many years in Madinah after the Hijrah are reported in Bukhari 3902?",
+      "definition": "Ten years",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "Ten years",
+        "10",
+        "10 years",
+        "ten"
+      ],
+      "datePrecision": "reported_interval",
+      "calendar": "duration",
+      "context": "Use the report’s traditional duration.",
+      "answerRule": {
+        "kind": "quantity",
+        "unit": "years",
+        "acceptedValues": [
+          10
+        ],
+        "unitMayBeOmittedBecausePromptSpecifiesIt": true,
+        "requireWholeAnswer": true
+      },
+      "sourceIds": [
+        "SR04"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    },
+    {
+      "id": "seerah-040",
+      "order": 40,
+      "sectionId": "seerah-anchors",
+      "term": "What age at death is reported for the Prophet ﷺ in Bukhari 3902?",
+      "definition": "63 years old",
+      "acceptedTermAnswers": [],
+      "acceptedDefinitionAnswers": [
+        "63 years old",
+        "63",
+        "63 years"
+      ],
+      "datePrecision": "reported_age",
+      "calendar": "reported_age",
+      "context": "This is the traditional reported age; do not equate it mechanically to a subtraction of approximate CE birth and death years.",
+      "answerRule": {
+        "kind": "quantity",
+        "unit": "years_old",
+        "acceptedValues": [
+          63
+        ],
+        "unitMayBeOmittedBecausePromptSpecifiesIt": true,
+        "approximate": false,
+        "requireWholeAnswer": true
+      },
+      "sourceIds": [
+        "SR04"
+      ],
+      "editorialStatus": "source_checked_not_independent_scholarly_review"
+    }
+  ],
+  "verification": {
+    "structuralChecks": true,
+    "independentGradingConsistencyReview": true,
+    "scholarReviewed": false,
+    "note": "Research and structural/consistency review, not independent scholarly certification."
+  }
+}

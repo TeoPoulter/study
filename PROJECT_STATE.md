@@ -21,3 +21,7 @@ At the start of a task, fetch the latest branch and compare it with the live dep
 The unlisted faculty menu is in faculties.html. It lists the university’s twelve faculties and opens the Sharīʿah guide. The other guides can be added as their curricula are verified. Both Sharīʿah pages link back to the menu.
 
 The two guide sources use Jekyll permalinks and share the faculty guide stylesheet and search script. Keep the menu and the guides out of public navigation and the sitemap. The curriculum follows the 1447 AH programme guide. Show the courses by year and semester and keep sources in a closed section at the bottom. The reading list groups course texts, teaching notes and supporting references.
+
+## Vellum
+
+Vellum is hosted at /vellum/ using production release 96925ea45a16 and its existing Supabase project. Its offline worker is scoped to /vellum/. Named screens use Jekyll permalinks. The root 404 handles Vellum set and session links before they reach the app. Preserve the route bootstrap when updating the release. Guest progress is local to each origin and can be moved through Settings using full backup export and restore.
