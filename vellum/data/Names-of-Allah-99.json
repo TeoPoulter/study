@@ -1,0 +1,3154 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "islamic-names-99-v1",
+  "title": "99 Names of Allah",
+  "subtitle": "A commonly taught enumeration, with Arabic, transliteration and short English study glosses",
+  "termLanguage": "ar",
+  "definitionLanguage": "en-GB",
+  "expectedTermCount": 99,
+  "visibility": "public",
+  "isDefaultSet": true,
+  "sourceCheckedDate": "2026-10-21",
+  "defaultStudy": {
+    "direction": "definition_to_term",
+    "answerChannel": "transliteration",
+    "alternativeAnswerChannels": [
+      "arabic"
+    ],
+    "reverseDirectionChannel": "englishGloss",
+    "cueTemplate": "Which Name is paired with this study gloss?"
+  },
+  "editorialNote": "This set follows a commonly taught 99-name enumeration. Scholars have compiled different lists; the authentic hadith about ninety-nine Names does not mean that Allah has only ninety-nine Names. The short English glosses are learning aids, not complete definitions. Arabic and transliteration support studying the Names respectfully; study scores are not measures of faith or guarantees of religious reward.",
+  "enumerationNote": "Membership and order follow the Islamic Relief Worldwide teaching table. Allah is named in the title and introduction, not added as a 100th card. Al-Ahad is card 67. The conventional list is not presented as a universally agreed prophetic enumeration or as 99 individually authenticated scriptural citations.",
+  "languageNote": "Arabic is supplied without vowel marks. Scholarly-style romanisation marks long vowels and consonants; reviewed plain-keyboard alternatives are provided explicitly. Exact spelling choices are editorial conventions, not claims that other transliteration systems are religiously wrong.",
+  "gradingProfile": {
+    "id": "names-arabic-or-transliteration-v1",
+    "evidenceKeyIncludes": [
+      "cardId",
+      "direction",
+      "answerChannel"
+    ],
+    "arabic": {
+      "unicodeNormalisation": "NFC",
+      "ignoreHarakat": true,
+      "ignoreTatweel": true,
+      "ignoreWhitespaceAtEdges": true,
+      "preserveHamzaAndDistinctBaseLetters": true,
+      "allowFuzzyMatching": false
+    },
+    "transliteration": {
+      "unicodeNormalisation": "NFC",
+      "caseSensitive": false,
+      "collapseRepeatedWhitespace": true,
+      "normaliseCurlyApostrophes": true,
+      "treatHyphenAndSpaceAsTokenSeparator": true,
+      "stripAllDiacritics": false,
+      "automaticPhoneticMatching": false,
+      "onlyExplicitAliases": true
+    },
+    "englishGloss": {
+      "writtenAnswerPolicy": "Exact or reviewed explicit alias; otherwise self-review without pretending semantic certainty. Multiple-choice meanings must exclude cards in overlapping ambiguity groups."
+    },
+    "crossChannelPolicy": "A correct transliteration is evidence for the transliteration channel only. Show Arabic after feedback; do not label it verified Arabic spelling.",
+    "ambiguousInputPolicy": "If a normalised response could represent more than one name, request the explicit distinguishing spelling or send to manual review; do not mark it automatically correct or use it for verified recall credit.",
+    "sourcePolicy": "Sources remain accessible from every card; never show an unverified per-name Quran proof.",
+    "assistancePolicy": "Showing distinguishing answer spellings or opening answer-bearing in-app sources/context before submission records assistance; a subsequent choice or retyping is not independent production. The app does not claim to detect unrelated external reading."
+  },
+  "ambiguityGroups": [
+    {
+      "id": "mercy",
+      "cardIds": [
+        "names-001",
+        "names-002",
+        "names-083"
+      ]
+    },
+    {
+      "id": "purity-peace",
+      "cardIds": [
+        "names-004",
+        "names-005"
+      ]
+    },
+    {
+      "id": "sovereignty",
+      "cardIds": [
+        "names-003",
+        "names-077",
+        "names-084"
+      ]
+    },
+    {
+      "id": "guarding-witness",
+      "cardIds": [
+        "names-007",
+        "names-038",
+        "names-043",
+        "names-050"
+      ]
+    },
+    {
+      "id": "power",
+      "cardIds": [
+        "names-008",
+        "names-009",
+        "names-015",
+        "names-053",
+        "names-054",
+        "names-069",
+        "names-070"
+      ]
+    },
+    {
+      "id": "forgiveness",
+      "cardIds": [
+        "names-014",
+        "names-034",
+        "names-080",
+        "names-082"
+      ]
+    },
+    {
+      "id": "provision",
+      "cardIds": [
+        "names-017",
+        "names-039"
+      ]
+    },
+    {
+      "id": "justice",
+      "cardIds": [
+        "names-028",
+        "names-029",
+        "names-086"
+      ]
+    },
+    {
+      "id": "majesty",
+      "cardIds": [
+        "names-010",
+        "names-033",
+        "names-037",
+        "names-041",
+        "names-048",
+        "names-065"
+      ]
+    },
+    {
+      "id": "guidance",
+      "cardIds": [
+        "names-094",
+        "names-098"
+      ]
+    },
+    {
+      "id": "creation",
+      "cardIds": [
+        "names-011",
+        "names-012",
+        "names-013",
+        "names-058",
+        "names-095"
+      ]
+    },
+    {
+      "id": "life-restoration",
+      "cardIds": [
+        "names-049",
+        "names-059",
+        "names-060"
+      ]
+    },
+    {
+      "id": "withholding",
+      "cardIds": [
+        "names-020",
+        "names-090"
+      ]
+    },
+    {
+      "id": "exaltation",
+      "cardIds": [
+        "names-036",
+        "names-078"
+      ]
+    },
+    {
+      "id": "oneness",
+      "cardIds": [
+        "names-066",
+        "names-067"
+      ]
+    },
+    {
+      "id": "lasting-life",
+      "cardIds": [
+        "names-062",
+        "names-063",
+        "names-096",
+        "names-097"
+      ]
+    },
+    {
+      "id": "forbearance",
+      "cardIds": [
+        "names-032",
+        "names-099"
+      ]
+    },
+    {
+      "id": "transliteration-majid",
+      "cardIds": [
+        "names-048",
+        "names-065"
+      ]
+    },
+    {
+      "id": "transliteration-wali",
+      "cardIds": [
+        "names-055",
+        "names-077"
+      ]
+    },
+    {
+      "id": "lowering",
+      "cardIds": [
+        "names-022",
+        "names-025"
+      ]
+    },
+    {
+      "id": "self-sufficiency",
+      "cardIds": [
+        "names-064",
+        "names-088"
+      ]
+    },
+    {
+      "id": "knowledge-awareness",
+      "cardIds": [
+        "names-019",
+        "names-031",
+        "names-045"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "names-s01",
+      "title": "Names 1–10",
+      "termCount": 10
+    },
+    {
+      "id": "names-s02",
+      "title": "Names 11–20",
+      "termCount": 10
+    },
+    {
+      "id": "names-s03",
+      "title": "Names 21–30",
+      "termCount": 10
+    },
+    {
+      "id": "names-s04",
+      "title": "Names 31–40",
+      "termCount": 10
+    },
+    {
+      "id": "names-s05",
+      "title": "Names 41–50",
+      "termCount": 10
+    },
+    {
+      "id": "names-s06",
+      "title": "Names 51–60",
+      "termCount": 10
+    },
+    {
+      "id": "names-s07",
+      "title": "Names 61–70",
+      "termCount": 10
+    },
+    {
+      "id": "names-s08",
+      "title": "Names 71–80",
+      "termCount": 10
+    },
+    {
+      "id": "names-s09",
+      "title": "Names 81–90",
+      "termCount": 10
+    },
+    {
+      "id": "names-s10",
+      "title": "Names 91–99",
+      "termCount": 9
+    }
+  ],
+  "sources": [
+    {
+      "id": "names-enumeration-ir",
+      "title": "Islamic Relief Worldwide — 99 Names of Allah",
+      "url": "https://islamic-relief.org/99-names-of-allah-al-asma-ul-husna/",
+      "kind": "contemporary_teaching_enumeration",
+      "scope": "Chosen 99-item membership and order; not copied explanatory prose. This list begins Ar-Rahman, includes Al-Ahad at 67, and ends As-Sabur.",
+      "accessed": "2026-10-21"
+    },
+    {
+      "id": "names-bukhari-2736",
+      "title": "Sahih al-Bukhari 2736",
+      "url": "https://sunnah.com/bukhari:2736",
+      "kind": "primary_hadith",
+      "scope": "The authentic general teaching about ninety-nine Names; this narration does not provide this ordered list.",
+      "accessed": "2026-10-21"
+    },
+    {
+      "id": "names-tirmidhi-3507",
+      "title": "Jami at-Tirmidhi 3507",
+      "url": "https://sunnah.com/tirmidhi:3507",
+      "kind": "primary_hadith_enumeration",
+      "scope": "Historical enumeration for comparison. Sunnah.com displays a Da’if (Darussalam) grade for this narration; do not transfer that judgement to the authentic Bukhari teaching. This teaching dataset is not asserted to reproduce its enumeration exactly.",
+      "accessed": "2026-10-21"
+    },
+    {
+      "id": "names-enumeration-note",
+      "title": "Hadith Answers — The Ninety Nine Names of Allah Ta’ala",
+      "url": "https://hadithanswers.com/the-ninety-nine-names-of-allah-taala/",
+      "kind": "scholarly_editorial_explanation",
+      "scope": "Explains scholarly disagreement concerning enumerating narrations and why the ninety-nine teaching is not a restriction of all divine Names to that number.",
+      "accessed": "2026-10-21"
+    },
+    {
+      "id": "names-quran-59-22-24",
+      "title": "Quran 59:22–24",
+      "url": "https://quran.com/59/22-24",
+      "kind": "primary_quran",
+      "scope": "Attests Names used in cards 1–13 and 46. No modern translation is copied into the dataset.",
+      "accessed": "2026-10-21"
+    },
+    {
+      "id": "names-quran-112-1-2",
+      "title": "Quran 112:1–2",
+      "url": "https://quran.com/112/1-2",
+      "kind": "primary_quran",
+      "scope": "Attests Ahad and As-Samad used in cards 67–68. No modern translation is copied into the dataset.",
+      "accessed": "2026-10-21"
+    }
+  ],
+  "verification": {
+    "cardCountChecked": true,
+    "uniqueArabicNamesChecked": true,
+    "stableIdsChecked": true,
+    "enumerationMembershipAndOrderChecked": true,
+    "transliterationAliasCollisionsChecked": true,
+    "scholarReviewed": false,
+    "note": "Source comparison and structural checks are not a scholarly certification.",
+    "independentStructuralAndAmbiguityReview": true
+  },
+  "terms": [
+    {
+      "id": "names-001",
+      "order": 1,
+      "sectionId": "names-s01",
+      "term": "الرحمن",
+      "definition": "The One whose mercy embraces all",
+      "transliteration": "Ar-Raḥmān",
+      "transliterationAscii": "Ar-Rahmaan",
+      "acceptedAnswers": {
+        "arabic": [
+          "الرحمن"
+        ],
+        "transliteration": [
+          "Ar-Raḥmān",
+          "Ar-Rahmaan",
+          "Ar-Rahman"
+        ],
+        "englishGloss": [
+          "The One whose mercy embraces all"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "mercy"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir",
+        "names-quran-59-22-24"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-002",
+      "order": 2,
+      "sectionId": "names-s01",
+      "term": "الرحيم",
+      "definition": "The One of enduring mercy",
+      "transliteration": "Ar-Raḥīm",
+      "transliterationAscii": "Ar-Raheem",
+      "acceptedAnswers": {
+        "arabic": [
+          "الرحيم"
+        ],
+        "transliteration": [
+          "Ar-Raḥīm",
+          "Ar-Raheem",
+          "Ar-Rahim"
+        ],
+        "englishGloss": [
+          "The One of enduring mercy"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "mercy"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir",
+        "names-quran-59-22-24"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-003",
+      "order": 3,
+      "sectionId": "names-s01",
+      "term": "الملك",
+      "definition": "The sovereign King",
+      "transliteration": "Al-Malik",
+      "transliterationAscii": "Al-Malik",
+      "acceptedAnswers": {
+        "arabic": [
+          "الملك"
+        ],
+        "transliteration": [
+          "Al-Malik"
+        ],
+        "englishGloss": [
+          "The sovereign King"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "sovereignty"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir",
+        "names-quran-59-22-24"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-004",
+      "order": 4,
+      "sectionId": "names-s01",
+      "term": "القدوس",
+      "definition": "The One entirely free of imperfection",
+      "transliteration": "Al-Quddūs",
+      "transliterationAscii": "Al-Quddoos",
+      "acceptedAnswers": {
+        "arabic": [
+          "القدوس"
+        ],
+        "transliteration": [
+          "Al-Quddūs",
+          "Al-Quddoos",
+          "Al-Quddus"
+        ],
+        "englishGloss": [
+          "The One entirely free of imperfection"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "purity-peace"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir",
+        "names-quran-59-22-24"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-005",
+      "order": 5,
+      "sectionId": "names-s01",
+      "term": "السلام",
+      "definition": "The flawless source of peace",
+      "transliteration": "As-Salām",
+      "transliterationAscii": "As-Salaam",
+      "acceptedAnswers": {
+        "arabic": [
+          "السلام"
+        ],
+        "transliteration": [
+          "As-Salām",
+          "As-Salaam",
+          "As-Salam"
+        ],
+        "englishGloss": [
+          "The flawless source of peace"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "purity-peace"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir",
+        "names-quran-59-22-24"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-006",
+      "order": 6,
+      "sectionId": "names-s01",
+      "term": "المؤمن",
+      "definition": "The One who grants security",
+      "transliteration": "Al-Muʾmin",
+      "transliterationAscii": "Al-Mu'min",
+      "acceptedAnswers": {
+        "arabic": [
+          "المؤمن"
+        ],
+        "transliteration": [
+          "Al-Muʾmin",
+          "Al-Mu'min",
+          "Al-Mumin"
+        ],
+        "englishGloss": [
+          "The One who grants security"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir",
+        "names-quran-59-22-24"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-007",
+      "order": 7,
+      "sectionId": "names-s01",
+      "term": "المهيمن",
+      "definition": "The guardian over all things",
+      "transliteration": "Al-Muhaymin",
+      "transliterationAscii": "Al-Muhaymin",
+      "acceptedAnswers": {
+        "arabic": [
+          "المهيمن"
+        ],
+        "transliteration": [
+          "Al-Muhaymin",
+          "Al-Muhaimin"
+        ],
+        "englishGloss": [
+          "The guardian over all things"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "guarding-witness"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir",
+        "names-quran-59-22-24"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-008",
+      "order": 8,
+      "sectionId": "names-s01",
+      "term": "العزيز",
+      "definition": "The One of invincible might",
+      "transliteration": "Al-ʿAzīz",
+      "transliterationAscii": "Al-'Azeez",
+      "acceptedAnswers": {
+        "arabic": [
+          "العزيز"
+        ],
+        "transliteration": [
+          "Al-ʿAzīz",
+          "Al-'Azeez",
+          "Al-Aziz"
+        ],
+        "englishGloss": [
+          "The One of invincible might"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "power"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir",
+        "names-quran-59-22-24"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-009",
+      "order": 9,
+      "sectionId": "names-s01",
+      "term": "الجبار",
+      "definition": "The One whose will cannot be resisted",
+      "transliteration": "Al-Jabbār",
+      "transliterationAscii": "Al-Jabbaar",
+      "acceptedAnswers": {
+        "arabic": [
+          "الجبار"
+        ],
+        "transliteration": [
+          "Al-Jabbār",
+          "Al-Jabbaar",
+          "Al-Jabbar"
+        ],
+        "englishGloss": [
+          "The One whose will cannot be resisted"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "power"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir",
+        "names-quran-59-22-24"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-010",
+      "order": 10,
+      "sectionId": "names-s01",
+      "term": "المتكبر",
+      "definition": "The One supreme in greatness",
+      "transliteration": "Al-Mutakabbir",
+      "transliterationAscii": "Al-Mutakabbir",
+      "acceptedAnswers": {
+        "arabic": [
+          "المتكبر"
+        ],
+        "transliteration": [
+          "Al-Mutakabbir"
+        ],
+        "englishGloss": [
+          "The One supreme in greatness"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "majesty"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir",
+        "names-quran-59-22-24"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-011",
+      "order": 11,
+      "sectionId": "names-s02",
+      "term": "الخالق",
+      "definition": "The One who creates",
+      "transliteration": "Al-Khāliq",
+      "transliterationAscii": "Al-Khaaliq",
+      "acceptedAnswers": {
+        "arabic": [
+          "الخالق"
+        ],
+        "transliteration": [
+          "Al-Khāliq",
+          "Al-Khaaliq",
+          "Al-Khaliq"
+        ],
+        "englishGloss": [
+          "The One who creates"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "creation"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir",
+        "names-quran-59-22-24"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-012",
+      "order": 12,
+      "sectionId": "names-s02",
+      "term": "البارئ",
+      "definition": "The One who brings creation into being",
+      "transliteration": "Al-Bāriʾ",
+      "transliterationAscii": "Al-Baari'",
+      "acceptedAnswers": {
+        "arabic": [
+          "البارئ"
+        ],
+        "transliteration": [
+          "Al-Bāriʾ",
+          "Al-Baari'",
+          "Al-Bari"
+        ],
+        "englishGloss": [
+          "The One who brings creation into being"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "creation"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir",
+        "names-quran-59-22-24"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-013",
+      "order": 13,
+      "sectionId": "names-s02",
+      "term": "المصور",
+      "definition": "The One who gives creation its forms",
+      "transliteration": "Al-Muṣawwir",
+      "transliterationAscii": "Al-Musawwir",
+      "acceptedAnswers": {
+        "arabic": [
+          "المصور"
+        ],
+        "transliteration": [
+          "Al-Muṣawwir",
+          "Al-Musawwir"
+        ],
+        "englishGloss": [
+          "The One who gives creation its forms"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "creation"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir",
+        "names-quran-59-22-24"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-014",
+      "order": 14,
+      "sectionId": "names-s02",
+      "term": "الغفار",
+      "definition": "The One who forgives repeatedly",
+      "transliteration": "Al-Ghaffār",
+      "transliterationAscii": "Al-Ghaffaar",
+      "acceptedAnswers": {
+        "arabic": [
+          "الغفار"
+        ],
+        "transliteration": [
+          "Al-Ghaffār",
+          "Al-Ghaffaar",
+          "Al-Ghaffar"
+        ],
+        "englishGloss": [
+          "The One who forgives repeatedly"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "forgiveness"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-015",
+      "order": 15,
+      "sectionId": "names-s02",
+      "term": "القهار",
+      "definition": "The One who overcomes all",
+      "transliteration": "Al-Qahhār",
+      "transliterationAscii": "Al-Qahhaar",
+      "acceptedAnswers": {
+        "arabic": [
+          "القهار"
+        ],
+        "transliteration": [
+          "Al-Qahhār",
+          "Al-Qahhaar",
+          "Al-Qahhar"
+        ],
+        "englishGloss": [
+          "The One who overcomes all"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "power"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-016",
+      "order": 16,
+      "sectionId": "names-s02",
+      "term": "الوهاب",
+      "definition": "The One who gives freely",
+      "transliteration": "Al-Wahhāb",
+      "transliterationAscii": "Al-Wahhaab",
+      "acceptedAnswers": {
+        "arabic": [
+          "الوهاب"
+        ],
+        "transliteration": [
+          "Al-Wahhāb",
+          "Al-Wahhaab",
+          "Al-Wahhab"
+        ],
+        "englishGloss": [
+          "The One who gives freely"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-017",
+      "order": 17,
+      "sectionId": "names-s02",
+      "term": "الرزاق",
+      "definition": "The One who continually provides",
+      "transliteration": "Ar-Razzāq",
+      "transliterationAscii": "Ar-Razzaaq",
+      "acceptedAnswers": {
+        "arabic": [
+          "الرزاق"
+        ],
+        "transliteration": [
+          "Ar-Razzāq",
+          "Ar-Razzaaq",
+          "Ar-Razzaq"
+        ],
+        "englishGloss": [
+          "The One who continually provides"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "provision"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-018",
+      "order": 18,
+      "sectionId": "names-s02",
+      "term": "الفتاح",
+      "definition": "The One who opens and decides",
+      "transliteration": "Al-Fattāḥ",
+      "transliterationAscii": "Al-Fattaah",
+      "acceptedAnswers": {
+        "arabic": [
+          "الفتاح"
+        ],
+        "transliteration": [
+          "Al-Fattāḥ",
+          "Al-Fattaah",
+          "Al-Fattah"
+        ],
+        "englishGloss": [
+          "The One who opens and decides"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-019",
+      "order": 19,
+      "sectionId": "names-s02",
+      "term": "العليم",
+      "definition": "The One whose knowledge encompasses all",
+      "transliteration": "Al-ʿAlīm",
+      "transliterationAscii": "Al-'Aleem",
+      "acceptedAnswers": {
+        "arabic": [
+          "العليم"
+        ],
+        "transliteration": [
+          "Al-ʿAlīm",
+          "Al-'Aleem",
+          "Al-Alim"
+        ],
+        "englishGloss": [
+          "The One whose knowledge encompasses all"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "knowledge-awareness"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-020",
+      "order": 20,
+      "sectionId": "names-s02",
+      "term": "القابض",
+      "definition": "The One who constricts",
+      "transliteration": "Al-Qābiḍ",
+      "transliterationAscii": "Al-Qaabid",
+      "acceptedAnswers": {
+        "arabic": [
+          "القابض"
+        ],
+        "transliteration": [
+          "Al-Qābiḍ",
+          "Al-Qaabid",
+          "Al-Qabid"
+        ],
+        "englishGloss": [
+          "The One who constricts"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "withholding"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-021",
+      "order": 21,
+      "sectionId": "names-s03",
+      "term": "الباسط",
+      "definition": "The One who expands",
+      "transliteration": "Al-Bāsiṭ",
+      "transliterationAscii": "Al-Baasit",
+      "acceptedAnswers": {
+        "arabic": [
+          "الباسط"
+        ],
+        "transliteration": [
+          "Al-Bāsiṭ",
+          "Al-Baasit",
+          "Al-Basit"
+        ],
+        "englishGloss": [
+          "The One who expands"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-022",
+      "order": 22,
+      "sectionId": "names-s03",
+      "term": "الخافض",
+      "definition": "The One who lowers",
+      "transliteration": "Al-Khāfiḍ",
+      "transliterationAscii": "Al-Khaafid",
+      "acceptedAnswers": {
+        "arabic": [
+          "الخافض"
+        ],
+        "transliteration": [
+          "Al-Khāfiḍ",
+          "Al-Khaafid",
+          "Al-Khafid",
+          "Al-Khaafidh"
+        ],
+        "englishGloss": [
+          "The One who lowers"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "lowering"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-023",
+      "order": 23,
+      "sectionId": "names-s03",
+      "term": "الرافع",
+      "definition": "The One who raises",
+      "transliteration": "Ar-Rāfiʿ",
+      "transliterationAscii": "Ar-Raafi'",
+      "acceptedAnswers": {
+        "arabic": [
+          "الرافع"
+        ],
+        "transliteration": [
+          "Ar-Rāfiʿ",
+          "Ar-Raafi'",
+          "Ar-Rafi"
+        ],
+        "englishGloss": [
+          "The One who raises"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-024",
+      "order": 24,
+      "sectionId": "names-s03",
+      "term": "المعز",
+      "definition": "The One who grants honour",
+      "transliteration": "Al-Muʿizz",
+      "transliterationAscii": "Al-Mu'izz",
+      "acceptedAnswers": {
+        "arabic": [
+          "المعز"
+        ],
+        "transliteration": [
+          "Al-Muʿizz",
+          "Al-Mu'izz",
+          "Al-Muizz"
+        ],
+        "englishGloss": [
+          "The One who grants honour"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-025",
+      "order": 25,
+      "sectionId": "names-s03",
+      "term": "المذل",
+      "definition": "The One who brings low",
+      "transliteration": "Al-Mudhill",
+      "transliterationAscii": "Al-Mudhill",
+      "acceptedAnswers": {
+        "arabic": [
+          "المذل"
+        ],
+        "transliteration": [
+          "Al-Mudhill",
+          "Al-Muzill",
+          "Al-Muzil"
+        ],
+        "englishGloss": [
+          "The One who brings low"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "lowering"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-026",
+      "order": 26,
+      "sectionId": "names-s03",
+      "term": "السميع",
+      "definition": "The One who hears everything",
+      "transliteration": "As-Samīʿ",
+      "transliterationAscii": "As-Samee'",
+      "acceptedAnswers": {
+        "arabic": [
+          "السميع"
+        ],
+        "transliteration": [
+          "As-Samīʿ",
+          "As-Samee'",
+          "As-Sami"
+        ],
+        "englishGloss": [
+          "The One who hears everything"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-027",
+      "order": 27,
+      "sectionId": "names-s03",
+      "term": "البصير",
+      "definition": "The One who sees everything",
+      "transliteration": "Al-Baṣīr",
+      "transliterationAscii": "Al-Baseer",
+      "acceptedAnswers": {
+        "arabic": [
+          "البصير"
+        ],
+        "transliteration": [
+          "Al-Baṣīr",
+          "Al-Baseer",
+          "Al-Basir"
+        ],
+        "englishGloss": [
+          "The One who sees everything"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-028",
+      "order": 28,
+      "sectionId": "names-s03",
+      "term": "الحكم",
+      "definition": "The One whose judgement is final",
+      "transliteration": "Al-Ḥakam",
+      "transliterationAscii": "Al-Hakam",
+      "acceptedAnswers": {
+        "arabic": [
+          "الحكم"
+        ],
+        "transliteration": [
+          "Al-Ḥakam",
+          "Al-Hakam"
+        ],
+        "englishGloss": [
+          "The One whose judgement is final"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "justice"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-029",
+      "order": 29,
+      "sectionId": "names-s03",
+      "term": "العدل",
+      "definition": "The One of complete justice",
+      "transliteration": "Al-ʿAdl",
+      "transliterationAscii": "Al-'Adl",
+      "acceptedAnswers": {
+        "arabic": [
+          "العدل"
+        ],
+        "transliteration": [
+          "Al-ʿAdl",
+          "Al-'Adl",
+          "Al-Adl"
+        ],
+        "englishGloss": [
+          "The One of complete justice"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "justice"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-030",
+      "order": 30,
+      "sectionId": "names-s03",
+      "term": "اللطيف",
+      "definition": "The One of subtle kindness",
+      "transliteration": "Al-Laṭīf",
+      "transliterationAscii": "Al-Lateef",
+      "acceptedAnswers": {
+        "arabic": [
+          "اللطيف"
+        ],
+        "transliteration": [
+          "Al-Laṭīf",
+          "Al-Lateef",
+          "Al-Latif"
+        ],
+        "englishGloss": [
+          "The One of subtle kindness"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-031",
+      "order": 31,
+      "sectionId": "names-s04",
+      "term": "الخبير",
+      "definition": "The One fully aware of every detail",
+      "transliteration": "Al-Khabīr",
+      "transliterationAscii": "Al-Khabeer",
+      "acceptedAnswers": {
+        "arabic": [
+          "الخبير"
+        ],
+        "transliteration": [
+          "Al-Khabīr",
+          "Al-Khabeer",
+          "Al-Khabir"
+        ],
+        "englishGloss": [
+          "The One fully aware of every detail"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "knowledge-awareness"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-032",
+      "order": 32,
+      "sectionId": "names-s04",
+      "term": "الحليم",
+      "definition": "The One who shows patient forbearance",
+      "transliteration": "Al-Ḥalīm",
+      "transliterationAscii": "Al-Haleem",
+      "acceptedAnswers": {
+        "arabic": [
+          "الحليم"
+        ],
+        "transliteration": [
+          "Al-Ḥalīm",
+          "Al-Haleem",
+          "Al-Halim"
+        ],
+        "englishGloss": [
+          "The One who shows patient forbearance"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "forbearance"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-033",
+      "order": 33,
+      "sectionId": "names-s04",
+      "term": "العظيم",
+      "definition": "The One of immense magnificence",
+      "transliteration": "Al-ʿAẓīm",
+      "transliterationAscii": "Al-'Azeem",
+      "acceptedAnswers": {
+        "arabic": [
+          "العظيم"
+        ],
+        "transliteration": [
+          "Al-ʿAẓīm",
+          "Al-'Azeem",
+          "Al-Azim"
+        ],
+        "englishGloss": [
+          "The One of immense magnificence"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "majesty"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-034",
+      "order": 34,
+      "sectionId": "names-s04",
+      "term": "الغفور",
+      "definition": "The One whose forgiveness is vast",
+      "transliteration": "Al-Ghafūr",
+      "transliterationAscii": "Al-Ghafoor",
+      "acceptedAnswers": {
+        "arabic": [
+          "الغفور"
+        ],
+        "transliteration": [
+          "Al-Ghafūr",
+          "Al-Ghafoor",
+          "Al-Ghafur"
+        ],
+        "englishGloss": [
+          "The One whose forgiveness is vast"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "forgiveness"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-035",
+      "order": 35,
+      "sectionId": "names-s04",
+      "term": "الشكور",
+      "definition": "The One who rewards even small good deeds",
+      "transliteration": "Ash-Shakūr",
+      "transliterationAscii": "Ash-Shakoor",
+      "acceptedAnswers": {
+        "arabic": [
+          "الشكور"
+        ],
+        "transliteration": [
+          "Ash-Shakūr",
+          "Ash-Shakoor",
+          "Ash-Shakur"
+        ],
+        "englishGloss": [
+          "The One who rewards even small good deeds"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-036",
+      "order": 36,
+      "sectionId": "names-s04",
+      "term": "العلي",
+      "definition": "The One above all in rank",
+      "transliteration": "Al-ʿAliyy",
+      "transliterationAscii": "Al-'Aliyy",
+      "acceptedAnswers": {
+        "arabic": [
+          "العلي"
+        ],
+        "transliteration": [
+          "Al-ʿAliyy",
+          "Al-'Aliyy",
+          "Al-Aliyy"
+        ],
+        "englishGloss": [
+          "The One above all in rank"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "exaltation"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-037",
+      "order": 37,
+      "sectionId": "names-s04",
+      "term": "الكبير",
+      "definition": "The One greater than all",
+      "transliteration": "Al-Kabīr",
+      "transliterationAscii": "Al-Kabeer",
+      "acceptedAnswers": {
+        "arabic": [
+          "الكبير"
+        ],
+        "transliteration": [
+          "Al-Kabīr",
+          "Al-Kabeer",
+          "Al-Kabir"
+        ],
+        "englishGloss": [
+          "The One greater than all"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "majesty"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-038",
+      "order": 38,
+      "sectionId": "names-s04",
+      "term": "الحفيظ",
+      "definition": "The One who guards and preserves",
+      "transliteration": "Al-Ḥafīẓ",
+      "transliterationAscii": "Al-Hafeez",
+      "acceptedAnswers": {
+        "arabic": [
+          "الحفيظ"
+        ],
+        "transliteration": [
+          "Al-Ḥafīẓ",
+          "Al-Hafeez",
+          "Al-Hafiz",
+          "Al-Hafeedh"
+        ],
+        "englishGloss": [
+          "The One who guards and preserves"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "guarding-witness"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-039",
+      "order": 39,
+      "sectionId": "names-s04",
+      "term": "المقيت",
+      "definition": "The One who supplies sustenance",
+      "transliteration": "Al-Muqīt",
+      "transliterationAscii": "Al-Muqeet",
+      "acceptedAnswers": {
+        "arabic": [
+          "المقيت"
+        ],
+        "transliteration": [
+          "Al-Muqīt",
+          "Al-Muqeet",
+          "Al-Muqit"
+        ],
+        "englishGloss": [
+          "The One who supplies sustenance"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "provision"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-040",
+      "order": 40,
+      "sectionId": "names-s04",
+      "term": "الحسيب",
+      "definition": "The One who takes account",
+      "transliteration": "Al-Ḥasīb",
+      "transliterationAscii": "Al-Haseeb",
+      "acceptedAnswers": {
+        "arabic": [
+          "الحسيب"
+        ],
+        "transliteration": [
+          "Al-Ḥasīb",
+          "Al-Haseeb",
+          "Al-Hasib"
+        ],
+        "englishGloss": [
+          "The One who takes account"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-041",
+      "order": 41,
+      "sectionId": "names-s05",
+      "term": "الجليل",
+      "definition": "The One of awe-inspiring majesty",
+      "transliteration": "Al-Jalīl",
+      "transliterationAscii": "Al-Jaleel",
+      "acceptedAnswers": {
+        "arabic": [
+          "الجليل"
+        ],
+        "transliteration": [
+          "Al-Jalīl",
+          "Al-Jaleel",
+          "Al-Jalil"
+        ],
+        "englishGloss": [
+          "The One of awe-inspiring majesty"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "majesty"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-042",
+      "order": 42,
+      "sectionId": "names-s05",
+      "term": "الكريم",
+      "definition": "The One of noble generosity",
+      "transliteration": "Al-Karīm",
+      "transliterationAscii": "Al-Kareem",
+      "acceptedAnswers": {
+        "arabic": [
+          "الكريم"
+        ],
+        "transliteration": [
+          "Al-Karīm",
+          "Al-Kareem",
+          "Al-Karim"
+        ],
+        "englishGloss": [
+          "The One of noble generosity"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-043",
+      "order": 43,
+      "sectionId": "names-s05",
+      "term": "الرقيب",
+      "definition": "The One who watches without neglect",
+      "transliteration": "Ar-Raqīb",
+      "transliterationAscii": "Ar-Raqeeb",
+      "acceptedAnswers": {
+        "arabic": [
+          "الرقيب"
+        ],
+        "transliteration": [
+          "Ar-Raqīb",
+          "Ar-Raqeeb",
+          "Ar-Raqib"
+        ],
+        "englishGloss": [
+          "The One who watches without neglect"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "guarding-witness"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-044",
+      "order": 44,
+      "sectionId": "names-s05",
+      "term": "المجيب",
+      "definition": "The One who answers supplication",
+      "transliteration": "Al-Mujīb",
+      "transliterationAscii": "Al-Mujeeb",
+      "acceptedAnswers": {
+        "arabic": [
+          "المجيب"
+        ],
+        "transliteration": [
+          "Al-Mujīb",
+          "Al-Mujeeb",
+          "Al-Mujib"
+        ],
+        "englishGloss": [
+          "The One who answers supplication"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-045",
+      "order": 45,
+      "sectionId": "names-s05",
+      "term": "الواسع",
+      "definition": "The One whose bounty and knowledge are boundless",
+      "transliteration": "Al-Wāsiʿ",
+      "transliterationAscii": "Al-Waasi'",
+      "acceptedAnswers": {
+        "arabic": [
+          "الواسع"
+        ],
+        "transliteration": [
+          "Al-Wāsiʿ",
+          "Al-Waasi'",
+          "Al-Wasi"
+        ],
+        "englishGloss": [
+          "The One whose bounty and knowledge are boundless"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "knowledge-awareness"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-046",
+      "order": 46,
+      "sectionId": "names-s05",
+      "term": "الحكيم",
+      "definition": "The One of perfect wisdom",
+      "transliteration": "Al-Ḥakīm",
+      "transliterationAscii": "Al-Hakeem",
+      "acceptedAnswers": {
+        "arabic": [
+          "الحكيم"
+        ],
+        "transliteration": [
+          "Al-Ḥakīm",
+          "Al-Hakeem",
+          "Al-Hakim"
+        ],
+        "englishGloss": [
+          "The One of perfect wisdom"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir",
+        "names-quran-59-22-24"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-047",
+      "order": 47,
+      "sectionId": "names-s05",
+      "term": "الودود",
+      "definition": "The One abundant in love",
+      "transliteration": "Al-Wadūd",
+      "transliterationAscii": "Al-Wadood",
+      "acceptedAnswers": {
+        "arabic": [
+          "الودود"
+        ],
+        "transliteration": [
+          "Al-Wadūd",
+          "Al-Wadood",
+          "Al-Wadud"
+        ],
+        "englishGloss": [
+          "The One abundant in love"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-048",
+      "order": 48,
+      "sectionId": "names-s05",
+      "term": "المجيد",
+      "definition": "The One abundant in glory",
+      "transliteration": "Al-Majīd",
+      "transliterationAscii": "Al-Majeed",
+      "acceptedAnswers": {
+        "arabic": [
+          "المجيد"
+        ],
+        "transliteration": [
+          "Al-Majīd",
+          "Al-Majeed"
+        ],
+        "englishGloss": [
+          "The One abundant in glory"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "majesty",
+        "transliteration-majid"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid.",
+      "gradingNote": "Do not accept ambiguous bare \"Al-Majid\" automatically; preserve the long vowel: Al-Majeed / Al-Majīd versus Al-Maajid / Al-Mājid."
+    },
+    {
+      "id": "names-049",
+      "order": 49,
+      "sectionId": "names-s05",
+      "term": "الباعث",
+      "definition": "The One who raises the dead",
+      "transliteration": "Al-Bāʿith",
+      "transliterationAscii": "Al-Baa'ith",
+      "acceptedAnswers": {
+        "arabic": [
+          "الباعث"
+        ],
+        "transliteration": [
+          "Al-Bāʿith",
+          "Al-Baa'ith",
+          "Al-Baith"
+        ],
+        "englishGloss": [
+          "The One who raises the dead"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "life-restoration"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-050",
+      "order": 50,
+      "sectionId": "names-s05",
+      "term": "الشهيد",
+      "definition": "The witness to everything",
+      "transliteration": "Ash-Shahīd",
+      "transliterationAscii": "Ash-Shaheed",
+      "acceptedAnswers": {
+        "arabic": [
+          "الشهيد"
+        ],
+        "transliteration": [
+          "Ash-Shahīd",
+          "Ash-Shaheed",
+          "Ash-Shahid"
+        ],
+        "englishGloss": [
+          "The witness to everything"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "guarding-witness"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-051",
+      "order": 51,
+      "sectionId": "names-s06",
+      "term": "الحق",
+      "definition": "The One whose existence and truth are certain",
+      "transliteration": "Al-Ḥaqq",
+      "transliterationAscii": "Al-Haqq",
+      "acceptedAnswers": {
+        "arabic": [
+          "الحق"
+        ],
+        "transliteration": [
+          "Al-Ḥaqq",
+          "Al-Haqq"
+        ],
+        "englishGloss": [
+          "The One whose existence and truth are certain"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-052",
+      "order": 52,
+      "sectionId": "names-s06",
+      "term": "الوكيل",
+      "definition": "The One entrusted with all affairs",
+      "transliteration": "Al-Wakīl",
+      "transliterationAscii": "Al-Wakeel",
+      "acceptedAnswers": {
+        "arabic": [
+          "الوكيل"
+        ],
+        "transliteration": [
+          "Al-Wakīl",
+          "Al-Wakeel",
+          "Al-Wakil"
+        ],
+        "englishGloss": [
+          "The One entrusted with all affairs"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-053",
+      "order": 53,
+      "sectionId": "names-s06",
+      "term": "القوي",
+      "definition": "The One whose strength is complete",
+      "transliteration": "Al-Qawiyy",
+      "transliterationAscii": "Al-Qawiyy",
+      "acceptedAnswers": {
+        "arabic": [
+          "القوي"
+        ],
+        "transliteration": [
+          "Al-Qawiyy"
+        ],
+        "englishGloss": [
+          "The One whose strength is complete"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "power"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-054",
+      "order": 54,
+      "sectionId": "names-s06",
+      "term": "المتين",
+      "definition": "The One whose strength never fails",
+      "transliteration": "Al-Matīn",
+      "transliterationAscii": "Al-Mateen",
+      "acceptedAnswers": {
+        "arabic": [
+          "المتين"
+        ],
+        "transliteration": [
+          "Al-Matīn",
+          "Al-Mateen",
+          "Al-Matin"
+        ],
+        "englishGloss": [
+          "The One whose strength never fails"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "power"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-055",
+      "order": 55,
+      "sectionId": "names-s06",
+      "term": "الولي",
+      "definition": "The protecting friend",
+      "transliteration": "Al-Waliyy",
+      "transliterationAscii": "Al-Waliyy",
+      "acceptedAnswers": {
+        "arabic": [
+          "الولي"
+        ],
+        "transliteration": [
+          "Al-Waliyy"
+        ],
+        "englishGloss": [
+          "The protecting friend"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "transliteration-wali"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid.",
+      "gradingNote": "Do not accept ambiguous bare \"Al-Wali\" automatically; distinguish Al-Waliyy from Al-Waali / Al-Wālī."
+    },
+    {
+      "id": "names-056",
+      "order": 56,
+      "sectionId": "names-s06",
+      "term": "الحميد",
+      "definition": "The One deserving every praise",
+      "transliteration": "Al-Ḥamīd",
+      "transliterationAscii": "Al-Hameed",
+      "acceptedAnswers": {
+        "arabic": [
+          "الحميد"
+        ],
+        "transliteration": [
+          "Al-Ḥamīd",
+          "Al-Hameed",
+          "Al-Hamid"
+        ],
+        "englishGloss": [
+          "The One deserving every praise"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-057",
+      "order": 57,
+      "sectionId": "names-s06",
+      "term": "المحصي",
+      "definition": "The One who counts all things",
+      "transliteration": "Al-Muḥṣī",
+      "transliterationAscii": "Al-Muhsee",
+      "acceptedAnswers": {
+        "arabic": [
+          "المحصي"
+        ],
+        "transliteration": [
+          "Al-Muḥṣī",
+          "Al-Muhsee",
+          "Al-Muhsi"
+        ],
+        "englishGloss": [
+          "The One who counts all things"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-058",
+      "order": 58,
+      "sectionId": "names-s06",
+      "term": "المبدئ",
+      "definition": "The One who begins creation",
+      "transliteration": "Al-Mubdiʾ",
+      "transliterationAscii": "Al-Mubdi'",
+      "acceptedAnswers": {
+        "arabic": [
+          "المبدئ"
+        ],
+        "transliteration": [
+          "Al-Mubdiʾ",
+          "Al-Mubdi'",
+          "Al-Mubdi"
+        ],
+        "englishGloss": [
+          "The One who begins creation"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "creation"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-059",
+      "order": 59,
+      "sectionId": "names-s06",
+      "term": "المعيد",
+      "definition": "The One who brings creation back",
+      "transliteration": "Al-Muʿīd",
+      "transliterationAscii": "Al-Mu'eed",
+      "acceptedAnswers": {
+        "arabic": [
+          "المعيد"
+        ],
+        "transliteration": [
+          "Al-Muʿīd",
+          "Al-Mu'eed",
+          "Al-Muid"
+        ],
+        "englishGloss": [
+          "The One who brings creation back"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "life-restoration"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-060",
+      "order": 60,
+      "sectionId": "names-s06",
+      "term": "المحيي",
+      "definition": "The One who gives life",
+      "transliteration": "Al-Muḥyī",
+      "transliterationAscii": "Al-Muhyi",
+      "acceptedAnswers": {
+        "arabic": [
+          "المحيي"
+        ],
+        "transliteration": [
+          "Al-Muḥyī",
+          "Al-Muhyi"
+        ],
+        "englishGloss": [
+          "The One who gives life"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "life-restoration"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-061",
+      "order": 61,
+      "sectionId": "names-s07",
+      "term": "المميت",
+      "definition": "The One who brings death",
+      "transliteration": "Al-Mumīt",
+      "transliterationAscii": "Al-Mumeet",
+      "acceptedAnswers": {
+        "arabic": [
+          "المميت"
+        ],
+        "transliteration": [
+          "Al-Mumīt",
+          "Al-Mumeet",
+          "Al-Mumit"
+        ],
+        "englishGloss": [
+          "The One who brings death"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-062",
+      "order": 62,
+      "sectionId": "names-s07",
+      "term": "الحي",
+      "definition": "The One who is ever living",
+      "transliteration": "Al-Ḥayy",
+      "transliterationAscii": "Al-Hayy",
+      "acceptedAnswers": {
+        "arabic": [
+          "الحي"
+        ],
+        "transliteration": [
+          "Al-Ḥayy",
+          "Al-Hayy"
+        ],
+        "englishGloss": [
+          "The One who is ever living"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "lasting-life"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-063",
+      "order": 63,
+      "sectionId": "names-s07",
+      "term": "القيوم",
+      "definition": "The self-subsisting sustainer of all",
+      "transliteration": "Al-Qayyūm",
+      "transliterationAscii": "Al-Qayyoom",
+      "acceptedAnswers": {
+        "arabic": [
+          "القيوم"
+        ],
+        "transliteration": [
+          "Al-Qayyūm",
+          "Al-Qayyoom",
+          "Al-Qayyum"
+        ],
+        "englishGloss": [
+          "The self-subsisting sustainer of all"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "lasting-life"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-064",
+      "order": 64,
+      "sectionId": "names-s07",
+      "term": "الواجد",
+      "definition": "The One who lacks nothing",
+      "transliteration": "Al-Wājid",
+      "transliterationAscii": "Al-Waajid",
+      "acceptedAnswers": {
+        "arabic": [
+          "الواجد"
+        ],
+        "transliteration": [
+          "Al-Wājid",
+          "Al-Waajid",
+          "Al-Wajid"
+        ],
+        "englishGloss": [
+          "The One who lacks nothing"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "self-sufficiency"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-065",
+      "order": 65,
+      "sectionId": "names-s07",
+      "term": "الماجد",
+      "definition": "The One of perfect nobility and glory",
+      "transliteration": "Al-Mājid",
+      "transliterationAscii": "Al-Maajid",
+      "acceptedAnswers": {
+        "arabic": [
+          "الماجد"
+        ],
+        "transliteration": [
+          "Al-Mājid",
+          "Al-Maajid"
+        ],
+        "englishGloss": [
+          "The One of perfect nobility and glory"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "majesty",
+        "transliteration-majid"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid.",
+      "gradingNote": "Do not accept ambiguous bare \"Al-Majid\" automatically; preserve the long vowel: Al-Majeed / Al-Majīd versus Al-Maajid / Al-Mājid."
+    },
+    {
+      "id": "names-066",
+      "order": 66,
+      "sectionId": "names-s07",
+      "term": "الواحد",
+      "definition": "The single One without partner",
+      "transliteration": "Al-Wāḥid",
+      "transliterationAscii": "Al-Waahid",
+      "acceptedAnswers": {
+        "arabic": [
+          "الواحد"
+        ],
+        "transliteration": [
+          "Al-Wāḥid",
+          "Al-Waahid",
+          "Al-Wahid"
+        ],
+        "englishGloss": [
+          "The single One without partner"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "oneness"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-067",
+      "order": 67,
+      "sectionId": "names-s07",
+      "term": "الأحد",
+      "definition": "The uniquely One",
+      "transliteration": "Al-Aḥad",
+      "transliterationAscii": "Al-Ahad",
+      "acceptedAnswers": {
+        "arabic": [
+          "الأحد"
+        ],
+        "transliteration": [
+          "Al-Aḥad",
+          "Al-Ahad"
+        ],
+        "englishGloss": [
+          "The uniquely One"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "oneness"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir",
+        "names-quran-112-1-2"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-068",
+      "order": 68,
+      "sectionId": "names-s07",
+      "term": "الصمد",
+      "definition": "The One on whom all depend",
+      "transliteration": "Aṣ-Ṣamad",
+      "transliterationAscii": "As-Samad",
+      "acceptedAnswers": {
+        "arabic": [
+          "الصمد"
+        ],
+        "transliteration": [
+          "Aṣ-Ṣamad",
+          "As-Samad"
+        ],
+        "englishGloss": [
+          "The One on whom all depend"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir",
+        "names-quran-112-1-2"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-069",
+      "order": 69,
+      "sectionId": "names-s07",
+      "term": "القادر",
+      "definition": "The One able to do all things",
+      "transliteration": "Al-Qādir",
+      "transliterationAscii": "Al-Qaadir",
+      "acceptedAnswers": {
+        "arabic": [
+          "القادر"
+        ],
+        "transliteration": [
+          "Al-Qādir",
+          "Al-Qaadir",
+          "Al-Qadir"
+        ],
+        "englishGloss": [
+          "The One able to do all things"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "power"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid.",
+      "editorialNote": "Arabic القادر is transliterated Al-Qādir. This corrects the mismatched AL-QADEER transliteration in the enumeration table without changing the name."
+    },
+    {
+      "id": "names-070",
+      "order": 70,
+      "sectionId": "names-s07",
+      "term": "المقتدر",
+      "definition": "The One whose power is absolute",
+      "transliteration": "Al-Muqtadir",
+      "transliterationAscii": "Al-Muqtadir",
+      "acceptedAnswers": {
+        "arabic": [
+          "المقتدر"
+        ],
+        "transliteration": [
+          "Al-Muqtadir"
+        ],
+        "englishGloss": [
+          "The One whose power is absolute"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "power"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-071",
+      "order": 71,
+      "sectionId": "names-s08",
+      "term": "المقدم",
+      "definition": "The One who brings forward",
+      "transliteration": "Al-Muqaddim",
+      "transliterationAscii": "Al-Muqaddim",
+      "acceptedAnswers": {
+        "arabic": [
+          "المقدم"
+        ],
+        "transliteration": [
+          "Al-Muqaddim"
+        ],
+        "englishGloss": [
+          "The One who brings forward"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-072",
+      "order": 72,
+      "sectionId": "names-s08",
+      "term": "المؤخر",
+      "definition": "The One who puts back",
+      "transliteration": "Al-Muʾakhkhir",
+      "transliterationAscii": "Al-Mu'akhkhir",
+      "acceptedAnswers": {
+        "arabic": [
+          "المؤخر"
+        ],
+        "transliteration": [
+          "Al-Muʾakhkhir",
+          "Al-Mu'akhkhir",
+          "Al-Muakhkhir"
+        ],
+        "englishGloss": [
+          "The One who puts back"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-073",
+      "order": 73,
+      "sectionId": "names-s08",
+      "term": "الأول",
+      "definition": "The One before all things",
+      "transliteration": "Al-Awwal",
+      "transliterationAscii": "Al-Awwal",
+      "acceptedAnswers": {
+        "arabic": [
+          "الأول"
+        ],
+        "transliteration": [
+          "Al-Awwal"
+        ],
+        "englishGloss": [
+          "The One before all things"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-074",
+      "order": 74,
+      "sectionId": "names-s08",
+      "term": "الآخر",
+      "definition": "The One after all things",
+      "transliteration": "Al-Ākhir",
+      "transliterationAscii": "Al-Aakhir",
+      "acceptedAnswers": {
+        "arabic": [
+          "الآخر"
+        ],
+        "transliteration": [
+          "Al-Ākhir",
+          "Al-Aakhir",
+          "Al-Akhir"
+        ],
+        "englishGloss": [
+          "The One after all things"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-075",
+      "order": 75,
+      "sectionId": "names-s08",
+      "term": "الظاهر",
+      "definition": "The One manifest above all",
+      "transliteration": "Aẓ-Ẓāhir",
+      "transliterationAscii": "Az-Zaahir",
+      "acceptedAnswers": {
+        "arabic": [
+          "الظاهر"
+        ],
+        "transliteration": [
+          "Aẓ-Ẓāhir",
+          "Az-Zaahir",
+          "Az-Zahir"
+        ],
+        "englishGloss": [
+          "The One manifest above all"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-076",
+      "order": 76,
+      "sectionId": "names-s08",
+      "term": "الباطن",
+      "definition": "The One beyond outward perception",
+      "transliteration": "Al-Bāṭin",
+      "transliterationAscii": "Al-Baatin",
+      "acceptedAnswers": {
+        "arabic": [
+          "الباطن"
+        ],
+        "transliteration": [
+          "Al-Bāṭin",
+          "Al-Baatin",
+          "Al-Batin"
+        ],
+        "englishGloss": [
+          "The One beyond outward perception"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-077",
+      "order": 77,
+      "sectionId": "names-s08",
+      "term": "الوالي",
+      "definition": "The One who governs all",
+      "transliteration": "Al-Wālī",
+      "transliterationAscii": "Al-Waali",
+      "acceptedAnswers": {
+        "arabic": [
+          "الوالي"
+        ],
+        "transliteration": [
+          "Al-Wālī",
+          "Al-Waali"
+        ],
+        "englishGloss": [
+          "The One who governs all"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "sovereignty",
+        "transliteration-wali"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid.",
+      "gradingNote": "Do not accept ambiguous bare \"Al-Wali\" automatically; distinguish Al-Waliyy from Al-Waali / Al-Wālī."
+    },
+    {
+      "id": "names-078",
+      "order": 78,
+      "sectionId": "names-s08",
+      "term": "المتعالي",
+      "definition": "The One exalted beyond every limitation",
+      "transliteration": "Al-Mutaʿālī",
+      "transliterationAscii": "Al-Muta'aali",
+      "acceptedAnswers": {
+        "arabic": [
+          "المتعالي"
+        ],
+        "transliteration": [
+          "Al-Mutaʿālī",
+          "Al-Muta'aali",
+          "Al-Mutaali"
+        ],
+        "englishGloss": [
+          "The One exalted beyond every limitation"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "exaltation"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-079",
+      "order": 79,
+      "sectionId": "names-s08",
+      "term": "البر",
+      "definition": "The One abundant in goodness",
+      "transliteration": "Al-Barr",
+      "transliterationAscii": "Al-Barr",
+      "acceptedAnswers": {
+        "arabic": [
+          "البر"
+        ],
+        "transliteration": [
+          "Al-Barr"
+        ],
+        "englishGloss": [
+          "The One abundant in goodness"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-080",
+      "order": 80,
+      "sectionId": "names-s08",
+      "term": "التواب",
+      "definition": "The One who repeatedly accepts repentance",
+      "transliteration": "At-Tawwāb",
+      "transliterationAscii": "At-Tawwaab",
+      "acceptedAnswers": {
+        "arabic": [
+          "التواب"
+        ],
+        "transliteration": [
+          "At-Tawwāb",
+          "At-Tawwaab",
+          "At-Tawwab"
+        ],
+        "englishGloss": [
+          "The One who repeatedly accepts repentance"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "forgiveness"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-081",
+      "order": 81,
+      "sectionId": "names-s09",
+      "term": "المنتقم",
+      "definition": "The One who requites wrongdoing",
+      "transliteration": "Al-Muntaqim",
+      "transliterationAscii": "Al-Muntaqim",
+      "acceptedAnswers": {
+        "arabic": [
+          "المنتقم"
+        ],
+        "transliteration": [
+          "Al-Muntaqim"
+        ],
+        "englishGloss": [
+          "The One who requites wrongdoing"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-082",
+      "order": 82,
+      "sectionId": "names-s09",
+      "term": "العفو",
+      "definition": "The One who erases offences",
+      "transliteration": "Al-ʿAfuww",
+      "transliterationAscii": "Al-'Afuww",
+      "acceptedAnswers": {
+        "arabic": [
+          "العفو"
+        ],
+        "transliteration": [
+          "Al-ʿAfuww",
+          "Al-'Afuww",
+          "Al-Afuww",
+          "Al-Afuw"
+        ],
+        "englishGloss": [
+          "The One who erases offences"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "forgiveness"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-083",
+      "order": 83,
+      "sectionId": "names-s09",
+      "term": "الرؤوف",
+      "definition": "The One of tender compassion",
+      "transliteration": "Ar-Raʾūf",
+      "transliterationAscii": "Ar-Ra'oof",
+      "acceptedAnswers": {
+        "arabic": [
+          "الرؤوف"
+        ],
+        "transliteration": [
+          "Ar-Raʾūf",
+          "Ar-Ra'oof",
+          "Ar-Rauf",
+          "Ar-Raouf"
+        ],
+        "englishGloss": [
+          "The One of tender compassion"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "mercy"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-084",
+      "order": 84,
+      "sectionId": "names-s09",
+      "term": "مالك الملك",
+      "definition": "The owner of every dominion",
+      "transliteration": "Mālik al-Mulk",
+      "transliterationAscii": "Maalik al-Mulk",
+      "acceptedAnswers": {
+        "arabic": [
+          "مالك الملك"
+        ],
+        "transliteration": [
+          "Mālik al-Mulk",
+          "Maalik al-Mulk",
+          "Malik al-Mulk",
+          "Malik-ul-Mulk"
+        ],
+        "englishGloss": [
+          "The owner of every dominion"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "sovereignty"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-085",
+      "order": 85,
+      "sectionId": "names-s09",
+      "term": "ذو الجلال والإكرام",
+      "definition": "The possessor of majesty and honour",
+      "transliteration": "Dhū al-Jalāl wa al-Ikrām",
+      "transliterationAscii": "Dhu al-Jalaal wa al-Ikraam",
+      "acceptedAnswers": {
+        "arabic": [
+          "ذو الجلال والإكرام"
+        ],
+        "transliteration": [
+          "Dhū al-Jalāl wa al-Ikrām",
+          "Dhu al-Jalaal wa al-Ikraam",
+          "Dhul-Jalali wal-Ikram",
+          "Dhul Jalal wal Ikram"
+        ],
+        "englishGloss": [
+          "The possessor of majesty and honour"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-086",
+      "order": 86,
+      "sectionId": "names-s09",
+      "term": "المقسط",
+      "definition": "The One who establishes equity",
+      "transliteration": "Al-Muqsiṭ",
+      "transliterationAscii": "Al-Muqsit",
+      "acceptedAnswers": {
+        "arabic": [
+          "المقسط"
+        ],
+        "transliteration": [
+          "Al-Muqsiṭ",
+          "Al-Muqsit"
+        ],
+        "englishGloss": [
+          "The One who establishes equity"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "justice"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-087",
+      "order": 87,
+      "sectionId": "names-s09",
+      "term": "الجامع",
+      "definition": "The One who gathers together",
+      "transliteration": "Al-Jāmiʿ",
+      "transliterationAscii": "Al-Jaami'",
+      "acceptedAnswers": {
+        "arabic": [
+          "الجامع"
+        ],
+        "transliteration": [
+          "Al-Jāmiʿ",
+          "Al-Jaami'",
+          "Al-Jami"
+        ],
+        "englishGloss": [
+          "The One who gathers together"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-088",
+      "order": 88,
+      "sectionId": "names-s09",
+      "term": "الغني",
+      "definition": "The One needing nothing from anyone",
+      "transliteration": "Al-Ghaniyy",
+      "transliterationAscii": "Al-Ghaniyy",
+      "acceptedAnswers": {
+        "arabic": [
+          "الغني"
+        ],
+        "transliteration": [
+          "Al-Ghaniyy",
+          "Al-Ghani"
+        ],
+        "englishGloss": [
+          "The One needing nothing from anyone"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "self-sufficiency"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-089",
+      "order": 89,
+      "sectionId": "names-s09",
+      "term": "المغني",
+      "definition": "The One who grants sufficiency",
+      "transliteration": "Al-Mughnī",
+      "transliterationAscii": "Al-Mughnee",
+      "acceptedAnswers": {
+        "arabic": [
+          "المغني"
+        ],
+        "transliteration": [
+          "Al-Mughnī",
+          "Al-Mughnee",
+          "Al-Mughni"
+        ],
+        "englishGloss": [
+          "The One who grants sufficiency"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-090",
+      "order": 90,
+      "sectionId": "names-s09",
+      "term": "المانع",
+      "definition": "The One who prevents",
+      "transliteration": "Al-Māniʿ",
+      "transliterationAscii": "Al-Maani'",
+      "acceptedAnswers": {
+        "arabic": [
+          "المانع"
+        ],
+        "transliteration": [
+          "Al-Māniʿ",
+          "Al-Maani'",
+          "Al-Mani"
+        ],
+        "englishGloss": [
+          "The One who prevents"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "withholding"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-091",
+      "order": 91,
+      "sectionId": "names-s10",
+      "term": "الضار",
+      "definition": "The One who ordains adversity",
+      "transliteration": "Aḍ-Ḍārr",
+      "transliterationAscii": "Ad-Daarr",
+      "acceptedAnswers": {
+        "arabic": [
+          "الضار"
+        ],
+        "transliteration": [
+          "Aḍ-Ḍārr",
+          "Ad-Daarr",
+          "Ad-Darr",
+          "Ad-Dharr"
+        ],
+        "englishGloss": [
+          "The One who ordains adversity"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid.",
+      "editorialNote": "Study these neighbouring Names together in context: harm and benefit are under Allah’s authority; this is a concise traditional gloss, not an explanation of a particular misfortune."
+    },
+    {
+      "id": "names-092",
+      "order": 92,
+      "sectionId": "names-s10",
+      "term": "النافع",
+      "definition": "The One who grants benefit",
+      "transliteration": "An-Nāfiʿ",
+      "transliterationAscii": "An-Naafi'",
+      "acceptedAnswers": {
+        "arabic": [
+          "النافع"
+        ],
+        "transliteration": [
+          "An-Nāfiʿ",
+          "An-Naafi'",
+          "An-Nafi"
+        ],
+        "englishGloss": [
+          "The One who grants benefit"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid.",
+      "editorialNote": "Study these neighbouring Names together in context: harm and benefit are under Allah’s authority; this is a concise traditional gloss, not an explanation of a particular misfortune."
+    },
+    {
+      "id": "names-093",
+      "order": 93,
+      "sectionId": "names-s10",
+      "term": "النور",
+      "definition": "The light of the heavens and earth",
+      "transliteration": "An-Nūr",
+      "transliterationAscii": "An-Noor",
+      "acceptedAnswers": {
+        "arabic": [
+          "النور"
+        ],
+        "transliteration": [
+          "An-Nūr",
+          "An-Noor",
+          "An-Nur"
+        ],
+        "englishGloss": [
+          "The light of the heavens and earth"
+        ]
+      },
+      "ambiguityGroupIds": [],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-094",
+      "order": 94,
+      "sectionId": "names-s10",
+      "term": "الهادي",
+      "definition": "The One who guides",
+      "transliteration": "Al-Hādī",
+      "transliterationAscii": "Al-Haadi",
+      "acceptedAnswers": {
+        "arabic": [
+          "الهادي"
+        ],
+        "transliteration": [
+          "Al-Hādī",
+          "Al-Haadi",
+          "Al-Hadi"
+        ],
+        "englishGloss": [
+          "The One who guides"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "guidance"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-095",
+      "order": 95,
+      "sectionId": "names-s10",
+      "term": "البديع",
+      "definition": "The One who originates without precedent",
+      "transliteration": "Al-Badīʿ",
+      "transliterationAscii": "Al-Badee'",
+      "acceptedAnswers": {
+        "arabic": [
+          "البديع"
+        ],
+        "transliteration": [
+          "Al-Badīʿ",
+          "Al-Badee'",
+          "Al-Badi"
+        ],
+        "englishGloss": [
+          "The One who originates without precedent"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "creation"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-096",
+      "order": 96,
+      "sectionId": "names-s10",
+      "term": "الباقي",
+      "definition": "The One who remains forever",
+      "transliteration": "Al-Bāqī",
+      "transliterationAscii": "Al-Baaqi",
+      "acceptedAnswers": {
+        "arabic": [
+          "الباقي"
+        ],
+        "transliteration": [
+          "Al-Bāqī",
+          "Al-Baaqi",
+          "Al-Baqi"
+        ],
+        "englishGloss": [
+          "The One who remains forever"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "lasting-life"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-097",
+      "order": 97,
+      "sectionId": "names-s10",
+      "term": "الوارث",
+      "definition": "The One who remains when creation passes",
+      "transliteration": "Al-Wārith",
+      "transliterationAscii": "Al-Waarith",
+      "acceptedAnswers": {
+        "arabic": [
+          "الوارث"
+        ],
+        "transliteration": [
+          "Al-Wārith",
+          "Al-Waarith",
+          "Al-Warith"
+        ],
+        "englishGloss": [
+          "The One who remains when creation passes"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "lasting-life"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-098",
+      "order": 98,
+      "sectionId": "names-s10",
+      "term": "الرشيد",
+      "definition": "The One who guides with right wisdom",
+      "transliteration": "Ar-Rashīd",
+      "transliterationAscii": "Ar-Rasheed",
+      "acceptedAnswers": {
+        "arabic": [
+          "الرشيد"
+        ],
+        "transliteration": [
+          "Ar-Rashīd",
+          "Ar-Rasheed",
+          "Ar-Rashid"
+        ],
+        "englishGloss": [
+          "The One who guides with right wisdom"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "guidance"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    },
+    {
+      "id": "names-099",
+      "order": 99,
+      "sectionId": "names-s10",
+      "term": "الصبور",
+      "definition": "The One who does not act in haste",
+      "transliteration": "Aṣ-Ṣabūr",
+      "transliterationAscii": "As-Saboor",
+      "acceptedAnswers": {
+        "arabic": [
+          "الصبور"
+        ],
+        "transliteration": [
+          "Aṣ-Ṣabūr",
+          "As-Saboor",
+          "As-Sabur"
+        ],
+        "englishGloss": [
+          "The One who does not act in haste"
+        ]
+      },
+      "ambiguityGroupIds": [
+        "forbearance"
+      ],
+      "sourceIds": [
+        "names-enumeration-ir"
+      ],
+      "sourceScope": "Enumeration reference supports inclusion in this teaching list; an explicitly listed Quran reference additionally attests the name or its phrase. The short English gloss is an editorial study aid."
+    }
+  ],
+  "datasetVersion": 1
+}
