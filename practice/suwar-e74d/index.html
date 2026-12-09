@@ -718,6 +718,69 @@
         font-size: 0.85rem;
         color: #d5e5d7;
       }
+      .progress-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .progress-numbers {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin: 24px 0;
+      }
+      .progress-numbers strong {
+        display: block;
+        font-size: clamp(2rem, 6vw, 3rem);
+        font-weight: 600;
+        letter-spacing: -0.05em;
+      }
+      .progress-numbers strong small {
+        font-size: 1rem;
+        letter-spacing: 0;
+      }
+      .history-chart {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: 16px 0;
+        overflow: visible;
+      }
+      .history-list {
+        list-style: none;
+        padding: 0;
+        margin: 12px 0 0;
+      }
+      .history-list li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 0;
+        border-top: 1px solid var(--line);
+      }
+      .history-list small {
+        display: block;
+        margin-top: 3px;
+      }
+      .history-score {
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .progress-details {
+        margin-top: 22px;
+      }
+      .progress-details summary {
+        cursor: pointer;
+        min-height: 44px;
+        padding: 12px 0;
+      }
+      .progress-details p {
+        margin: 10px 0;
+        font-size: 0.9rem;
+      }
       .visually {
         position: absolute;
         width: 1px;
@@ -729,6 +792,9 @@
         outline: none;
       }
       @media (max-width: 680px) {
+        .history-chart text {
+          font-size: 22px;
+        }
         .shell {
           width: calc(100% - 24px);
         }
@@ -737,6 +803,7 @@
         }
         .mast {
           padding: 10px 0;
+          flex-wrap: wrap;
         }
         .hero {
           margin: 14px 0;
@@ -814,16 +881,15 @@
         </div>
         <nav aria-label="Trainer">
           <button data-act="home" class="link">Practice</button
-          ><button data-act="reference" class="link">Index</button>
+          ><button data-act="reference" class="link">Index</button
+          ><button data-act="settings" class="link">Progress</button>
         </nav>
       </header>
       <main id="app" tabindex="-1"></main>
       <p id="storageNotice" role="status" hidden class="status"></p>
       <footer class="foot">
         <small>Sūrah order · Madinah muṣḥaf</small
-        ><button class="link" data-act="settings">
-          Progress &amp; sources
-        </button>
+        ><button class="link" data-act="settings">Progress</button>
       </footer>
     </div>
     <noscript>Enable JavaScript to practise the sūrah order.</noscript>
@@ -1438,6 +1504,7 @@
           cards: {},
           groups: [],
           session: null,
+          history: [],
         });
         const minute = () => Math.floor(Date.now() / 60000);
         function validKey(k) {
@@ -1529,10 +1596,184 @@
         function parsed(s) {
           try {
             let v = typeof s === "string" ? JSON.parse(s) : s;
-            return validState(v) ? v : null;
+            if (!validState(v)) return null;
+            // History is additive: an old backup, or one damaged history row,
+            // must never discard valid cards, due dates or a saved session.
+            const seen = new Set();
+            v.history = (Array.isArray(v.history) ? v.history : [])
+              .filter((h) => {
+                if (!validHistory(h) || seen.has(h.id)) return false;
+                seen.add(h.id);
+                return true;
+              })
+              .slice(-10000);
+            return v;
           } catch {
             return null;
           }
+        }
+        function validHistory(h) {
+          return (
+            !!h &&
+            typeof h.id === "string" &&
+            /^[a-z0-9-]{1,80}$/.test(h.id) &&
+            modes.includes(h.mode) &&
+            (h.at === null ||
+              (Number.isSafeInteger(h.at) &&
+                h.at > 0 &&
+                h.at < 8640000000000000)) &&
+            Number.isInteger(h.total) &&
+            h.total >= 1 &&
+            h.total <= 228 &&
+            Number.isInteger(h.correct) &&
+            h.correct >= 0 &&
+            h.correct <= h.total &&
+            typeof h.full === "boolean" &&
+            ["type", "recall", "mixed"].includes(h.style) &&
+            [
+              "sequence",
+              "before",
+              "after",
+              "mixed",
+              "names",
+              "numbers",
+              "j",
+              "e",
+              "c",
+              "v",
+              "all",
+              "legacy",
+            ].includes(h.kind)
+          );
+        }
+        const newSessionId = () =>
+          Date.now().toString(36) +
+          "-" +
+          Math.random().toString(36).slice(2, 12);
+        function sessionKind(s) {
+          const types = new Set(s.queue.slice(0, s.base).map((k) => k[0]));
+          if (s.mode === "run" || s.mode === "group") return "sequence";
+          if (s.mode === "near")
+            return types.has("f") && types.has("b")
+              ? "mixed"
+              : types.has("b")
+                ? "before"
+                : "after";
+          if (s.mode === "number")
+            return types.has("o") && types.has("n")
+              ? "mixed"
+              : types.has("n")
+                ? "numbers"
+                : "names";
+          if (s.mode === "juz") return types.size === 1 ? [...types][0] : "all";
+          return "mixed";
+        }
+        function fullCoverage(s) {
+          const keys = s.queue.slice(0, s.base);
+          if (s.mode === "juz")
+            return new Set(keys.map((k) => Number(k.slice(1)))).size === 30;
+          return (
+            keys.length === 114 &&
+            keys.every((k) => targetNumber(k) !== null) &&
+            new Set(keys.map(targetNumber)).size === 114
+          );
+        }
+        function rememberSession(s, at = Date.now()) {
+          if (!s || s.i !== s.queue.length) return false;
+          if (!/^[a-z0-9-]{1,80}$/.test(s.id || "")) s.id = newSessionId();
+          state.history ||= [];
+          if (state.history.some((h) => h.id === s.id)) return false;
+          state.history.push({
+            id: s.id,
+            mode: s.mode,
+            at,
+            total: s.base,
+            correct: s.base - s.missed.length,
+            full: fullCoverage(s),
+            style: s.style || "mixed",
+            kind: sessionKind(s),
+          });
+          state.history = state.history.slice(-10000);
+          return true;
+        }
+        function prepareProgress() {
+          const s = state.session;
+          if (!s) return false;
+          let changed = false;
+          if (!/^[a-z0-9-]{1,80}$/.test(s.id || "")) {
+            // Stable for repeated imports of the same pre-history session.
+            const source = JSON.stringify([
+              s.mode,
+              s.queue,
+              s.i,
+              s.base,
+              s.missed,
+            ]);
+            let hash = 2166136261;
+            for (let i = 0; i < source.length; i++)
+              hash = Math.imul(hash ^ source.charCodeAt(i), 16777619);
+            s.id = "legacy-" + (hash >>> 0).toString(36);
+            changed = true;
+          }
+          if (!["type", "recall", "mixed"].includes(s.style)) {
+            s.style = "mixed";
+            changed = true;
+          }
+          // A legacy completed score is known; its date is not.
+          return rememberSession(s, null) || changed;
+        }
+        function upgradeSession() {
+          const s = state.session;
+          if (!s || s.i === s.queue.length || s.fullSet === 2) return false;
+          let mode = s.mode === "group" ? "run" : s.mode;
+          const kind = sessionKind(s);
+          const current = s.queue[s.i];
+          // Old daily reviews could mix juzʾ and sūrah cards. Continue the
+          // current topic as a complete set, keeping the other review schedules.
+          if (mode === "review" && targetNumber(current) === null) mode = "juz";
+          const pool = fullKeys(mode, {
+            which: kind === "before" ? "b" : kind === "after" ? "f" : "both",
+            numberType:
+              kind === "numbers" ? "n" : kind === "names" ? "o" : "both",
+            jmode: "jecv".includes(kind) ? kind : "all",
+          });
+          const allowed = new Set(pool);
+          const identity =
+            mode === "juz" ? (k) => (allowed.has(k) ? k : null) : targetNumber;
+          const currentTarget = identity(current);
+          const seen = new Set([currentTarget]),
+            prefix = [];
+          // Keep the current question, draft and checked feedback. Consolidate
+          // old repeated targets, while preserving all their scheduled reviews.
+          for (const k of s.queue.slice(0, s.i)) {
+            const target = identity(k);
+            if (target !== null && !seen.has(target)) {
+              seen.add(target);
+              prefix.push(k);
+            }
+          }
+          const queue = [...prefix, current];
+          for (const k of [...s.queue.slice(s.i + 1), ...pool]) {
+            const target = identity(k);
+            if (target !== null && !seen.has(target)) {
+              seen.add(target);
+              queue.push(k);
+            }
+          }
+          const missedTargets = new Set(s.missed.map(identity));
+          if (
+            mode === "run" &&
+            !queue.every((k, i) => targetNumber(k) === i + 1)
+          )
+            mode = "review";
+          s.mode = mode;
+          s.queue = queue;
+          s.base = queue.length;
+          s.i = prefix.length;
+          s.missed = queue.filter((k) => missedTargets.has(identity(k)));
+          if (s.pending) s.pending.i = s.i;
+          s.fullSet = 2;
+          return true;
         }
         let localOK = true,
           hostOK = false;
@@ -1562,7 +1803,7 @@
           el.hidden = localOK || hostOK;
           if (!el.hidden)
             el.textContent =
-              "This view can hold progress for this visit. Use Progress & sources to copy a backup before closing.";
+              "Progress cannot be saved on this browser. Open Progress and copy a backup before closing.";
         }
         function save() {
           state.stamp = Math.max(Date.now(), state.stamp + 1);
@@ -1638,6 +1879,9 @@
         function start(mode, keys, g = 0) {
           if (!keys.length) return;
           state.session = {
+            id: newSessionId(),
+            fullSet: 2,
+            style: state.practiceStyle || "type",
             mode,
             queue: [...keys],
             i: 0,
@@ -1653,13 +1897,12 @@
         }
         function recordResult(k, yes) {
           const s = state.session;
+          const method = usingTyping(k) ? "type" : "recall";
+          if (s.i === 0 && !s.missed.length) s.style = method;
+          else if (s.style !== method) s.style = "mixed";
           rateCard(k, yes);
           if (!yes && !s.missed.includes(k)) {
             s.missed.push(k);
-            if (s.mode !== "run") {
-              if (s.mode === "group") s.queue.push(k);
-              else s.queue.splice(Math.min(s.queue.length, s.i + 3), 0, k);
-            }
           }
         }
         function advance() {
@@ -1670,6 +1913,7 @@
           s.draft = "";
           if (s.i === s.queue.length) {
             if (s.mode === "group") seedGroup(s.group);
+            rememberSession(s);
             screen = "done";
           }
           save();
@@ -1724,7 +1968,9 @@
           if (t === "o")
             return n === 1
               ? "Which sūrah opens the Qurʾān?"
-              : "Which sūrah is number " + n + "?";
+              : n === 114 && state.session?.mode !== "number"
+                ? "Which sūrah closes the Qurʾān?"
+                : "Which sūrah is number " + n + "?";
           if (t === "n") return "What number is " + name(n) + "?";
           if (t === "j") return "Where does juzʾ " + n + " begin?";
           if (t === "e") return "Where does juzʾ " + n + " end?";
@@ -1865,15 +2111,71 @@
           save();
           render(true);
         }
-        function priority(keys, cap = 12) {
-          const bins = [[], [], []];
+        function priority(keys) {
+          const bins = [[], [], [], []];
+          const missed = new Set(state.session?.missed || []);
           for (const k of shuffled(keys)) {
             const seen = owns(state.cards, k);
             bins[
-              !seen ? 1 : Math.floor(state.cards[k] / 8) <= minute() ? 0 : 2
+              missed.has(k) ||
+              (seen && state.cards[k] > 0 && state.cards[k] % 8 === 0)
+                ? 0
+                : seen && Math.floor(state.cards[k] / 8) <= minute()
+                  ? 1
+                  : !seen
+                    ? 2
+                    : 3
             ].push(k);
           }
-          return bins.flat().slice(0, cap);
+          return bins.flat();
+        }
+        function targetNumber(key) {
+          const number = Number(key.slice(1));
+          if (key[0] === "f") return number + 1;
+          if (key[0] === "b") return number - 1;
+          if (key[0] === "o" || key[0] === "n") return number;
+          return null;
+        }
+        function fullKeys(mode, options = {}) {
+          const numbers = relatedNumbers();
+          if (mode === "run" || mode === "group") {
+            return ["o1", ...seq(1, 113).map((n) => "f" + n)];
+          }
+
+          let keys = [];
+          if (mode === "near") {
+            keys = numbers.map((n) => {
+              if (options.which === "f") return n === 1 ? "o1" : "f" + (n - 1);
+              if (options.which === "b")
+                return n === 114 ? "o114" : "b" + (n + 1);
+              if (n === 1 || n === 114) return "o" + n;
+              return Math.random() < 0.5 ? "f" + (n - 1) : "b" + (n + 1);
+            });
+          }
+          if (mode === "number") {
+            const type = options.numberType || "both";
+            const targets = type === "both" ? shuffled(numbers) : numbers;
+            keys = targets.map((n, index) => {
+              if (type === "n" || type === "o") return type + n;
+              return (index < 57 ? "n" : "o") + n;
+            });
+          }
+          if (mode === "review") {
+            keys = numbers.map((n) => {
+              const candidates = ["o" + n, "n" + n];
+              if (n > 1) candidates.push("f" + (n - 1));
+              if (n < 114) candidates.push("b" + (n + 1));
+              return priority(candidates)[0];
+            });
+          }
+          if (mode === "juz") {
+            const types =
+              options.jmode === "all"
+                ? ["j", "e", "c", "v"]
+                : [options.jmode || "j"];
+            keys = seq(1, 30).flatMap((n) => types.map((type) => type + n));
+          }
+          return priority(keys);
         }
         const labels = {
           group: "Learn the order",
@@ -1909,6 +2211,8 @@
           settingsMessage = "",
           backup = "",
           showBackup = false,
+          historyMode = "",
+          historyLimit = 10,
           returnPage = "home";
 
         const groupOptions = () =>
@@ -1934,31 +2238,15 @@
             )
             .join("");
         function home() {
-          const rem = due().length,
-            s = state.session,
+          const s = state.session,
             active = s && s.i < s.queue.length,
-            needGroup = state.groups.length < 23;
-          const next = groupAt(),
-            [a, b] = groupBounds(next);
+            last = state.history.at(-1);
           const nextText = active
-            ? `${labels[s.mode]} · ${s.i + (s.pending && s.pending.kind !== "recall" ? 1 : 0)} of ${s.queue.length} checked.`
-            : rem
-              ? `${rem} ${rem === 1 ? "prompt is" : "prompts are"} ready to review.`
-              : needGroup
-                ? `Your next group is ${name(a)} through ${name(b)}.`
-                : "All 23 groups covered. Start from any sūrah and keep the sequence going.";
-          const primary = active
-            ? "Resume practice"
-            : rem
-              ? "Start daily review"
-              : needGroup
-                ? state.groups.length
-                  ? "Learn next five"
-                  : "Learn the first five"
-                : "Practise a sequence";
-          return `<section class="hero"><i class="mark" aria-hidden="true"></i><h1>Sūrah order</h1><p>${nextText}</p><div class="actions">${primaryButton(active ? "resume" : rem ? "daily" : needGroup ? "nextGroup" : "run", primary)}${button("fullRun", "Practise all 114", "action")}</div><p class="session-note">One prompt at a time. Your place is saved automatically.</p></section>
-<div class="grid"><section class="panel"><h3>Practise</h3>${toolRow("lesson", "≡", "Learn the order", "Five names at a time, joined to the previous group.")}${toolRow("run", "⌁", "Practise a sequence", "Type the names in order, or use flashcards.")}${toolRow("near", "±", "Before &amp; after", "Recall either neighbour from a random starting point.")}${toolRow("number", "#", "Sūrah numbers", "Match each name with its position.")}${toolRow("juz", "⅓", "Juzʾ practice", "Learn the boundaries and the sūrahs in each juzʾ.")}</section>
-<section class="panel"><h3>Your progress</h3><div class="statline"><span>Groups covered</span><strong>${state.groups.length} / 23</strong></div><progress aria-label="Groups covered" max="23" value="${state.groups.length}"></progress><div class="statline"><span>Joins recalled both ways</span><strong>${joins()} / 113</strong></div><progress aria-label="Joins recalled both ways" max="113" value="${joins()}"></progress><div class="divider"></div><div class="between"><strong>Daily review</strong><span class="badge">${rem} due</span></div><p class="note">${rem ? "Start with the prompts that are due." : Object.keys(state.cards).length ? "Your scheduled reviews are up to date." : "Your first lesson builds your review pile."}</p>${button("daily", rem ? "Review now" : "Open daily review")}</section></div>`;
+            ? `${labels[s.mode]} · ${s.i + (s.pending && s.pending.kind !== "recall" ? 1 : 0)} / ${s.queue.length}`
+            : "All 114. At your own pace.";
+          return `<section class="hero"><i class="mark" aria-hidden="true"></i><h1>Sūrah order</h1><p>${nextText}</p><div class="actions">${primaryButton(active ? "resume" : "fullRun", active ? "Resume" : "Start · 114")}${active ? button("fullRun", "Start again", "action") : ""}</div><p class="session-note">${localOK ? "Saved on this browser." : hostOK ? "Saved in this view." : "Saving unavailable — copy a backup in Progress."}</p></section>
+<div class="grid"><section class="panel"><h3>Practise</h3>${toolRow("fullRun", "⌁", "In order", "114 questions")}${toolRow("near", "±", "Before &amp; after", "114 questions")}${toolRow("number", "#", "Sūrah numbers", "114 questions")}${toolRow("juz", "⅓", "Juzʾ practice", "All 30 ajzāʾ")}</section>
+<section class="panel"><h3>Your progress</h3>${last ? `<div class="statline"><span>Last session</span><strong>${last.correct} / ${last.total}</strong></div><progress aria-label="Last session correct" max="${last.total}" value="${last.correct}"></progress><p class="note">${historyTitle(last)}</p>` : `<p class="note">Your completed sessions will appear here.</p>`}<div class="actions note">${button("settings", "View progress")}</div><div class="divider"></div><h3>Review</h3><p class="note">All 114, with due and missed answers first.</p>${button("daily", "Review · 114")}</section></div>`;
         }
         function lesson() {
           const [a, b] = groupBounds(group);
@@ -1970,137 +2258,59 @@
             hint = "",
             title = labels[screen];
           if (screen === "run") {
-            hint =
-              "Type each name from memory, or switch to flashcards. Enter keeps the sequence moving.";
-            fields =
-              select("from", "First sūrah", optionsN(from)) +
-              select("to", "Last sūrah", optionsN(to));
+            hint = "All 114 sūrahs, from Al-Fātiḥah to An-Nās.";
           }
           if (screen === "near") {
-            hint =
-              "Begin from a different sūrah on each prompt. Each direction has its own review schedule.";
-            fields =
-              select(
-                "which",
-                "Ask about",
-                [
-                  ["both", "Both directions"],
-                  ["f", "What comes after"],
-                  ["b", "What comes before"],
-                ]
-                  .map(([v, l]) => option(v, l, which))
-                  .join(""),
-              ) +
-              select(
-                "scope",
-                "Sūrahs",
-                [
-                  [
-                    "learned",
-                    state.groups.length
-                      ? "Groups I have covered"
-                      : "First five",
-                  ],
-                  ["all", "All 114"],
-                ]
-                  .map(([v, l]) => option(v, l, scope))
-                  .join(""),
-              );
+            hint = "114 prompts, covering every sūrah once.";
+            fields = select(
+              "which",
+              "Ask about",
+              [
+                ["both", "Both directions"],
+                ["f", "What comes after"],
+                ["b", "What comes before"],
+              ]
+                .map(([v, l]) => option(v, l, which))
+                .join(""),
+            );
           }
           if (screen === "number") {
-            hint =
-              "Say the number when you see a name, or recall the name from its number.";
-            fields =
-              select(
-                "numberType",
-                "Question type",
-                [
-                  ["both", "Both directions"],
-                  ["n", "Name to number"],
-                  ["o", "Number to name"],
-                ]
-                  .map(([v, l]) => option(v, l, numberType))
-                  .join(""),
-              ) +
-              select(
-                "scope",
-                "Sūrahs",
-                [
-                  [
-                    "learned",
-                    state.groups.length
-                      ? "Groups I have covered"
-                      : "First five",
-                  ],
-                  ["all", "All 114"],
-                ]
-                  .map(([v, l]) => option(v, l, scope))
-                  .join(""),
-              );
+            hint = "114 prompts, one for each sūrah.";
+            fields = select(
+              "numberType",
+              "Question type",
+              [
+                ["both", "Both directions"],
+                ["n", "Name to number"],
+                ["o", "Number to name"],
+              ]
+                .map(([v, l]) => option(v, l, numberType))
+                .join(""),
+            );
           }
           if (screen === "juz") {
-            hint =
-              "Practise one juzʾ in depth, or mix prompts from across the muṣḥaf.";
-            fields =
-              select(
-                "jmode",
-                "Ask about",
-                [
-                  ["j", "Opening sūrah and āyah"],
-                  ["e", "Final sūrah and āyah"],
-                  ["c", "All sūrahs in a juzʾ"],
-                  ["v", "Juzʾ number from its opening"],
-                  ["all", "Mix all four"],
-                ]
-                  .map(([v, l]) => option(v, l, jmode))
-                  .join(""),
-              ) +
-              select(
-                "jpick",
-                "Range",
-                option(0, "All 30 ajzāʾ", jpick) +
-                  seq(1, 30)
-                    .map((n) => option(n, "Juzʾ " + n, jpick))
-                    .join(""),
-              );
+            hint = "All 30 ajzāʾ. Mixed practice includes all 120 prompts.";
+            fields = select(
+              "jmode",
+              "Ask about",
+              [
+                ["j", "Opening sūrah and āyah"],
+                ["e", "Final sūrah and āyah"],
+                ["c", "All sūrahs in a juzʾ"],
+                ["v", "Juzʾ number from its opening"],
+                ["all", "Mix all four"],
+              ]
+                .map(([v, l]) => option(v, l, jmode))
+                .join(""),
+            );
           }
           return `<section class="focus"><h2>${title}</h2><p class="intro">${hint}</p><div class="fields">${fields}</div>${primaryButton("startConfig", "Start")}</section>`;
         }
         function relatedNumbers() {
-          if (scope === "all") return seq(1, 114);
-          const groups = state.groups.length ? state.groups : [0];
-          return [
-            ...new Set(groups.flatMap((g) => seq(...groupBounds(g)))),
-          ].sort((a, b) => a - b);
+          return seq(1, 114);
         }
         function configStart() {
-          let keys = [];
-          const m = screen;
-          if (m === "run") {
-            keys = ["o" + from, ...seq(from, to - 1).map((n) => "f" + n)];
-          }
-          if (m === "near") {
-            const ns = new Set(relatedNumbers());
-            for (const g of state.groups) {
-              if (scope === "learned")
-                for (const v of [g * 5, g * 5 + 1])
-                  if (v >= 1 && v <= 114) ns.add(v);
-            }
-            for (const n of ns) {
-              if (which !== "b" && ns.has(n + 1)) keys.push("f" + n);
-              if (which !== "f" && ns.has(n - 1)) keys.push("b" + n);
-            }
-          }
-          if (m === "number")
-            for (const n of relatedNumbers()) {
-              if (numberType !== "o") keys.push("n" + n);
-              if (numberType !== "n") keys.push("o" + n);
-            }
-          if (m === "juz")
-            for (const n of jpick ? [jpick] : seq(1, 30))
-              for (const t of jmode === "all" ? ["j", "e", "c", "v"] : [jmode])
-                keys.push(t + n);
-          start(m, m === "run" ? keys : priority(keys));
+          start(screen, fullKeys(screen, { which, numberType, jmode }));
         }
         function answerMarkup(a) {
           if (a.surah) {
@@ -2179,33 +2389,10 @@
           const s = state.session;
           if (!s) return home();
           const correct = s.base - s.missed.length;
-          const next = groupAt();
-          const hasNextGroup = s.mode === "group" && state.groups.length < 23;
-          const nextLabel = `Next group · ${groupBounds(next).join("–")}`;
-          const primaryId = s.missed.length
-            ? "retry"
-            : hasNextGroup
-              ? "nextGroup"
-              : s.mode === "run"
-                ? "repeatRun"
-                : "home";
-          const primaryLabel = s.missed.length
-            ? "Retry missed"
-            : hasNextGroup
-              ? nextLabel
-              : s.mode === "run"
-                ? "Again"
-                : "Home";
-          return `<section class="focus"><h2>${s.mode === "group" ? "Group complete" : "Complete"}</h2><p class="intro">${correct} / ${s.base} correct</p>${s.missed.length ? `<details><summary>${s.missed.length} to revisit</summary><ul class="minilist">${s.missed.map((k) => `<li>${question(k)} <strong>${answer(k).title}</strong></li>`).join("")}</ul></details>` : ""}<div class="actions note">${primaryButton(primaryId, primaryLabel)}${hasNextGroup && primaryId !== "nextGroup" ? button("nextGroup", nextLabel, "link") : ""}${primaryId !== "home" ? button("home", "Home", "link") : ""}</div></section>`;
+          return `<section class="focus"><h2>Complete</h2><p class="intro">${correct} / ${s.base} correct</p><p class="note">${localOK || hostOK ? "Progress saved." : "Copy a backup to keep this result."}</p>${s.missed.length ? `<details class="note"><summary>${s.missed.length} to revisit</summary><ul class="minilist">${s.missed.map((k) => `<li>${question(k)} <strong>${answer(k).title}</strong></li>`).join("")}</ul></details>` : ""}<div class="actions note">${primaryButton(s.missed.length && s.mode !== "juz" ? "retry" : "repeatSession", s.missed.length && s.mode !== "juz" ? "Review · 114" : "Again")}${button("settings", "Progress", "link")}${button("home", "Home", "link")}</div></section>`;
         }
         function daily() {
-          const d = due();
-          if (d.length) {
-            start("review", d.slice(0, 15));
-            return;
-          }
-          screen = "emptyReview";
-          render(true);
+          start("review", fullKeys("review"));
         }
         function emptyReview() {
           const future = Object.values(state.cards)
@@ -2282,8 +2469,101 @@
               : `<label class="field">Find a sūrah<input id="filter" type="search" value="${esc(filter)}" placeholder="Name or number" autocomplete="off"></label>`
           }<div class="results" id="results">${indexResults()}</div></section>`;
         }
+        const historyKinds = {
+          sequence: "In order",
+          before: "Before",
+          after: "After",
+          mixed: "Mixed",
+          names: "Number → name",
+          numbers: "Name → number",
+          j: "Openings",
+          e: "Endings",
+          c: "Contents",
+          v: "Juzʾ numbers",
+          all: "All four",
+          legacy: "Earlier practice",
+        };
+        const historyStyles = {
+          type: "Typed",
+          recall: "Flashcards",
+          mixed: "Mixed / earlier",
+        };
+        function historyTitle(h) {
+          return `${labels[h.mode]}${["near", "number", "juz"].includes(h.mode) ? " · " + historyKinds[h.kind] : ""}`;
+        }
+        function historyDate(h, short = false) {
+          return h.at === null
+            ? "Earlier result"
+            : new Date(h.at).toLocaleString(
+                "en-GB",
+                short
+                  ? { day: "numeric", month: "short" }
+                  : {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    },
+              );
+        }
+        function historyChart(records) {
+          if (records.length < 2) return "";
+          const recent = records.slice(-12),
+            point = (h, i) => [
+              42 + (i / (recent.length - 1)) * 550,
+              170 - (h.correct / h.total) * 145,
+            ],
+            line = recent.map((h, i) => point(h, i).join(",")).join(" ");
+          return `<svg class="history-chart" viewBox="0 0 620 208" role="img" aria-labelledby="scoreChartTitle scoreChartDesc"><title id="scoreChartTitle">Scores over time</title><desc id="scoreChartDesc">${recent.map((h) => `${historyDate(h)}: ${h.correct} of ${h.total}`).join(". ")}</desc>${[0, 50, 100].map((n) => `<line x1="42" x2="592" y1="${170 - n * 1.45}" y2="${170 - n * 1.45}" stroke="#dde4db"/><text x="33" y="${174 - n * 1.45}" text-anchor="end" font-size="11" fill="#52665e">${n}%</text>`).join("")}<polyline points="${line}" fill="none" stroke="#38674f" stroke-width="3" stroke-linejoin="round"/>${recent
+            .map((h, i) => {
+              const [x, y] = point(h, i);
+              return `<circle cx="${x}" cy="${y}" r="4" fill="#38674f"><title>${historyDate(h)} · ${h.correct} / ${h.total}</title></circle>`;
+            })
+            .join(
+              "",
+            )}<text x="42" y="198" font-size="12" fill="#52665e">${historyDate(recent[0], true)}</text><text x="592" y="198" text-anchor="end" font-size="12" fill="#52665e">${historyDate(recent.at(-1), true)}</text></svg>`;
+        }
         function settings() {
-          return `<section class="focus"><h2>Progress &amp; sources</h2><p class="intro">Progress is saved in this browser when storage is available. You can move it to another browser with a backup.</p><div class="actions">${button("export", "Show backup")}${button("import", "Restore a backup")}</div>${showBackup ? `<label class="field note">${showBackup === "out" ? "Copy your progress code" : "Paste your progress code"}<textarea rows="4" id="backup" class="savebox" ${showBackup === "out" ? "readonly" : ""}>${esc(backup)}</textarea></label>${showBackup === "in" ? button("applyImport", "Restore progress", "btn") : ""}` : ""}${settingsMessage ? `<p class="note" role="status">${esc(settingsMessage)}</p>` : ""}<div class="divider"></div><h3>Practise with your keyboard</h3><p class="note">Type an answer and press Enter to check it. Press Enter again to continue. Common English spellings and names without the article are accepted. Space reveals an empty answer and saves it for review. In Flashcards, Space reveals and Enter means you recalled it. Press 1 for Still learning. Esc pauses your session.</p><div class="divider"></div><h3>How reviews work</h3><p class="note">A missed prompt returns for another attempt and becomes due in ten minutes. Successful scheduled reviews move through 1, 3, 7, 14, 30 and 60 days. Practising an answer early keeps its due date. A join counts when you have recalled it in both directions.</p><div class="divider"></div><h3>Qurʾān references</h3><p class="note">The index follows the muṣḥaf order. Each juzʾ includes the listed first and last āyah.</p><div class="actions"><a href="https://quran.com/" rel="noreferrer" target="_blank">Quran.com index</a><a href="https://api.quran.com/api/v4/juzs" rel="noreferrer" target="_blank">Juzʾ ranges</a><a href="https://api.alquran.cloud/v1/surah" rel="noreferrer" target="_blank">Arabic headings</a></div></section>`;
+          const mode = historyMode || state.history.at(-1)?.mode || "run";
+          const records = state.history.filter((h) => h.mode === mode);
+          const latest = records.filter((h) => h.full).at(-1);
+          const comparable = latest
+            ? records.filter(
+                (h) =>
+                  h.full &&
+                  h.kind === latest.kind &&
+                  h.style === latest.style &&
+                  h.total === latest.total,
+              )
+            : [];
+          const best = comparable.length
+            ? Math.max(...comparable.map((h) => h.correct))
+            : 0;
+          const s = state.session,
+            active = s && s.i < s.queue.length;
+          const modeOptions = [
+            "run",
+            "near",
+            "number",
+            "review",
+            "juz",
+            ...(state.history.some((h) => h.mode === "group") ? ["group"] : []),
+          ];
+          return `<section class="focus"><div class="progress-head"><h2>Progress</h2><small>${localOK ? "Saved on this browser" : hostOK ? "Saved in this view" : "Saving unavailable"}</small></div>${active ? `<p class="note">${labels[s.mode]} · ${s.i + (s.pending && s.pending.kind !== "recall" ? 1 : 0)} / ${s.queue.length} saved. ${button("resume", "Resume", "link")}</p>` : ""}<div class="fields">${select("historyMode", "Mode", modeOptions.map((m) => option(m, labels[m], mode)).join(""))}</div>${latest ? `<div class="progress-numbers"><div><small>Last full session</small><strong>${latest.correct}<small> / ${latest.total}</small></strong></div><div><small>Best</small><strong>${best}<small> / ${latest.total}</small></strong></div></div><p class="note">First-try score · ${historyKinds[latest.kind]} · ${historyStyles[latest.style]}</p>${historyChart(comparable)}` : ""}<h3>Sessions</h3>${
+            records.length
+              ? `<ol class="history-list">${records
+                  .slice(-historyLimit)
+                  .reverse()
+                  .map(
+                    (h) =>
+                      `<li><div><strong>${historyTitle(h)}</strong><small>${historyDate(h)} · ${historyStyles[h.style]}${h.full ? "" : " · Partial set"}</small></div><strong class="history-score">${h.correct} / ${h.total}</strong></li>`,
+                  )
+                  .join(
+                    "",
+                  )}</ol>${records.length > historyLimit ? button("moreHistory", "Earlier sessions", "link") : ""}`
+              : `<p class="note">Finish a session to see your score here.</p>`
+          }${settingsMessage ? `<p class="note" role="status">${esc(settingsMessage)}</p>` : ""}<details class="progress-details"${showBackup ? " open" : ""}><summary>Backup &amp; restore</summary><p>Your answers, place and review schedule save after every answer. Reopen this page in the same browser to continue. For another device, copy a backup. Clearing website data removes local progress.</p><div class="actions">${button("export", "Show backup")}${button("import", "Restore backup")}</div>${showBackup ? `<label class="field note">${showBackup === "out" ? "Copy this progress code" : "Paste your progress code"}<textarea rows="4" id="backup" class="savebox" ${showBackup === "out" ? "readonly" : ""}>${esc(backup)}</textarea></label>${showBackup === "in" ? button("applyImport", "Restore progress", "btn") : ""}` : ""}</details><details class="progress-details"><summary>Help &amp; sources</summary><p>Enter checks, then continues. Space reveals. In Flashcards, Enter means recalled; 1 means still learning. Esc pauses.</p><p>Missed answers become due in ten minutes. Scheduled successful reviews move through 1, 3, 7, 14, 30 and 60 days. Review covers all 114, prioritising due answers.</p><p>History starts with this update. Any earlier completed result still on this browser is kept without a date.</p><div class="actions"><a href="https://quran.com/" rel="noreferrer" target="_blank">Quran.com</a><a href="https://api.quran.com/api/v4/juzs" rel="noreferrer" target="_blank">Juzʾ ranges</a><a href="https://api.alquran.cloud/v1/surah" rel="noreferrer" target="_blank">Arabic headings</a></div></details></section>`;
         }
         function render(focus = false) {
           let html;
@@ -2321,7 +2601,11 @@
             el.classList.toggle(
               "active",
               el.dataset.act ===
-                (screen === "reference" ? "reference" : "home"),
+                (screen === "reference"
+                  ? "reference"
+                  : screen === "settings"
+                    ? "settings"
+                    : "home"),
             );
           if (focus) {
             let target = main;
@@ -2349,29 +2633,43 @@
             if (id === "settings") {
               showBackup = false;
               settingsMessage = "";
+              historyMode = "";
+              historyLimit = 10;
             }
             navigate(id);
             return;
           }
-          if (id === "nextGroup") {
-            group = groupAt();
-            navigate("lesson");
+          if (
+            [
+              "nextGroup",
+              "lesson",
+              "startGroup",
+              "run",
+              "fullRun",
+              "repeatRun",
+            ].includes(id)
+          ) {
+            start("run", fullKeys("run"));
             return;
           }
-          if (["lesson", "near", "number", "juz", "run"].includes(id)) {
+          if (["near", "number", "juz"].includes(id)) {
             navigate(id);
             return;
           }
-          if (id === "startGroup") {
-            start("group", groupKeys(group), group);
-            return;
-          }
-          if (id === "fullRun") {
-            start("run", ["o1", ...seq(1, 113).map((n) => "f" + n)]);
-            return;
-          }
-          if (id === "repeatRun" && state.session?.mode === "run") {
-            start("run", state.session.queue.slice(0, state.session.base));
+          if (id === "repeatSession" && state.session) {
+            const s = state.session,
+              mode = s.mode === "group" ? "run" : s.mode;
+            const kind = sessionKind(s);
+            start(
+              mode,
+              fullKeys(mode, {
+                which:
+                  kind === "before" ? "b" : kind === "after" ? "f" : "both",
+                numberType:
+                  kind === "numbers" ? "n" : kind === "names" ? "o" : "both",
+                jmode: "jecv".includes(kind) ? kind : "all",
+              }),
+            );
             return;
           }
           if (id === "startConfig") {
@@ -2408,6 +2706,10 @@
           ) {
             if (state.session?.pending) return;
             state.practiceStyle = id === "typeStyle" ? "type" : "recall";
+            if (state.session.i === 0 && !state.session.missed.length)
+              state.session.style = state.practiceStyle;
+            else if (state.session.style !== state.practiceStyle)
+              state.session.style = "mixed";
             save();
             render(true);
             return;
@@ -2417,7 +2719,12 @@
             return;
           }
           if (id === "retry" && state.session) {
-            start("review", [...state.session.missed]);
+            daily();
+            return;
+          }
+          if (id === "moreHistory") {
+            historyLimit += 10;
+            render();
             return;
           }
           if (id === "idxS" || id === "idxJ") {
@@ -2444,7 +2751,7 @@
           if (id === "applyImport") {
             const e = document.getElementById("backup");
             backup = e.value;
-            const v = backup.length < 100000 ? parsed(backup) : null;
+            const v = backup.length < 4000000 ? parsed(backup) : null;
             if (!v) {
               settingsMessage =
                 "This code is incomplete or from a different trainer.";
@@ -2452,6 +2759,8 @@
               return;
             }
             state = v;
+            prepareProgress();
+            upgradeSession();
             save();
             backup = "";
             showBackup = false;
@@ -2467,6 +2776,11 @@
         document.addEventListener("change", (e) => {
           const x = e.target;
           switch (x.id) {
+            case "historyMode":
+              historyMode = x.value;
+              historyLimit = 10;
+              render();
+              break;
             case "group":
               group = Number(x.value);
               render();
@@ -2584,6 +2898,8 @@
           const next = parsed(v);
           if (next && next.stamp > state.stamp) {
             state = next;
+            const changed = prepareProgress() | upgradeSession();
+            if (changed) save();
             group = groupAt();
             if (screen === "card" || screen === "done")
               screen = state.session
@@ -2602,6 +2918,7 @@
           incoming(s);
         });
         hostOK = typeof window.openai?.setWidgetState === "function";
+        if (prepareProgress() | upgradeSession()) save();
         storageNotice();
         render();
       })();
