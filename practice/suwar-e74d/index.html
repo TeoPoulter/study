@@ -1905,12 +1905,12 @@
             s.missed.push(k);
           }
         }
-        function advance() {
+        function advance(seed = "") {
           const s = state.session;
           if (!s?.pending || s.pending.kind === "recall") return;
           s.i++;
           s.pending = null;
-          s.draft = "";
+          s.draft = seed;
           if (s.i === s.queue.length) {
             if (s.mode === "group") seedGroup(s.group);
             rememberSession(s);
@@ -2356,7 +2356,8 @@
               "next",
               s.i + 1 === s.queue.length ? "Finish" : "Next",
             );
-            keys = "<kbd>Enter</kbd> next　 <kbd>Esc</kbd> pause";
+            keys =
+              "Type to continue · <kbd>Enter</kbd> next　 <kbd>Esc</kbd> pause";
           } else if (p) {
             content = `<div class="feedback" role="status" aria-atomic="true">${answerMarkup(a)}</div>`;
             actions =
@@ -2563,7 +2564,7 @@
                     "",
                   )}</ol>${records.length > historyLimit ? button("moreHistory", "Earlier sessions", "link") : ""}`
               : `<p class="note">Finish a session to see your score here.</p>`
-          }${settingsMessage ? `<p class="note" role="status">${esc(settingsMessage)}</p>` : ""}<details class="progress-details"${showBackup ? " open" : ""}><summary>Backup &amp; restore</summary><p>Your answers, place and review schedule save after every answer. Reopen this page in the same browser to continue. For another device, copy a backup. Clearing website data removes local progress.</p><div class="actions">${button("export", "Show backup")}${button("import", "Restore backup")}</div>${showBackup ? `<label class="field note">${showBackup === "out" ? "Copy this progress code" : "Paste your progress code"}<textarea rows="4" id="backup" class="savebox" ${showBackup === "out" ? "readonly" : ""}>${esc(backup)}</textarea></label>${showBackup === "in" ? button("applyImport", "Restore progress", "btn") : ""}` : ""}</details><details class="progress-details"><summary>Help &amp; sources</summary><p>Enter checks, then continues. Space reveals. In Flashcards, Enter means recalled; 1 means still learning. Esc pauses.</p><p>Missed answers become due in ten minutes. Scheduled successful reviews move through 1, 3, 7, 14, 30 and 60 days. Review covers all 114, prioritising due answers.</p><p>History starts with this update. Any earlier completed result still on this browser is kept without a date.</p><div class="actions"><a href="https://quran.com/" rel="noreferrer" target="_blank">Quran.com</a><a href="https://api.quran.com/api/v4/juzs" rel="noreferrer" target="_blank">Juzʾ ranges</a><a href="https://api.alquran.cloud/v1/surah" rel="noreferrer" target="_blank">Arabic headings</a></div></details></section>`;
+          }${settingsMessage ? `<p class="note" role="status">${esc(settingsMessage)}</p>` : ""}<details class="progress-details"${showBackup ? " open" : ""}><summary>Backup &amp; restore</summary><p>Your answers, place and review schedule save after every answer. Reopen this page in the same browser to continue. For another device, copy a backup. Clearing website data removes local progress.</p><div class="actions">${button("export", "Show backup")}${button("import", "Restore backup")}</div>${showBackup ? `<label class="field note">${showBackup === "out" ? "Copy this progress code" : "Paste your progress code"}<textarea rows="4" id="backup" class="savebox" ${showBackup === "out" ? "readonly" : ""}>${esc(backup)}</textarea></label>${showBackup === "in" ? button("applyImport", "Restore progress", "btn") : ""}` : ""}</details><details class="progress-details"><summary>Help &amp; sources</summary><p>Enter checks. After feedback, start typing the next answer or press Enter. Space reveals. In Flashcards, Enter means recalled; 1 means still learning. Esc pauses.</p><p>Missed answers become due in ten minutes. Scheduled successful reviews move through 1, 3, 7, 14, 30 and 60 days. Review covers all 114, prioritising due answers.</p><p>History starts with this update. Any earlier completed result still on this browser is kept without a date.</p><div class="actions"><a href="https://quran.com/" rel="noreferrer" target="_blank">Quran.com</a><a href="https://api.quran.com/api/v4/juzs" rel="noreferrer" target="_blank">Juzʾ ranges</a><a href="https://api.alquran.cloud/v1/surah" rel="noreferrer" target="_blank">Arabic headings</a></div></details></section>`;
         }
         function render(focus = false) {
           let html;
@@ -2618,6 +2619,11 @@
               target = main.querySelector("[data-primary]") || main;
             }
             target.focus({ preventScroll: true });
+            if (target.id === "typedAnswer")
+              target.setSelectionRange(
+                target.value.length,
+                target.value.length,
+              );
             try {
               window.scrollTo(0, 0);
             } catch {}
@@ -2866,6 +2872,20 @@
           }
           const s = state.session;
           if (!s || s.i >= s.queue.length) return;
+          if (
+            s.pending &&
+            s.pending.kind !== "recall" &&
+            s.i + 1 < s.queue.length &&
+            usingTyping(s.queue[s.i + 1]) &&
+            (!control || control.dataset.act === "next") &&
+            /^[\p{L}\p{N}]$/u.test(e.key)
+          ) {
+            e.preventDefault();
+            // Save the first character with the move, before rendering the
+            // next input. Prevent the original event inserting it twice.
+            advance(e.key);
+            return;
+          }
           if (e.key === "Escape") {
             e.preventDefault();
             navigate("home");
