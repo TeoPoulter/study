@@ -561,7 +561,7 @@
         display: inline-flex;
         gap: 3px;
         padding: 3px;
-        margin-top: 18px;
+        margin-top: 0;
         border-radius: 9px;
         background: var(--soft);
       }
@@ -581,9 +581,77 @@
       .response-switch button:disabled {
         opacity: 1;
       }
+      body.practising .mast,
+      body.practising .foot {
+        display: none;
+      }
+      body.practising .focus {
+        max-width: 640px;
+        margin-top: clamp(24px, 7vh, 72px);
+      }
+      .session-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .session-top .link {
+        padding: 8px 0;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .practice-card progress {
+        height: 3px;
+        margin-top: 8px;
+      }
       .practice-card .front {
-        min-height: 145px;
-        padding-bottom: 18px;
+        min-height: 0;
+        padding: 34px 0 24px;
+      }
+      .practice-card h2 {
+        font-size: clamp(1.75rem, 4vw, 2.4rem);
+      }
+      .practice-card .actions {
+        gap: 8px;
+      }
+      .practice-card .actions > .link {
+        padding: 9px 10px;
+      }
+      .practice-options {
+        margin-left: auto;
+        max-width: 100%;
+      }
+      .practice-options[open] {
+        flex-basis: 100%;
+        margin-left: 0;
+      }
+      .practice-options summary {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        min-height: 44px;
+        padding: 9px 0 9px 8px;
+        list-style: none;
+        color: var(--muted);
+        font-size: 0.875rem;
+        cursor: pointer;
+      }
+      .practice-options summary::-webkit-details-marker {
+        display: none;
+      }
+      .practice-options summary::after {
+        content: "⌄";
+      }
+      .practice-options[open] summary::after {
+        transform: rotate(180deg);
+      }
+      .options-body {
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+      }
+      .options-body p {
+        font-size: 0.875rem;
+        margin-top: 12px;
       }
       .answer-entry {
         margin-bottom: 20px;
@@ -592,31 +660,29 @@
         width: 100%;
         min-height: 56px;
         font-size: 1.125rem;
-      }
-      .answer-entry small {
         font-weight: 400;
-        margin-top: 3px;
+      }
+      .answer-entry input:focus-visible {
+        outline: 2px solid #537664;
+        outline-offset: 2px;
       }
       .feedback {
-        border: 1px solid #c7dacc;
-        border-radius: 12px;
-        background: #f0f6ee;
-        padding: 16px 18px;
+        padding: 0;
         margin: 0 0 20px;
         overflow-wrap: anywhere;
       }
-      .feedback.retry {
-        border-color: #e4d7ba;
-        background: #fcf7e9;
+      .feedback.retry .feedback-label {
+        color: #825a20;
       }
       .feedback-label {
         display: block;
         font-size: 0.9rem;
         font-weight: 650;
         margin-bottom: 7px;
+        color: var(--green);
       }
       .feedback .answer {
-        margin-top: 8px;
+        margin-top: 0;
         border: none;
         padding: 0;
       }
@@ -687,8 +753,11 @@
           min-height: 185px;
         }
         .practice-card .front {
-          min-height: 110px;
-          padding: 18px 0;
+          min-height: 0;
+          padding: 26px 0 22px;
+        }
+        body.practising .focus {
+          margin-top: 20px;
         }
         .keys {
           font-size: 0.8rem;
@@ -1348,6 +1417,8 @@
           );
         const button = (id, label, style = "action") =>
           `<button class="${style}" data-act="${id}">${label}</button>`;
+        const primaryButton = (id, label) =>
+          `<button class="btn" data-act="${id}" data-primary>${label}</button>`;
         const option = (v, label, selected) =>
           `<option value="${v}"${String(v) === String(selected) ? " selected" : ""}>${label}</option>`;
         const select = (id, label, opts) =>
@@ -1803,6 +1874,16 @@
           juz: "Juzʾ practice",
         };
         const main = document.getElementById("app");
+        const continueScreens = new Set([
+          "home",
+          "lesson",
+          "done",
+          "emptyReview",
+          "run",
+          "near",
+          "number",
+          "juz",
+        ]);
         let screen = "home",
           group = groupAt(),
           from = 1,
@@ -1865,14 +1946,14 @@
                   ? "Learn next five"
                   : "Learn the first five"
                 : "Practise a sequence";
-          return `<section class="hero"><i class="mark" aria-hidden="true"></i><h1>Sūrah order</h1><p>${nextText}</p><div class="actions">${button(active ? "resume" : rem ? "daily" : needGroup ? "nextGroup" : "run", primary, "btn")}${button("fullRun", "Practise all 114", "action")}</div><p class="session-note">One prompt at a time. Your place is saved automatically.</p></section>
+          return `<section class="hero"><i class="mark" aria-hidden="true"></i><h1>Sūrah order</h1><p>${nextText}</p><div class="actions">${primaryButton(active ? "resume" : rem ? "daily" : needGroup ? "nextGroup" : "run", primary)}${button("fullRun", "Practise all 114", "action")}</div><p class="session-note">One prompt at a time. Your place is saved automatically.</p></section>
 <div class="grid"><section class="panel"><h3>Practise</h3>${toolRow("lesson", "≡", "Learn the order", "Five names at a time, joined to the previous group.")}${toolRow("run", "⌁", "Practise a sequence", "Type the names in order, or use flashcards.")}${toolRow("near", "±", "Before &amp; after", "Recall either neighbour from a random starting point.")}${toolRow("number", "#", "Sūrah numbers", "Match each name with its position.")}${toolRow("juz", "⅓", "Juzʾ practice", "Learn the boundaries and the sūrahs in each juzʾ.")}</section>
 <section class="panel"><h3>Your progress</h3><div class="statline"><span>Groups covered</span><strong>${state.groups.length} / 23</strong></div><progress aria-label="Groups covered" max="23" value="${state.groups.length}"></progress><div class="statline"><span>Joins recalled both ways</span><strong>${joins()} / 113</strong></div><progress aria-label="Joins recalled both ways" max="113" value="${joins()}"></progress><div class="divider"></div><div class="between"><strong>Daily review</strong><span class="badge">${rem} due</span></div><p class="note">${rem ? "Start with the prompts that are due." : Object.keys(state.cards).length ? "Your scheduled reviews are up to date." : "Your first lesson builds your review pile."}</p>${button("daily", rem ? "Review now" : "Open daily review")}</section></div>`;
         }
         function lesson() {
-          const [a, b] = groupBounds(group),
-            lo = Math.max(1, a - 1);
-          return `<section class="focus"><span class="eyebrow">Learn the order · Group ${group + 1} of 23</span><h2 class="note">${name(a)} to ${name(b)}</h2>${select("group", "Choose a group", groupOptions())}<p class="intro">${a === 1 ? "Read these five names aloud in order. Then hide them and try from memory." : `Begin with ${name(lo)}, the last name of the previous group. Read the sequence aloud, then try it from memory.`}</p><div class="steps">${seq(lo, b).map(row).join("")}</div>${button("startGroup", "Hide names & practise", "btn")}</section>`;
+          const [a, b] = groupBounds(group);
+          const lo = Math.max(1, a - 1);
+          return `<section class="focus"><span class="eyebrow">Group ${group + 1} / 23</span><h2 class="note">${name(a)} to ${name(b)}</h2><p class="intro">${a === 1 ? "Read in order." : "Start with the last name you learnt."}</p><div class="steps">${seq(lo, b).map(row).join("")}</div><div class="actions">${primaryButton("startGroup", "Practise")}${button("home", "Pause", "link")}<details class="practice-options"><summary>Options</summary><div class="options-body">${select("group", "Group", groupOptions())}<small class="keys"><kbd>Enter</kbd> practise　 <kbd>Esc</kbd> pause</small></div></details></div></section>`;
         }
         function modeConfig() {
           let fields = "",
@@ -1973,7 +2054,7 @@
                     .join(""),
               );
           }
-          return `<section class="focus"><h2>${title}</h2><p class="intro">${hint}</p><div class="fields">${fields}</div>${button("startConfig", "Start practice", "btn")}</section>`;
+          return `<section class="focus"><h2>${title}</h2><p class="intro">${hint}</p><div class="fields">${fields}</div>${primaryButton("startConfig", "Start")}</section>`;
         }
         function relatedNumbers() {
           if (scope === "all") return seq(1, 114);
@@ -2025,70 +2106,80 @@
           const checked = s.i + (p && p.kind !== "recall" ? 1 : 0);
           const styleControl = kind
             ? `<div class="response-switch" role="group" aria-label="Answer style"><button data-act="typeStyle" aria-pressed="${typed}" ${p ? "disabled" : ""}>Type answers</button><button data-act="recallStyle" aria-pressed="${!typed}" ${p ? "disabled" : ""}>Flashcards</button></div>`
-            : `<p class="tiny note">Say the whole list aloud, then reveal it.</p>`;
+            : "";
+          const hint =
+            kind === "name"
+              ? "Common English spellings are fine, with or without “Al-”."
+              : kind === "number"
+                ? "Enter the number."
+                : kind === "boundary"
+                  ? "Give the name and āyah, or use sūrah:āyah numbers."
+                  : "Name the sūrahs in order.";
           let content = "";
           let actions = "";
           let keys = "";
           if (p && p.kind !== "recall") {
-            let detail = "";
-            if (!p.correct && p.kind === "typed") {
-              detail =
-                p.matchedNumber && p.matchedNumber !== expectedSurahNumber(k)
-                  ? `Your answer is ${name(p.matchedNumber)}, sūrah ${p.matchedNumber}.`
-                  : `You entered “${esc(p.input)}”.`;
-            }
             const label = p.correct
               ? "✓ Correct"
               : p.kind === "reveal"
-                ? "Answer revealed · saved for review"
-                : "Keep practising · saved for review";
-            content = `<div class="feedback ${p.correct ? "" : "retry"}" role="status" aria-atomic="true"><span class="feedback-label">${label}</span>${detail ? `<p>${detail}</p>` : ""}${answerMarkup(a)}</div>`;
-            actions = button(
+                ? "Answer"
+                : "Not quite";
+            content = `<div class="feedback ${p.correct ? "" : "retry"}" role="status" aria-atomic="true"><span class="feedback-label">${label}</span>${answerMarkup(a)}</div>`;
+            actions = primaryButton(
               "next",
-              s.i + 1 === s.queue.length ? "Finish session" : "Next",
-              "btn",
+              s.i + 1 === s.queue.length ? "Finish" : "Next",
             );
             keys = "<kbd>Enter</kbd> next　 <kbd>Esc</kbd> pause";
           } else if (p) {
-            content = `<div class="feedback" role="status" aria-atomic="true"><span class="feedback-label">How did you do?</span>${answerMarkup(a)}</div>`;
+            content = `<div class="feedback" role="status" aria-atomic="true">${answerMarkup(a)}</div>`;
             actions =
-              button("got", "Got it · next", "btn") +
-              button("again", "Still learning", "action");
+              primaryButton("got", "Got it") +
+              button("again", "Still learning", "link");
             keys =
-              "<kbd>Enter</kbd> got it & next　 <kbd>1</kbd> still learning　 <kbd>2</kbd> got it";
+              "<kbd>Enter</kbd> got it　 <kbd>1</kbd> still learning　 <kbd>2</kbd> got it";
           } else if (typed) {
-            const hint =
-              kind === "name"
-                ? "No “Al-” needed. Common English spellings welcome."
-                : kind === "number"
-                  ? "Type the number, then press Enter."
-                  : "Type the name and āyah, or use sūrah:āyah numbers.";
             const placeholder =
-              kind === "name"
-                ? "Type a sūrah name…"
-                : kind === "number"
-                  ? "Type a number…"
-                  : "Sūrah name + āyah…";
-            content = `<label class="field answer-entry">Your answer<input id="typedAnswer" type="text" inputmode="${kind === "number" ? "numeric" : "text"}" enterkeyhint="go" maxlength="200" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(s.draft || "")}" placeholder="${placeholder}" aria-labelledby="promptTitle" aria-describedby="answerHint"><small id="answerHint">${hint}</small></label>`;
+              kind === "number"
+                ? "Number…"
+                : kind === "boundary"
+                  ? "Name + āyah…"
+                  : "Answer…";
+            content = `<label class="field answer-entry"><span class="visually">Your answer</span><input id="typedAnswer" type="text" inputmode="${kind === "number" ? "numeric" : "text"}" enterkeyhint="go" maxlength="200" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(s.draft || "")}" placeholder="${placeholder}" aria-labelledby="promptTitle" aria-describedby="answerHint"></label>`;
             actions =
-              button("check", "Check answer", "btn") +
-              button("reveal", "Reveal", "action");
+              primaryButton("check", "Check") +
+              button("reveal", "Reveal", "link");
             keys =
               "<kbd>Enter</kbd> check　 <kbd>Space</kbd> reveal when empty　 <kbd>Esc</kbd> pause";
           } else {
-            actions = button("reveal", "Reveal answer", "btn");
+            actions = primaryButton("reveal", "Reveal");
             keys =
               "<kbd>Space</kbd> reveal　 <kbd>Enter</kbd> reveal / next　 <kbd>Esc</kbd> pause";
           }
-          return `<section class="focus practice-card"><div class="between"><span class="eyebrow">${labels[s.mode]}</span><span class="tiny">${s.i + 1} / ${s.queue.length}</span></div><progress aria-label="Prompts checked" max="${s.queue.length}" value="${checked}"></progress>${styleControl}<div class="front"><h2 id="promptTitle">${question(k)}</h2>${!p && !typed ? `<p>${note(k)}</p>` : ""}</div>${content}<div class="actions">${actions}${button("home", "Pause", "link")}</div><small class="keys">${keys}</small></section>`;
+          const options = `<details class="practice-options"><summary>Options</summary><div class="options-body">${styleControl}<p id="answerHint">${hint}</p><small class="keys">${keys}</small></div></details>`;
+          return `<section class="focus practice-card"><div class="session-top">${button("home", "← Pause", "link")}<span class="tiny">${s.i + 1} / ${s.queue.length}</span></div><progress aria-label="Prompts checked" max="${s.queue.length}" value="${checked}"></progress><div class="front"><h2 id="promptTitle">${question(k)}</h2></div>${content}<div class="actions">${actions}${options}</div></section>`;
         }
         function done() {
           const s = state.session;
           if (!s) return home();
           const correct = s.base - s.missed.length;
-          const [a, b] = groupBounds(s.group);
           const next = groupAt();
-          return `<section class="focus"><span class="eyebrow">${labels[s.mode]}</span><h2 class="note">${s.mode === "group" ? "Group covered" : "Session complete"}</h2><p class="intro">${s.mode === "group" ? `${name(a)} through ${name(b)}. ` : ""}You recalled ${correct} of ${s.base} on the first attempt.</p>${s.missed.length ? `<details><summary>${s.missed.length} to revisit</summary><ul class="minilist">${s.missed.map((k) => `<li>${question(k)} <strong>${answer(k).title}</strong></li>`).join("")}</ul></details>` : ""}<div class="actions note">${s.missed.length ? button("retry", "Practise missed prompts", "btn") : ""}${s.mode === "group" && state.groups.length < 23 ? button("nextGroup", `Next group · ${groupBounds(next).join("–")}`, s.missed.length ? "action" : "btn") : ""}${s.mode === "run" ? button("repeatRun", "Run it again", s.missed.length ? "action" : "btn") : ""}${button("home", "Back to practice")}</div></section>`;
+          const hasNextGroup = s.mode === "group" && state.groups.length < 23;
+          const nextLabel = `Next group · ${groupBounds(next).join("–")}`;
+          const primaryId = s.missed.length
+            ? "retry"
+            : hasNextGroup
+              ? "nextGroup"
+              : s.mode === "run"
+                ? "repeatRun"
+                : "home";
+          const primaryLabel = s.missed.length
+            ? "Retry missed"
+            : hasNextGroup
+              ? nextLabel
+              : s.mode === "run"
+                ? "Again"
+                : "Home";
+          return `<section class="focus"><h2>${s.mode === "group" ? "Group complete" : "Complete"}</h2><p class="intro">${correct} / ${s.base} correct</p>${s.missed.length ? `<details><summary>${s.missed.length} to revisit</summary><ul class="minilist">${s.missed.map((k) => `<li>${question(k)} <strong>${answer(k).title}</strong></li>`).join("")}</ul></details>` : ""}<div class="actions note">${primaryButton(primaryId, primaryLabel)}${hasNextGroup && primaryId !== "nextGroup" ? button("nextGroup", nextLabel, "link") : ""}${primaryId !== "home" ? button("home", "Home", "link") : ""}</div></section>`;
         }
         function daily() {
           const d = due();
@@ -2104,7 +2195,7 @@
             .map((v) => Math.floor(v / 8))
             .filter((v) => v > minute())
             .sort((a, b) => a - b)[0];
-          return `<section class="focus"><h2>${future ? "All caught up" : "Daily review"}</h2><p class="intro">${future ? "Your next review is due " + new Date(future * 60000).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + "." : "Learn a group or practise a few prompts to start your review schedule."}</p><div class="actions">${button("nextGroup", "Learn a group", "btn")}${button("near", "Practise before & after")}</div></section>`;
+          return `<section class="focus"><h2>${future ? "All caught up" : "Daily review"}</h2><p class="intro">${future ? "Your next review is due " + new Date(future * 60000).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + "." : "Learn a group or practise a few prompts to start your review schedule."}</p><div class="actions">${primaryButton("nextGroup", "Learn a group")}${button("near", "Practise before & after")}</div></section>`;
         }
         function normalize(s) {
           return String(s)
@@ -2205,6 +2296,10 @@
               html = modeConfig();
           }
           main.innerHTML = html;
+          document.body.classList.toggle(
+            "practising",
+            ["card", "lesson", "done"].includes(screen),
+          );
           for (const el of document.querySelectorAll(".mast [data-act]"))
             el.classList.toggle(
               "active",
@@ -2216,10 +2311,10 @@
             if (screen === "card") {
               target =
                 document.getElementById("typedAnswer") ||
-                main.querySelector(
-                  '[data-act="next"], [data-act="got"], [data-act="reveal"]',
-                ) ||
+                main.querySelector("[data-primary]") ||
                 main;
+            } else if (continueScreens.has(screen)) {
+              target = main.querySelector("[data-primary]") || main;
             }
             target.focus({ preventScroll: true });
             try {
@@ -2405,14 +2500,7 @@
           }
         });
         document.addEventListener("keydown", (e) => {
-          if (
-            screen !== "card" ||
-            e.isComposing ||
-            e.altKey ||
-            e.ctrlKey ||
-            e.metaKey
-          )
-            return;
+          if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
           const answerInput = e.target.id === "typedAnswer";
           if (
             !answerInput &&
@@ -2423,12 +2511,30 @@
             return;
           const space = e.code === "Space" || e.key === " ";
           if (e.repeat) {
-            if (e.key === "Enter" || space) e.preventDefault();
+            if (
+              (screen === "card" || continueScreens.has(screen)) &&
+              (e.key === "Enter" || space)
+            )
+              e.preventDefault();
+            return;
+          }
+          const control = e.target.closest?.("button");
+          if (screen !== "card") {
+            if (!continueScreens.has(screen)) return;
+            if (e.key === "Enter" && !control) {
+              const primary = main.querySelector("[data-primary]");
+              if (primary) {
+                e.preventDefault();
+                act(primary.dataset.act);
+              }
+            } else if (e.key === "Escape" && screen !== "home") {
+              e.preventDefault();
+              navigate("home");
+            }
             return;
           }
           const s = state.session;
           if (!s || s.i >= s.queue.length) return;
-          const control = e.target.closest?.("button");
           if (e.key === "Escape") {
             e.preventDefault();
             navigate("home");
