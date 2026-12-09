@@ -554,7 +554,94 @@
         width: 100%;
       }
       .keys {
+        display: block;
         margin-top: 14px;
+      }
+      .response-switch {
+        display: inline-flex;
+        gap: 3px;
+        padding: 3px;
+        margin-top: 18px;
+        border-radius: 9px;
+        background: var(--soft);
+      }
+      .response-switch button {
+        padding: 8px 13px;
+        min-height: 40px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        font-size: 0.875rem;
+      }
+      .response-switch button[aria-pressed="true"] {
+        background: var(--white);
+        box-shadow: 0 1px 3px #172e2817;
+        font-weight: 650;
+      }
+      .response-switch button:disabled {
+        opacity: 1;
+      }
+      .practice-card .front {
+        min-height: 145px;
+        padding-bottom: 18px;
+      }
+      .answer-entry {
+        margin-bottom: 20px;
+      }
+      .answer-entry input {
+        width: 100%;
+        min-height: 56px;
+        font-size: 1.125rem;
+      }
+      .answer-entry small {
+        font-weight: 400;
+        margin-top: 3px;
+      }
+      .feedback {
+        border: 1px solid #c7dacc;
+        border-radius: 12px;
+        background: #f0f6ee;
+        padding: 16px 18px;
+        margin: 0 0 20px;
+        overflow-wrap: anywhere;
+      }
+      .feedback.retry {
+        border-color: #e4d7ba;
+        background: #fcf7e9;
+      }
+      .feedback-label {
+        display: block;
+        font-size: 0.9rem;
+        font-weight: 650;
+        margin-bottom: 7px;
+      }
+      .feedback .answer {
+        margin-top: 8px;
+        border: none;
+        padding: 0;
+      }
+      .feedback .answer small {
+        display: block;
+      }
+      .feedback p {
+        font-size: 0.9rem;
+      }
+      kbd {
+        display: inline-block;
+        border: 1px solid #cbd6c8;
+        border-bottom-width: 2px;
+        border-radius: 4px;
+        padding: 1px 5px;
+        margin-right: 3px;
+        font: inherit;
+        font-size: 0.8rem;
+        color: var(--ink);
+        background: var(--white);
+      }
+      .hero .session-note {
+        margin: 14px 0 0;
+        font-size: 0.85rem;
+        color: #d5e5d7;
       }
       .visually {
         position: absolute;
@@ -599,8 +686,12 @@
         .focus .front {
           min-height: 185px;
         }
+        .practice-card .front {
+          min-height: 110px;
+          padding: 18px 0;
+        }
         .keys {
-          display: none;
+          font-size: 0.8rem;
         }
         .brand {
           font-size: 1.15rem;
@@ -779,6 +870,257 @@
             ["An-Nās", "سُورَةُ النَّاسِ", 6],
           ],
         ];
+        // Every answer is resolved against all 114 names before it is graded.
+        const SURAH_ANSWER_ALIASES = {
+          1: ["Fatiha", "Faatihah"],
+          2: ["Baqara"],
+          3: ["Ali Imran", "Aal Imran", "Aali Imran", "Aal-e-Imran", "Imran"],
+          5: ["Maida", "Maedah"],
+          9: ["Tawba", "Tauba", "Taubah", "Baraah", "براءة"],
+          10: ["Younus", "Younis", "Yunis"],
+          12: ["Yousuf", "Yousef", "Yusef", "Youssef"],
+          17: ["Bani Israil", "Bani Israel", "بني إسرائيل"],
+          19: ["Mariam"],
+          21: ["Anbia", "Ambiya"],
+          22: ["Haj"],
+          23: ["Muminoon"],
+          25: ["Furkan"],
+          31: ["Lukman"],
+          32: ["Sajda"],
+          36: ["Yaseen", "ياسين"],
+          40: ["Mumin", "Momin", "المؤمن"],
+          44: ["Duchan", "Dukhan", "Dukhaan"],
+          45: ["Jathiya", "Jasiya"],
+          47: ["Mohammed", "Mohammad", "Muhammed", "Mohamed", "Muhamad"],
+          48: ["Fateh"],
+          51: ["Zariyat", "Thariyat"],
+          55: ["Rehman"],
+          56: ["Waqia", "Wakia", "Waqea"],
+          58: ["Mujadila", "Mujadala", "Mujadalah"],
+          60: ["Mumtahana", "Mumtahina", "Mumtahinah"],
+          61: ["Saf"],
+          62: ["Jumua", "Jumah", "Juma"],
+          63: ["Munafikun"],
+          68: ["Kalam"],
+          69: ["Haqqa"],
+          72: ["Jin"],
+          73: ["Muzammil", "Muzammel", "Muzzamil", "Muzzammel", "Muzamil"],
+          74: ["Muddathir", "Mudathir", "Muddassir", "Mudassir"],
+          75: ["Qiyama"],
+          76: ["Dahr", "Insaan", "الدهر"],
+          78: ["Amma", "عم"],
+          79: ["Naziyat"],
+          83: ["Mutafifin"],
+          86: ["Tareq", "Tarik"],
+          88: ["Ghashiya", "Ghashia"],
+          92: ["Lail", "Leil"],
+          93: ["Dhuha", "Doha"],
+          94: ["Inshirah", "الانشراح"],
+          97: ["Qadar"],
+          98: ["Bayyina", "Bayina", "Bayinah"],
+          99: ["Zalzala", "Zilzal", "Zalzal", "Zilzalah"],
+          101: ["Qaria", "Qariyah"],
+          102: ["Takasur"],
+          104: ["Humaza"],
+          106: ["Quraish", "Quresh"],
+          107: ["Maoun"],
+          108: ["Kausar", "Kauthar", "Kawther", "Kauther"],
+          111: ["Lahab", "اللهب"],
+          114: ["Naas", "Nass"],
+        };
+
+        function normaliseSurahAnswer(value) {
+          if (typeof value !== "string") return "";
+          return value
+            .normalize("NFKD")
+            .replace(/\p{M}/gu, "")
+            .toLowerCase()
+            .trim()
+            .replace(/^(?:surah|surat|sura)[\s\p{P}]*/u, "")
+            .replace(/^سور[ةه]\s*/u, "")
+            .replace(/[أإآٱ]/g, "ا")
+            .replace(/ؤ/g, "و")
+            .replace(/[ئى]/g, "ي")
+            .replace(/ة/g, "ه")
+            .replace(/[\p{P}\p{Z}\p{Cf}\sʿʾʻʼـ]/gu, "");
+        }
+
+        function foldSurahVowels(value) {
+          return value
+            .replace(/a{2,}/g, "a")
+            .replace(/e{2,}/g, "i")
+            .replace(/i{2,}/g, "i")
+            .replace(/o{2,}/g, "u")
+            .replace(/u{2,}/g, "u");
+        }
+
+        function addSurahAnswerName(index, text, number, matchType) {
+          const key = normaliseSurahAnswer(text);
+          if (!key) return;
+          if (!index.has(key)) index.set(key, new Map());
+          const matches = index.get(key);
+          if (!matches.has(number) || matchType === "exact") {
+            matches.set(number, matchType);
+          }
+        }
+
+        function buildSurahAnswerIndexes() {
+          const exact = new Map();
+          for (let number = 1; number <= 114; number += 1) {
+            const english = N[number][0];
+            const arabic = N[number][1];
+            addSurahAnswerName(exact, english, number, "exact");
+            addSurahAnswerName(exact, arabic, number, "exact");
+
+            // The dataset's hyphen separates a definite article from the name.
+            // Āl ʿImrān has a space and retains its full compound name.
+            const plainEnglish = english
+              .normalize("NFD")
+              .replace(/\p{M}/gu, "");
+            const article = plainEnglish.match(
+              /^(al|an|ar|ash|as|az|adh|ad|at)-/i,
+            );
+            const baseName = article
+              ? english.slice(article[0].length)
+              : english;
+            const names = [baseName, ...(SURAH_ANSWER_ALIASES[number] || [])];
+
+            for (const candidate of names) {
+              addSurahAnswerName(exact, candidate, number, "alias");
+              const key = normaliseSurahAnswer(candidate);
+              if (/^[a-z]+$/.test(key)) {
+                // Generate full article forms explicitly, leaving names such as
+                // ʿAlaq intact when the learner omits their article.
+                const articles = new Set(["al", "el"]);
+                if (article) articles.add(article[1].toLowerCase());
+                for (const prefix of articles) {
+                  addSurahAnswerName(exact, prefix + key, number, "alias");
+                }
+              }
+              if (key.startsWith("ال")) {
+                addSurahAnswerName(exact, key.slice(2), number, "alias");
+              }
+            }
+
+            const arabicKey = normaliseSurahAnswer(arabic);
+            if (arabicKey.startsWith("ال")) {
+              addSurahAnswerName(exact, arabicKey.slice(2), number, "alias");
+            }
+          }
+
+          const folded = new Map();
+          for (const [key, matches] of exact) {
+            const foldedKey = foldSurahVowels(key);
+            if (!folded.has(foldedKey)) folded.set(foldedKey, new Map());
+            for (const number of matches.keys()) {
+              folded.get(foldedKey).set(number, "spelling");
+            }
+          }
+          return { exact, folded };
+        }
+
+        const surahAnswerIndexes = buildSurahAnswerIndexes();
+
+        function surahAnswerResult(matches, expectedNumber, fallbackType) {
+          if (matches.size !== 1) {
+            return {
+              correct: false,
+              matchedNumber: null,
+              matchType: "ambiguous",
+            };
+          }
+          const [matchedNumber, registeredType] = matches
+            .entries()
+            .next().value;
+          return {
+            correct: matchedNumber === expectedNumber,
+            matchedNumber,
+            matchType: fallbackType || registeredType,
+          };
+        }
+
+        function isSingleSurahTypo(left, right) {
+          if (left === right || Math.abs(left.length - right.length) > 1)
+            return false;
+
+          if (left.length === right.length) {
+            const differences = [];
+            for (let index = 0; index < left.length; index += 1) {
+              if (left[index] !== right[index]) differences.push(index);
+              if (differences.length > 2) return false;
+            }
+            if (differences.length === 1) return true;
+            const [first, second] = differences;
+            return (
+              second === first + 1 &&
+              left[first] === right[second] &&
+              left[second] === right[first]
+            );
+          }
+
+          const shorter = left.length < right.length ? left : right;
+          const longer = left.length < right.length ? right : left;
+          let index = 0;
+          while (index < shorter.length && shorter[index] === longer[index])
+            index += 1;
+          return shorter.slice(index) === longer.slice(index + 1);
+        }
+
+        function matchSurahAnswer(input, expectedNumber) {
+          if (
+            !Number.isInteger(expectedNumber) ||
+            expectedNumber < 1 ||
+            expectedNumber > 114
+          ) {
+            return {
+              correct: false,
+              matchedNumber: null,
+              matchType: "invalid",
+            };
+          }
+
+          const key = normaliseSurahAnswer(input);
+          if (!key)
+            return { correct: false, matchedNumber: null, matchType: "empty" };
+
+          // Resolve recognised names before comparing with the expected answer.
+          // Fath, ʿAlaq and Falaq must keep their own chapter identities.
+          const exact = surahAnswerIndexes.exact.get(key);
+          if (exact) return surahAnswerResult(exact, expectedNumber);
+
+          const foldedKey = foldSurahVowels(key);
+          const spelling = surahAnswerIndexes.folded.get(foldedKey);
+          if (spelling)
+            return surahAnswerResult(spelling, expectedNumber, "spelling");
+
+          if (!/^[a-z]+$/.test(foldedKey) || foldedKey.length < 5) {
+            return { correct: false, matchedNumber: null, matchType: "none" };
+          }
+
+          // Incomplete names require another attempt, even if one letter is missing.
+          const knownNames = surahAnswerIndexes.folded;
+          for (const name of knownNames.keys()) {
+            if (name.length > foldedKey.length && name.startsWith(foldedKey)) {
+              return {
+                correct: false,
+                matchedNumber: null,
+                matchType: "prefix",
+              };
+            }
+          }
+
+          const candidates = new Map();
+          for (const [name, matches] of knownNames) {
+            if (!/^[a-z]+$/.test(name) || !isSingleSurahTypo(foldedKey, name))
+              continue;
+            for (const number of matches.keys()) candidates.set(number, "typo");
+          }
+          if (!candidates.size) {
+            return { correct: false, matchedNumber: null, matchType: "none" };
+          }
+          return surahAnswerResult(candidates, expectedNumber, "typo");
+        }
+
         const J = [
           null,
           ...[
@@ -1029,6 +1371,28 @@
           );
         }
         const modes = ["group", "run", "review", "near", "number", "juz"];
+        function validPending(s) {
+          const p = s.pending;
+          if (p === undefined || p === null) return true;
+          return (
+            s.i < s.queue.length &&
+            p.i === s.i &&
+            p.key === s.queue[s.i] &&
+            ["typed", "reveal", "recall"].includes(p.kind) &&
+            typeof p.input === "string" &&
+            p.input.length <= 200 &&
+            (p.kind === "recall"
+              ? p.correct === null
+              : typeof p.correct === "boolean") &&
+            (p.kind !== "reveal" || p.correct === false) &&
+            (p.matchedNumber === null ||
+              (Number.isInteger(p.matchedNumber) &&
+                p.matchedNumber >= 1 &&
+                p.matchedNumber <= 114)) &&
+            typeof p.matchType === "string" &&
+            p.matchType.length <= 40
+          );
+        }
         function validS(s) {
           return (
             !!s &&
@@ -1042,14 +1406,19 @@
             s.i <= s.queue.length &&
             Array.isArray(s.missed) &&
             s.missed.length <= 700 &&
-            s.missed.every(validKey) &&
+            s.missed.every((k) => validKey(k) && s.queue.includes(k)) &&
+            new Set(s.missed).size === s.missed.length &&
             Number.isInteger(s.group) &&
             s.group >= 0 &&
             s.group <= 22 &&
             Number.isInteger(s.base) &&
             s.base >= 1 &&
+            s.missed.length <= s.base &&
             s.base <= s.queue.length &&
-            s.base <= 228
+            s.base <= 228 &&
+            (s.draft === undefined ||
+              (typeof s.draft === "string" && s.draft.length <= 200)) &&
+            validPending(s)
           );
         }
         function validState(s) {
@@ -1058,6 +1427,8 @@
             s.version === 1 &&
             Number.isSafeInteger(s.stamp) &&
             s.stamp >= 0 &&
+            (s.practiceStyle === undefined ||
+              ["type", "recall"].includes(s.practiceStyle)) &&
             s.cards &&
             typeof s.cards === "object" &&
             !Array.isArray(s.cards) &&
@@ -1193,16 +1564,15 @@
             base: keys.length,
             missed: [],
             group: g,
+            draft: "",
+            pending: null,
           };
-          revealed = false;
           screen = "card";
           save();
           render(true);
         }
-        function grade(yes) {
+        function recordResult(k, yes) {
           const s = state.session;
-          if (!s || s.i >= s.queue.length || !revealed) return;
-          const k = s.queue[s.i];
           rateCard(k, yes);
           if (!yes && !s.missed.includes(k)) {
             s.missed.push(k);
@@ -1211,14 +1581,27 @@
               else s.queue.splice(Math.min(s.queue.length, s.i + 3), 0, k);
             }
           }
+        }
+        function advance() {
+          const s = state.session;
+          if (!s?.pending || s.pending.kind === "recall") return;
           s.i++;
-          revealed = false;
+          s.pending = null;
+          s.draft = "";
           if (s.i === s.queue.length) {
             if (s.mode === "group") seedGroup(s.group);
             screen = "done";
           }
           save();
           render(true);
+        }
+        function grade(yes) {
+          const s = state.session;
+          if (s?.pending?.kind !== "recall") return;
+          recordResult(s.queue[s.i], yes);
+          s.pending.kind = "typed";
+          s.pending.correct = yes;
+          advance();
         }
         function groupKeys(g) {
           const [lo, hi] = groupBounds(g);
@@ -1274,6 +1657,133 @@
             : "je".includes(k[0])
               ? "Say the sūrah name and āyah number."
               : "Say your answer aloud, then check it.";
+        function typingKind(k) {
+          if ("fbo".includes(k[0])) return "name";
+          if ("nv".includes(k[0])) return "number";
+          if ("je".includes(k[0])) return "boundary";
+          return null;
+        }
+        const usingTyping = (k) =>
+          state.practiceStyle !== "recall" && !!typingKind(k);
+        function expectedSurahNumber(k) {
+          const n = Number(k.slice(1));
+          if (k[0] === "f") return n + 1;
+          if (k[0] === "b") return n - 1;
+          if (k[0] === "o") return n;
+          if ("je".includes(k[0])) return edges(n, k[0] === "e")[0];
+          return null;
+        }
+        function latinDigits(value) {
+          return value
+            .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x660))
+            .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x6f0));
+        }
+        function evaluateTypedAnswer(k, input) {
+          const kind = typingKind(k);
+          const none = {
+            correct: false,
+            matchedNumber: null,
+            matchType: "none",
+          };
+          if (kind === "name")
+            return matchSurahAnswer(input, expectedSurahNumber(k));
+          const value = latinDigits(input).trim();
+          if (kind === "number")
+            return {
+              ...none,
+              correct:
+                /^\d{1,3}$/.test(value) && Number(value) === Number(k.slice(1)),
+              matchType: "number",
+            };
+          if (kind !== "boundary") return none;
+          const boundaryValue = value
+            .normalize("NFD")
+            .replace(/\p{M}/gu, "")
+            .replace(/\b(?:ayah|aya|verse)\s*(?=\d)/i, "")
+            .trim();
+          const [surah, verse] = edges(Number(k.slice(1)), k[0] === "e");
+          const fullReference = boundaryValue.match(
+            /^(.+?)\s+(\d{1,3})\s*:\s*(\d{1,3})$/,
+          );
+          if (fullReference) {
+            const result = matchSurahAnswer(fullReference[1], surah);
+            return {
+              ...result,
+              correct:
+                result.correct &&
+                Number(fullReference[2]) === surah &&
+                Number(fullReference[3]) === verse,
+            };
+          }
+          const parts = boundaryValue.match(/^(.+?)(?:\s+|[:;,]\s*)(\d{1,3})$/);
+          if (!parts) return none;
+          const namePart = parts[1].trim().replace(/^(?:surah|sura)\s+/i, "");
+          const result = /^\d{1,3}$/.test(namePart)
+            ? {
+                correct: Number(namePart) === surah,
+                matchedNumber:
+                  Number(namePart) >= 1 && Number(namePart) <= 114
+                    ? Number(namePart)
+                    : null,
+                matchType: "number",
+              }
+            : matchSurahAnswer(namePart, surah);
+          return {
+            ...result,
+            correct: result.correct && Number(parts[2]) === verse,
+          };
+        }
+        function checkAnswer(reveal = false) {
+          const s = state.session;
+          if (!s || s.i >= s.queue.length || s.pending) return;
+          const k = s.queue[s.i];
+          if (!usingTyping(k)) return;
+          const input = (
+            document.getElementById("typedAnswer")?.value ??
+            s.draft ??
+            ""
+          )
+            .slice(0, 200)
+            .trim();
+          const shown = reveal || !input;
+          const result = shown
+            ? { correct: false, matchedNumber: null, matchType: "none" }
+            : evaluateTypedAnswer(k, input);
+          // A checked result is saved here. Next only advances, so reloads
+          // and repeated key presses cannot grade the same attempt twice.
+          recordResult(k, result.correct);
+          s.pending = {
+            i: s.i,
+            key: k,
+            kind: shown ? "reveal" : "typed",
+            input,
+            correct: result.correct,
+            matchedNumber: result.matchedNumber,
+            matchType: result.matchType,
+          };
+          s.draft = "";
+          save();
+          render(true);
+        }
+        function revealAnswer() {
+          const s = state.session;
+          if (!s || s.i >= s.queue.length || s.pending) return;
+          if (usingTyping(s.queue[s.i])) {
+            checkAnswer(true);
+            return;
+          }
+          s.pending = {
+            i: s.i,
+            key: s.queue[s.i],
+            kind: "recall",
+            input: "",
+            correct: null,
+            matchedNumber: null,
+            matchType: "none",
+          };
+          save();
+          render(true);
+        }
         function priority(keys, cap = 12) {
           const bins = [[], [], []];
           for (const k of shuffled(keys)) {
@@ -1286,7 +1796,7 @@
         }
         const labels = {
           group: "Learn the order",
-          run: "Recite a sequence",
+          run: "In order",
           review: "Daily review",
           near: "Before & after",
           number: "Sūrah numbers",
@@ -1294,7 +1804,6 @@
         };
         const main = document.getElementById("app");
         let screen = "home",
-          revealed = false,
           group = groupAt(),
           from = 1,
           to = 114,
@@ -1341,7 +1850,7 @@
           const next = groupAt(),
             [a, b] = groupBounds(next);
           const nextText = active
-            ? `${labels[s.mode]} · ${s.i} of ${s.queue.length} checked.`
+            ? `${labels[s.mode]} · ${s.i + (s.pending && s.pending.kind !== "recall" ? 1 : 0)} of ${s.queue.length} checked.`
             : rem
               ? `${rem} ${rem === 1 ? "prompt is" : "prompts are"} ready to review.`
               : needGroup
@@ -1355,9 +1864,9 @@
                 ? state.groups.length
                   ? "Learn next five"
                   : "Learn the first five"
-                : "Recite a sequence";
-          return `<section class="hero"><i class="mark" aria-hidden="true"></i><h1>Sūrah order</h1><p>${nextText}</p><div class="actions">${button(active ? "resume" : rem ? "daily" : needGroup ? "nextGroup" : "run", primary, "btn")}${button("reference", "Open the index", "action")}</div></section>
-<div class="grid"><section class="panel"><h3>Practise</h3>${toolRow("lesson", "≡", "Learn the order", "Five names at a time, joined to the previous group.")}${toolRow("run", "⌁", "Recite a sequence", "Start anywhere and carry on from memory.")}${toolRow("near", "±", "Before &amp; after", "Recall either neighbour from a random starting point.")}${toolRow("number", "#", "Sūrah numbers", "Match each name with its position.")}${toolRow("juz", "⅓", "Juzʾ practice", "Learn the boundaries and the sūrahs in each juzʾ.")}</section>
+                : "Practise a sequence";
+          return `<section class="hero"><i class="mark" aria-hidden="true"></i><h1>Sūrah order</h1><p>${nextText}</p><div class="actions">${button(active ? "resume" : rem ? "daily" : needGroup ? "nextGroup" : "run", primary, "btn")}${button("fullRun", "Practise all 114", "action")}</div><p class="session-note">One prompt at a time. Your place is saved automatically.</p></section>
+<div class="grid"><section class="panel"><h3>Practise</h3>${toolRow("lesson", "≡", "Learn the order", "Five names at a time, joined to the previous group.")}${toolRow("run", "⌁", "Practise a sequence", "Type the names in order, or use flashcards.")}${toolRow("near", "±", "Before &amp; after", "Recall either neighbour from a random starting point.")}${toolRow("number", "#", "Sūrah numbers", "Match each name with its position.")}${toolRow("juz", "⅓", "Juzʾ practice", "Learn the boundaries and the sūrahs in each juzʾ.")}</section>
 <section class="panel"><h3>Your progress</h3><div class="statline"><span>Groups covered</span><strong>${state.groups.length} / 23</strong></div><progress aria-label="Groups covered" max="23" value="${state.groups.length}"></progress><div class="statline"><span>Joins recalled both ways</span><strong>${joins()} / 113</strong></div><progress aria-label="Joins recalled both ways" max="113" value="${joins()}"></progress><div class="divider"></div><div class="between"><strong>Daily review</strong><span class="badge">${rem} due</span></div><p class="note">${rem ? "Start with the prompts that are due." : Object.keys(state.cards).length ? "Your scheduled reviews are up to date." : "Your first lesson builds your review pile."}</p>${button("daily", rem ? "Review now" : "Open daily review")}</section></div>`;
         }
         function lesson() {
@@ -1371,7 +1880,7 @@
             title = labels[screen];
           if (screen === "run") {
             hint =
-              "Say the names in order. Reveal each one to check yourself, then carry on.";
+              "Type each name from memory, or switch to flashcards. Enter keeps the sequence moving.";
             fields =
               select("from", "First sūrah", optionsN(from)) +
               select("to", "Last sūrah", optionsN(to));
@@ -1502,15 +2011,76 @@
                 keys.push(t + n);
           start(m, m === "run" ? keys : priority(keys));
         }
+        function answerMarkup(a) {
+          return `<div class="answer"><strong>${a.title}</strong>${a.arabic ? arabic(a.arabic) : ""}${a.hint ? `<small>${a.hint}</small>` : ""}${a.rows ? `<div class="results">${partRows(a.rows)}</div>` : ""}</div>`;
+        }
         function card() {
           const s = state.session;
           if (!s || s.i >= s.queue.length) return done();
-          const k = s.queue[s.i],
-            a = answer(k);
-          let feedback = "";
-          if (revealed)
-            feedback = `<div class="answer"><strong>${a.title}</strong>${a.arabic ? arabic(a.arabic) : ""}${a.hint ? `<small>${a.hint}</small>` : ""}${a.rows ? `<div class="results">${partRows(a.rows)}</div>` : ""}</div>`;
-          return `<section class="focus"><div class="between"><span class="eyebrow">${labels[s.mode]}</span><span class="tiny">${s.i + 1} / ${s.queue.length}</span></div><progress aria-label="Prompts checked" max="${s.queue.length}" value="${s.i}"></progress><div class="front" aria-live="polite"><h2>${question(k)}</h2>${revealed ? "" : `<p>${note(k)}</p>`}${feedback}</div><div class="actions">${revealed ? button("again", "Still learning", "action") + button("got", "Got it", "btn") : button("reveal", "Reveal answer", "btn")}${button("home", "Pause", "link")}</div><small class="keys">${revealed ? "1 · Still learning　 2 · Got it" : "Space · Reveal answer"}</small></section>`;
+          const k = s.queue[s.i];
+          const p = s.pending;
+          const a = answer(k);
+          const typed = p ? p.kind !== "recall" : usingTyping(k);
+          const kind = typingKind(k);
+          const checked = s.i + (p && p.kind !== "recall" ? 1 : 0);
+          const styleControl = kind
+            ? `<div class="response-switch" role="group" aria-label="Answer style"><button data-act="typeStyle" aria-pressed="${typed}" ${p ? "disabled" : ""}>Type answers</button><button data-act="recallStyle" aria-pressed="${!typed}" ${p ? "disabled" : ""}>Flashcards</button></div>`
+            : `<p class="tiny note">Say the whole list aloud, then reveal it.</p>`;
+          let content = "";
+          let actions = "";
+          let keys = "";
+          if (p && p.kind !== "recall") {
+            let detail = "";
+            if (!p.correct && p.kind === "typed") {
+              detail =
+                p.matchedNumber && p.matchedNumber !== expectedSurahNumber(k)
+                  ? `Your answer is ${name(p.matchedNumber)}, sūrah ${p.matchedNumber}.`
+                  : `You entered “${esc(p.input)}”.`;
+            }
+            const label = p.correct
+              ? "✓ Correct"
+              : p.kind === "reveal"
+                ? "Answer revealed · saved for review"
+                : "Keep practising · saved for review";
+            content = `<div class="feedback ${p.correct ? "" : "retry"}" role="status" aria-atomic="true"><span class="feedback-label">${label}</span>${detail ? `<p>${detail}</p>` : ""}${answerMarkup(a)}</div>`;
+            actions = button(
+              "next",
+              s.i + 1 === s.queue.length ? "Finish session" : "Next",
+              "btn",
+            );
+            keys = "<kbd>Enter</kbd> next　 <kbd>Esc</kbd> pause";
+          } else if (p) {
+            content = `<div class="feedback" role="status" aria-atomic="true"><span class="feedback-label">How did you do?</span>${answerMarkup(a)}</div>`;
+            actions =
+              button("got", "Got it · next", "btn") +
+              button("again", "Still learning", "action");
+            keys =
+              "<kbd>Enter</kbd> got it & next　 <kbd>1</kbd> still learning　 <kbd>2</kbd> got it";
+          } else if (typed) {
+            const hint =
+              kind === "name"
+                ? "No “Al-” needed. Common English spellings welcome."
+                : kind === "number"
+                  ? "Type the number, then press Enter."
+                  : "Type the name and āyah, or use sūrah:āyah numbers.";
+            const placeholder =
+              kind === "name"
+                ? "Type a sūrah name…"
+                : kind === "number"
+                  ? "Type a number…"
+                  : "Sūrah name + āyah…";
+            content = `<label class="field answer-entry">Your answer<input id="typedAnswer" type="text" inputmode="${kind === "number" ? "numeric" : "text"}" enterkeyhint="go" maxlength="200" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(s.draft || "")}" placeholder="${placeholder}" aria-labelledby="promptTitle" aria-describedby="answerHint"><small id="answerHint">${hint}</small></label>`;
+            actions =
+              button("check", "Check answer", "btn") +
+              button("reveal", "Reveal", "action");
+            keys =
+              "<kbd>Enter</kbd> check　 <kbd>Space</kbd> reveal when empty　 <kbd>Esc</kbd> pause";
+          } else {
+            actions = button("reveal", "Reveal answer", "btn");
+            keys =
+              "<kbd>Space</kbd> reveal　 <kbd>Enter</kbd> reveal / next　 <kbd>Esc</kbd> pause";
+          }
+          return `<section class="focus practice-card"><div class="between"><span class="eyebrow">${labels[s.mode]}</span><span class="tiny">${s.i + 1} / ${s.queue.length}</span></div><progress aria-label="Prompts checked" max="${s.queue.length}" value="${checked}"></progress>${styleControl}<div class="front"><h2 id="promptTitle">${question(k)}</h2>${!p && !typed ? `<p>${note(k)}</p>` : ""}</div>${content}<div class="actions">${actions}${button("home", "Pause", "link")}</div><small class="keys">${keys}</small></section>`;
         }
         function done() {
           const s = state.session;
@@ -1518,7 +2088,7 @@
           const correct = s.base - s.missed.length;
           const [a, b] = groupBounds(s.group);
           const next = groupAt();
-          return `<section class="focus"><span class="eyebrow">${labels[s.mode]}</span><h2 class="note">${s.mode === "group" ? "Group covered" : "Session complete"}</h2><p class="intro">${s.mode === "group" ? `${name(a)} through ${name(b)}. ` : ""}You recalled ${correct} of ${s.base} on the first attempt.</p>${s.missed.length ? `<details><summary>${s.missed.length} to revisit</summary><ul class="minilist">${s.missed.map((k) => `<li>${question(k)} <strong>${answer(k).title}</strong></li>`).join("")}</ul></details>` : ""}<div class="actions note">${s.missed.length ? button("retry", "Practise missed prompts", "btn") : ""}${s.mode === "group" && state.groups.length < 23 ? button("nextGroup", `Next group · ${groupBounds(next).join("–")}`, s.missed.length ? "action" : "btn") : ""}${button("home", "Back to practice")}</div></section>`;
+          return `<section class="focus"><span class="eyebrow">${labels[s.mode]}</span><h2 class="note">${s.mode === "group" ? "Group covered" : "Session complete"}</h2><p class="intro">${s.mode === "group" ? `${name(a)} through ${name(b)}. ` : ""}You recalled ${correct} of ${s.base} on the first attempt.</p>${s.missed.length ? `<details><summary>${s.missed.length} to revisit</summary><ul class="minilist">${s.missed.map((k) => `<li>${question(k)} <strong>${answer(k).title}</strong></li>`).join("")}</ul></details>` : ""}<div class="actions note">${s.missed.length ? button("retry", "Practise missed prompts", "btn") : ""}${s.mode === "group" && state.groups.length < 23 ? button("nextGroup", `Next group · ${groupBounds(next).join("–")}`, s.missed.length ? "action" : "btn") : ""}${s.mode === "run" ? button("repeatRun", "Run it again", s.missed.length ? "action" : "btn") : ""}${button("home", "Back to practice")}</div></section>`;
         }
         function daily() {
           const d = due();
@@ -1605,7 +2175,7 @@
           }<div class="results" id="results">${indexResults()}</div></section>`;
         }
         function settings() {
-          return `<section class="focus"><h2>Progress &amp; sources</h2><p class="intro">Progress is saved in this browser when storage is available. You can move it to another browser with a backup.</p><div class="actions">${button("export", "Show backup")}${button("import", "Restore a backup")}</div>${showBackup ? `<label class="field note">${showBackup === "out" ? "Copy your progress code" : "Paste your progress code"}<textarea rows="4" id="backup" class="savebox" ${showBackup === "out" ? "readonly" : ""}>${esc(backup)}</textarea></label>${showBackup === "in" ? button("applyImport", "Restore progress", "btn") : ""}` : ""}${settingsMessage ? `<p class="note" role="status">${esc(settingsMessage)}</p>` : ""}<div class="divider"></div><h3>How reviews work</h3><p class="note">A missed prompt returns for another attempt and becomes due in ten minutes. Successful scheduled reviews move through 1, 3, 7, 14, 30 and 60 days. Practising an answer early keeps its due date. A join counts when you have recalled it in both directions.</p><div class="divider"></div><h3>Qurʾān references</h3><p class="note">The index follows the muṣḥaf order. Each juzʾ includes the listed first and last āyah.</p><div class="actions"><a href="https://quran.com/" rel="noreferrer" target="_blank">Quran.com index</a><a href="https://api.quran.com/api/v4/juzs" rel="noreferrer" target="_blank">Juzʾ ranges</a><a href="https://api.alquran.cloud/v1/surah" rel="noreferrer" target="_blank">Arabic headings</a></div></section>`;
+          return `<section class="focus"><h2>Progress &amp; sources</h2><p class="intro">Progress is saved in this browser when storage is available. You can move it to another browser with a backup.</p><div class="actions">${button("export", "Show backup")}${button("import", "Restore a backup")}</div>${showBackup ? `<label class="field note">${showBackup === "out" ? "Copy your progress code" : "Paste your progress code"}<textarea rows="4" id="backup" class="savebox" ${showBackup === "out" ? "readonly" : ""}>${esc(backup)}</textarea></label>${showBackup === "in" ? button("applyImport", "Restore progress", "btn") : ""}` : ""}${settingsMessage ? `<p class="note" role="status">${esc(settingsMessage)}</p>` : ""}<div class="divider"></div><h3>Practise with your keyboard</h3><p class="note">Type an answer and press Enter to check it. Press Enter again to continue. Common English spellings and names without the article are accepted. Space reveals an empty answer and saves it for review. In Flashcards, Space reveals and Enter means you recalled it. Press 1 for Still learning. Esc pauses your session.</p><div class="divider"></div><h3>How reviews work</h3><p class="note">A missed prompt returns for another attempt and becomes due in ten minutes. Successful scheduled reviews move through 1, 3, 7, 14, 30 and 60 days. Practising an answer early keeps its due date. A join counts when you have recalled it in both directions.</p><div class="divider"></div><h3>Qurʾān references</h3><p class="note">The index follows the muṣḥaf order. Each juzʾ includes the listed first and last āyah.</p><div class="actions"><a href="https://quran.com/" rel="noreferrer" target="_blank">Quran.com index</a><a href="https://api.quran.com/api/v4/juzs" rel="noreferrer" target="_blank">Juzʾ ranges</a><a href="https://api.alquran.cloud/v1/surah" rel="noreferrer" target="_blank">Arabic headings</a></div></section>`;
         }
         function render(focus = false) {
           let html;
@@ -1642,7 +2212,16 @@
                 (screen === "reference" ? "reference" : "home"),
             );
           if (focus) {
-            main.focus({ preventScroll: true });
+            let target = main;
+            if (screen === "card") {
+              target =
+                document.getElementById("typedAnswer") ||
+                main.querySelector(
+                  '[data-act="next"], [data-act="got"], [data-act="reveal"]',
+                ) ||
+                main;
+            }
+            target.focus({ preventScroll: true });
             try {
               window.scrollTo(0, 0);
             } catch {}
@@ -1651,7 +2230,6 @@
 
         function navigate(next) {
           screen = next;
-          revealed = false;
           render(true);
         }
         function act(id) {
@@ -1676,6 +2254,14 @@
             start("group", groupKeys(group), group);
             return;
           }
+          if (id === "fullRun") {
+            start("run", ["o1", ...seq(1, 113).map((n) => "f" + n)]);
+            return;
+          }
+          if (id === "repeatRun" && state.session?.mode === "run") {
+            start("run", state.session.queue.slice(0, state.session.base));
+            return;
+          }
           if (id === "startConfig") {
             configStart();
             return;
@@ -1693,7 +2279,24 @@
             return;
           }
           if (id === "reveal" && screen === "card") {
-            revealed = true;
+            revealAnswer();
+            return;
+          }
+          if (id === "check" && screen === "card") {
+            checkAnswer();
+            return;
+          }
+          if (id === "next" && screen === "card") {
+            advance();
+            return;
+          }
+          if (
+            (id === "typeStyle" || id === "recallStyle") &&
+            screen === "card"
+          ) {
+            if (state.session?.pending) return;
+            state.practiceStyle = id === "typeStyle" ? "type" : "recall";
+            save();
             render(true);
             return;
           }
@@ -1788,6 +2391,14 @@
           }
         });
         document.addEventListener("input", (e) => {
+          if (
+            e.target.id === "typedAnswer" &&
+            state.session &&
+            !state.session.pending
+          ) {
+            state.session.draft = e.target.value.slice(0, 200);
+            save();
+          }
           if (e.target.id === "filter") {
             filter = e.target.value;
             document.getElementById("results").innerHTML = indexResults();
@@ -1796,23 +2407,52 @@
         document.addEventListener("keydown", (e) => {
           if (
             screen !== "card" ||
-            e.repeat ||
+            e.isComposing ||
             e.altKey ||
             e.ctrlKey ||
-            e.metaKey ||
+            e.metaKey
+          )
+            return;
+          const answerInput = e.target.id === "typedAnswer";
+          if (
+            !answerInput &&
             e.target.closest?.(
               'input,select,textarea,summary,a,[contenteditable="true"]',
             )
           )
             return;
-          if (
-            e.code === "Space" &&
-            !revealed &&
-            !e.target.closest?.("button")
+          const space = e.code === "Space" || e.key === " ";
+          if (e.repeat) {
+            if (e.key === "Enter" || space) e.preventDefault();
+            return;
+          }
+          const s = state.session;
+          if (!s || s.i >= s.queue.length) return;
+          const control = e.target.closest?.("button");
+          if (e.key === "Escape") {
+            e.preventDefault();
+            navigate("home");
+          } else if (e.key === "Enter" && !control) {
+            e.preventDefault();
+            if (s.pending?.kind === "recall") grade(true);
+            else if (s.pending) advance();
+            else if (usingTyping(s.queue[s.i])) checkAnswer();
+            else revealAnswer();
+          } else if (
+            space &&
+            (!answerInput || !e.target.value.trim()) &&
+            (!control ||
+              ["check", "reveal", "next", "got", "again"].includes(
+                control.dataset.act,
+              ))
           ) {
             e.preventDefault();
-            act("reveal");
-          } else if (revealed && ["1", "2"].includes(e.key)) {
+            if (!s.pending) revealAnswer();
+          } else if (
+            !answerInput &&
+            s.pending?.kind === "recall" &&
+            ["1", "2"].includes(e.key)
+          ) {
             e.preventDefault();
             grade(e.key === "2");
           }
@@ -1822,14 +2462,13 @@
           if (next && next.stamp > state.stamp) {
             state = next;
             group = groupAt();
-            revealed = false;
             if (screen === "card" || screen === "done")
               screen = state.session
                 ? state.session.i === state.session.queue.length
                   ? "done"
                   : "card"
                 : "home";
-            render();
+            render(screen === "card");
           }
         }
         window.addEventListener("storage", (e) => {
