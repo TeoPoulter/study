@@ -1,0 +1,1848 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#113d34" />
+    <title>Sūrah order · Study in Madinah</title>
+    <style>
+      @font-face {
+        font-family: Inter;
+        src: url(/vellum/fonts/inter.woff2) format("woff2");
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Noto Naskh Arabic";
+        src: url(/vellum/fonts/noto-naskh-arabic.ttf) format("truetype");
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: light;
+        --ink: #172e28;
+        --green: #123e34;
+        --muted: #52665e;
+        --line: #dbe3da;
+        --soft: #ecf2e9;
+        --paper: #f6f7f1;
+        --white: #fffefa;
+        --gold: #eee0af;
+        --serif:
+          "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+        --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        font-size: 16px;
+        background: var(--paper);
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        font: 1rem/1.5 var(--sans);
+        min-width: 0;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #aa7927;
+        outline-offset: 3px;
+      }
+      button {
+        color: inherit;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--serif);
+        font-weight: 500;
+        line-height: 1.13;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(2.6rem, 6.1vw, 4.6rem);
+        letter-spacing: -0.048em;
+      }
+      h2 {
+        font-size: clamp(1.75rem, 4vw, 2.7rem);
+        letter-spacing: -0.035em;
+      }
+      h3 {
+        font-size: 1.4rem;
+        letter-spacing: -0.016em;
+      }
+      p {
+        color: var(--muted);
+      }
+      small,
+      .tiny {
+        font-size: 0.875rem;
+        color: var(--muted);
+      }
+      a {
+        color: var(--green);
+      }
+      .shell {
+        width: min(100% - 44px, 980px);
+        margin: auto;
+      }
+      .mast {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 17px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-family: var(--serif);
+        font-size: 1.35rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .seal {
+        width: 26px;
+        height: 26px;
+        display: inline-grid;
+        place-items: center;
+        position: relative;
+        margin: 0 4px;
+        color: #49674e;
+      }
+      .seal::before,
+      .seal::after {
+        content: "";
+        position: absolute;
+        border: 1.5px solid currentColor;
+        width: 18px;
+        height: 18px;
+        transform: rotate(22.5deg);
+      }
+      .seal::after {
+        transform: rotate(67.5deg);
+      }
+      .mast nav,
+      .actions,
+      .pills,
+      .line,
+      .row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .mast nav {
+        gap: 4px;
+      }
+      .link,
+      .pill,
+      .btn,
+      .action {
+        border: 0;
+        border-radius: 8px;
+        min-height: 44px;
+        background: transparent;
+        padding: 9px 14px;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+      .link:hover,
+      .link.active,
+      .pill:hover {
+        background: #e5ebe0;
+      }
+      .pill {
+        border: 1px solid var(--line);
+        font-size: 0.92rem;
+      }
+      .pill.active {
+        background: var(--green);
+        color: white;
+        border-color: var(--green);
+      }
+      .btn {
+        background: var(--green);
+        color: white;
+        padding: 13px 22px;
+      }
+      .btn:hover {
+        background: #235548;
+      }
+      .action {
+        border: 1px solid #c1cdbf;
+        background: var(--white);
+      }
+      .action:hover {
+        background: var(--soft);
+      }
+      .hero {
+        isolation: isolate;
+        overflow: hidden;
+        position: relative;
+        background: var(--green);
+        color: #fffdf0;
+        border-radius: 20px;
+        padding: clamp(26px, 5vw, 53px);
+        margin: 26px 0 20px;
+      }
+      .hero h1 {
+        max-width: 85%;
+      }
+      .hero p {
+        color: #d5e5d7;
+        max-width: 37ch;
+        margin: 12px 0 24px;
+        font-size: 1.03rem;
+      }
+      .hero .btn {
+        background: var(--gold);
+        color: #21362b;
+      }
+      .hero .action {
+        background: transparent;
+        border-color: #78998a;
+        color: #fff;
+      }
+      .hero .mark {
+        position: absolute;
+        z-index: -1;
+        right: 3.5%;
+        bottom: -27px;
+        width: 26%;
+        height: 100%;
+        border: 1px solid #598172;
+        border-radius: 60% 60% 0 0;
+        transform: rotate(8deg);
+        opacity: 0.65;
+      }
+      .mark:before,
+      .mark:after {
+        position: absolute;
+        content: "";
+        inset: 10px;
+        border: 1px solid #598172;
+        border-bottom: none;
+        border-radius: inherit;
+      }
+      .mark:after {
+        inset: 20px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.17fr 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      .panel,
+      .focus,
+      .reference {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: clamp(18px, 3vw, 30px);
+      }
+      .panel h3 {
+        margin-bottom: 14px;
+      }
+      .panel p {
+        font-size: 0.95rem;
+      }
+      .intro {
+        margin: 8px 0 18px;
+      }
+      .menurow,
+      .refrow,
+      .partrow {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 0;
+        border-top: 1px solid var(--line);
+        width: 100%;
+        text-align: left;
+        background: transparent;
+        border-radius: 0;
+      }
+      .menurow {
+        border: 0;
+        border-top: 1px solid var(--line);
+        min-height: 58px;
+      }
+      .menurow:hover strong {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .menurow strong,
+      .refrow strong {
+        display: block;
+        font-weight: 600;
+      }
+      .menurow small {
+        display: block;
+        font-weight: 400;
+      }
+      .menurow .symbol {
+        font-family: var(--serif);
+        font-size: 1.2rem;
+        background: var(--soft);
+        border-radius: 7px;
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+      .statline,
+      .between {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .statline {
+        margin: 18px 0 7px;
+      }
+      .statline strong {
+        white-space: nowrap;
+      }
+      progress {
+        width: 100%;
+        height: 7px;
+        display: block;
+        border: 0;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #e6ede3;
+        accent-color: #537664;
+      }
+      progress::-webkit-progress-bar {
+        background: #e6ede3;
+      }
+      progress::-webkit-progress-value {
+        background: #537664;
+      }
+      progress::-moz-progress-bar {
+        background: #537664;
+      }
+      .divider {
+        height: 1px;
+        background: var(--line);
+        margin: 21px 0;
+      }
+      .eyebrow {
+        font-size: 0.8rem;
+        font-weight: 680;
+        letter-spacing: 0.065em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        max-width: 100%;
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+      .field select,
+      .field input,
+      textarea {
+        padding: 10px 12px;
+        color: var(--ink);
+        background: var(--white);
+        border: 1px solid #bdcabc;
+        border-radius: 8px;
+        min-height: 44px;
+        font-size: 1rem;
+        max-width: 100%;
+      }
+      .field select {
+        appearance: none;
+        padding-right: 2.5rem;
+        background-image:
+          linear-gradient(45deg, transparent 50%, #52665e 50%),
+          linear-gradient(135deg, #52665e 50%, transparent 50%);
+        background-position:
+          calc(100% - 18px) 50%,
+          calc(100% - 13px) 50%;
+        background-size: 5px 5px;
+        background-repeat: no-repeat;
+      }
+      .fields {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 15px 0;
+      }
+      .fields .field {
+        flex: 1 1 11rem;
+      }
+      .plainhead {
+        margin: 25px 0 18px;
+      }
+      .plainhead p {
+        margin-top: 8px;
+      }
+      .focus {
+        max-width: 730px;
+        margin: 22px auto 0;
+      }
+      .focus .front {
+        display: grid;
+        align-content: center;
+        min-height: 210px;
+        padding: 22px 0;
+      }
+      .focus .front p {
+        margin-top: 10px;
+      }
+      .focus .front h2 {
+        max-width: 25ch;
+      }
+      .answer {
+        border-left: 3px solid #64836b;
+        padding: 2px 0 2px 15px;
+        margin-top: 20px;
+      }
+      .answer strong {
+        font-family: var(--serif);
+        font-size: clamp(1.65rem, 5vw, 2.5rem);
+        font-weight: 500;
+        line-height: 1.18;
+      }
+      .ar {
+        font-family:
+          "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", serif;
+        font-size: 1.4rem;
+        line-height: 1.8;
+        text-align: right;
+      }
+      .answer .ar {
+        display: block;
+        text-align: left;
+      }
+      .focus progress {
+        margin-top: 12px;
+      }
+      .steps {
+        display: grid;
+        gap: 0;
+        margin: 12px 0 19px;
+      }
+      .refrow:first-child,
+      .partrow:first-child {
+        border-top: none;
+      }
+      .number {
+        font-variant-numeric: tabular-nums;
+        color: #5a705e;
+        min-width: 2.3em;
+        font-size: 0.95rem;
+      }
+      .refrow .ar {
+        margin-left: auto;
+      }
+      .partrow {
+        justify-content: space-between;
+      }
+      .partrow span:last-child {
+        white-space: nowrap;
+        color: var(--muted);
+      }
+      .reference details {
+        border-top: 1px solid var(--line);
+        padding: 10px 0;
+      }
+      .reference summary {
+        cursor: pointer;
+        font-weight: 600;
+        min-height: 36px;
+        padding: 5px;
+      }
+      .reference summary small {
+        font-weight: 400;
+      }
+      .pills {
+        margin: 12px 0;
+      }
+      .results {
+        margin-top: 14px;
+      }
+      .answerlist {
+        line-height: 1.85;
+        margin: 8px 0 0;
+        padding-left: 23px;
+      }
+      .status {
+        border: 1px solid #d6cba3;
+        background: #fbf5df;
+        padding: 11px 15px;
+        border-radius: 8px;
+        margin: 14px 0;
+      }
+      .foot {
+        margin: 18px 0 30px;
+        padding: 9px 0;
+        border-top: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .foot small {
+        font-size: 0.81rem;
+      }
+      .foot .link {
+        font-weight: 500;
+        font-size: 0.9rem;
+      }
+      .note {
+        margin: 10px 0;
+      }
+      .badge {
+        color: #395d46;
+        font-size: 0.9rem;
+      }
+      .refrow div {
+        min-width: 0;
+      }
+      .centerrow {
+        align-items: center;
+      }
+      .subtle {
+        background: var(--soft);
+        color: var(--ink);
+      }
+      .minilist {
+        margin: 10px 0;
+        padding-left: 23px;
+      }
+      .savebox {
+        width: 100%;
+        font-family: monospace;
+        font-size: 0.9rem;
+      }
+      .full {
+        width: 100%;
+      }
+      .keys {
+        margin-top: 14px;
+      }
+      .visually {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      main:focus {
+        outline: none;
+      }
+      @media (max-width: 680px) {
+        .shell {
+          width: calc(100% - 24px);
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .mast {
+          padding: 10px 0;
+        }
+        .hero {
+          margin: 14px 0;
+        }
+        .hero .mark {
+          right: -9%;
+          width: 40%;
+          opacity: 0.4;
+        }
+        .foot {
+          align-items: start;
+        }
+        .refrow .ar {
+          font-size: 1.21rem;
+        }
+        .hero h1 {
+          max-width: 100%;
+        }
+        .focus {
+          margin-top: 14px;
+        }
+        .focus .front {
+          min-height: 185px;
+        }
+        .keys {
+          display: none;
+        }
+        .brand {
+          font-size: 1.15rem;
+          gap: 4px;
+        }
+        .mast .link {
+          padding: 8px 10px;
+        }
+        .refrow {
+          gap: 6px;
+        }
+      }
+      @media (max-width: 370px) {
+        .brand {
+          font-size: 1.03rem;
+        }
+        .mast .link {
+          font-size: 0.9rem;
+          padding: 8px 7px;
+        }
+        .seal {
+          display: none;
+        }
+        .refrow .ar {
+          font-size: 1.1rem;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        button {
+          transition:
+            background 0.12s,
+            color 0.12s;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="mast">
+        <div class="brand">
+          <i class="seal" aria-hidden="true"></i>Study in Madinah
+        </div>
+        <nav aria-label="Trainer">
+          <button data-act="home" class="link">Practice</button
+          ><button data-act="reference" class="link">Index</button>
+        </nav>
+      </header>
+      <main id="app" tabindex="-1"></main>
+      <p id="storageNotice" role="status" hidden class="status"></p>
+      <footer class="foot">
+        <small>Sūrah order · Madinah muṣḥaf</small
+        ><button class="link" data-act="settings">
+          Progress &amp; sources
+        </button>
+      </footer>
+    </div>
+    <noscript>Enable JavaScript to practise the sūrah order.</noscript>
+    <script>
+      (function () {
+        const N = [
+          null,
+          ...[
+            ["Al-Fātiḥah", "سُورَةُ ٱلْفَاتِحَةِ", 7],
+            ["Al-Baqarah", "سُورَةُ الْبَقَرَةِ", 286],
+            ["Āl ʿImrān", "سُورَةُ آلِ عِمْرَانَ", 200],
+            ["An-Nisāʾ", "سُورَةُ النِّسَاءِ", 176],
+            ["Al-Māʾidah", "سُورَةُ الْمَائِدَةِ", 120],
+            ["Al-Anʿām", "سُورَةُ الْأَنْعَامِ", 165],
+            ["Al-Aʿrāf", "سُورَةُ الْأَعْرَافِ", 206],
+            ["Al-Anfāl", "سُورَةُ الْأَنْفَالِ", 75],
+            ["At-Tawbah", "سُورَةُ التَّوْبَةِ", 129],
+            ["Yūnus", "سُورَةُ يُونُسَ", 109],
+            ["Hūd", "سُورَةُ هُودٍ", 123],
+            ["Yūsuf", "سُورَةُ يُوسُفَ", 111],
+            ["Ar-Raʿd", "سُورَةُ الرَّعْدِ", 43],
+            ["Ibrāhīm", "سُورَةُ إِبْرَاهِيمَ", 52],
+            ["Al-Ḥijr", "سُورَةُ الْحِجْرِ", 99],
+            ["An-Naḥl", "سُورَةُ النَّحْلِ", 128],
+            ["Al-Isrāʾ", "سُورَةُ الْإِسْرَاءِ", 111],
+            ["Al-Kahf", "سُورَةُ الْكَهْفِ", 110],
+            ["Maryam", "سُورَةُ مَرْيَمَ", 98],
+            ["Ṭā Hā", "سُورَةُ طه", 135],
+            ["Al-Anbiyāʾ", "سُورَةُ الْأَنْبِيَاءِ", 112],
+            ["Al-Ḥajj", "سُورَةُ الْحَجِّ", 78],
+            ["Al-Muʾminūn", "سُورَةُ الْمُؤْمِنُونَ", 118],
+            ["An-Nūr", "سُورَةُ النُّورِ", 64],
+            ["Al-Furqān", "سُورَةُ الْفُرْقَانِ", 77],
+            ["Ash-Shuʿarāʾ", "سُورَةُ الشُّعَرَاءِ", 227],
+            ["An-Naml", "سُورَةُ النَّمْلِ", 93],
+            ["Al-Qaṣaṣ", "سُورَةُ الْقَصَصِ", 88],
+            ["Al-ʿAnkabūt", "سُورَةُ الْعَنْكَبُوتِ", 69],
+            ["Ar-Rūm", "سُورَةُ الرُّومِ", 60],
+            ["Luqmān", "سُورَةُ لُقْمَانَ", 34],
+            ["As-Sajdah", "سُورَةُ السَّجْدَةِ", 30],
+            ["Al-Aḥzāb", "سُورَةُ الْأَحْزَابِ", 73],
+            ["Sabaʾ", "سُورَةُ سَبَإٍ", 54],
+            ["Fāṭir", "سُورَةُ فَاطِرٍ", 45],
+            ["Yā Sīn", "سُورَةُ يسٓ", 83],
+            ["Aṣ-Ṣāffāt", "سُورَةُ الصَّافَّاتِ", 182],
+            ["Ṣād", "سُورَةُ صٓ", 88],
+            ["Az-Zumar", "سُورَةُ الزُّمَرِ", 75],
+            ["Ghāfir", "سُورَةُ غَافِرٍ", 85],
+            ["Fuṣṣilat", "سُورَةُ فُصِّلَتْ", 54],
+            ["Ash-Shūrā", "سُورَةُ الشُّورَىٰ", 53],
+            ["Az-Zukhruf", "سُورَةُ الزُّخْرُفِ", 89],
+            ["Ad-Dukhān", "سُورَةُ الدُّخَانِ", 59],
+            ["Al-Jāthiyah", "سُورَةُ الْجَاثِيَةِ", 37],
+            ["Al-Aḥqāf", "سُورَةُ الْأَحْقَافِ", 35],
+            ["Muḥammad", "سُورَةُ مُحَمَّدٍ", 38],
+            ["Al-Fatḥ", "سُورَةُ الْفَتْحِ", 29],
+            ["Al-Ḥujurāt", "سُورَةُ الْحُجُرَاتِ", 18],
+            ["Qāf", "سُورَةُ قٓ", 45],
+            ["Adh-Dhāriyāt", "سُورَةُ الذَّارِيَاتِ", 60],
+            ["Aṭ-Ṭūr", "سُورَةُ الطُّورِ", 49],
+            ["An-Najm", "سُورَةُ النَّجْمِ", 62],
+            ["Al-Qamar", "سُورَةُ الْقَمَرِ", 55],
+            ["Ar-Raḥmān", "سُورَةُ الرَّحْمَٰنِ", 78],
+            ["Al-Wāqiʿah", "سُورَةُ الْوَاقِعَةِ", 96],
+            ["Al-Ḥadīd", "سُورَةُ الْحَدِيدِ", 29],
+            ["Al-Mujādilah", "سُورَةُ الْمُجَادِلَةِ", 22],
+            ["Al-Ḥashr", "سُورَةُ الْحَشْرِ", 24],
+            ["Al-Mumtaḥanah", "سُورَةُ الْمُمْتَحَنَةِ", 13],
+            ["Aṣ-Ṣaff", "سُورَةُ الصَّفِّ", 14],
+            ["Al-Jumuʿah", "سُورَةُ الْجُمُعَةِ", 11],
+            ["Al-Munāfiqūn", "سُورَةُ الْمُنَافِقُونَ", 11],
+            ["At-Taghābun", "سُورَةُ التَّغَابُنِ", 18],
+            ["Aṭ-Ṭalāq", "سُورَةُ الطَّلَاقِ", 12],
+            ["At-Taḥrīm", "سُورَةُ التَّحْرِيمِ", 12],
+            ["Al-Mulk", "سُورَةُ الْمُلْكِ", 30],
+            ["Al-Qalam", "سُورَةُ الْقَلَمِ", 52],
+            ["Al-Ḥāqqah", "سُورَةُ الْحَاقَّةِ", 52],
+            ["Al-Maʿārij", "سُورَةُ الْمَعَارِجِ", 44],
+            ["Nūḥ", "سُورَةُ نُوحٍ", 28],
+            ["Al-Jinn", "سُورَةُ الْجِنِّ", 28],
+            ["Al-Muzzammil", "سُورَةُ الْمُزَّمِّلِ", 20],
+            ["Al-Muddaththir", "سُورَةُ الْمُدَّثِّرِ", 56],
+            ["Al-Qiyāmah", "سُورَةُ الْقِيَامَةِ", 40],
+            ["Al-Insān", "سُورَةُ الْإِنْسَانِ", 31],
+            ["Al-Mursalāt", "سُورَةُ الْمُرْسَلَاتِ", 50],
+            ["An-Nabaʾ", "سُورَةُ النَّبَإِ", 40],
+            ["An-Nāziʿāt", "سُورَةُ النَّازِعَاتِ", 46],
+            ["ʿAbasa", "سُورَةُ عَبَسَ", 42],
+            ["At-Takwīr", "سُورَةُ التَّكْوِيرِ", 29],
+            ["Al-Infiṭār", "سُورَةُ الِانْفِطَارِ", 19],
+            ["Al-Muṭaffifīn", "سُورَةُ الْمُطَفِّفِينَ", 36],
+            ["Al-Inshiqāq", "سُورَةُ الِانْشِقَاقِ", 25],
+            ["Al-Burūj", "سُورَةُ الْبُرُوجِ", 22],
+            ["Aṭ-Ṭāriq", "سُورَةُ الطَّارِقِ", 17],
+            ["Al-Aʿlā", "سُورَةُ الْأَعْلَىٰ", 19],
+            ["Al-Ghāshiyah", "سُورَةُ الْغَاشِيَةِ", 26],
+            ["Al-Fajr", "سُورَةُ الْفَجْرِ", 30],
+            ["Al-Balad", "سُورَةُ الْبَلَدِ", 20],
+            ["Ash-Shams", "سُورَةُ الشَّمْسِ", 15],
+            ["Al-Layl", "سُورَةُ اللَّيْلِ", 21],
+            ["Aḍ-Ḍuḥā", "سُورَةُ الضُّحَىٰ", 11],
+            ["Ash-Sharḥ", "سُورَةُ الشَّرْحِ", 8],
+            ["At-Tīn", "سُورَةُ التِّينِ", 8],
+            ["Al-ʿAlaq", "سُورَةُ الْعَلَقِ", 19],
+            ["Al-Qadr", "سُورَةُ الْقَدْرِ", 5],
+            ["Al-Bayyinah", "سُورَةُ الْبَيِّنَةِ", 8],
+            ["Az-Zalzalah", "سُورَةُ الزَّلْزَلَةِ", 8],
+            ["Al-ʿĀdiyāt", "سُورَةُ الْعَادِيَاتِ", 11],
+            ["Al-Qāriʿah", "سُورَةُ الْقَارِعَةِ", 11],
+            ["At-Takāthur", "سُورَةُ التَّكَاثُرِ", 8],
+            ["Al-ʿAṣr", "سُورَةُ الْعَصْرِ", 3],
+            ["Al-Humazah", "سُورَةُ الْهُمَزَةِ", 9],
+            ["Al-Fīl", "سُورَةُ الْفِيلِ", 5],
+            ["Quraysh", "سُورَةُ قُرَيْشٍ", 4],
+            ["Al-Māʿūn", "سُورَةُ الْمَاعُونِ", 7],
+            ["Al-Kawthar", "سُورَةُ الْكَوْثَرِ", 3],
+            ["Al-Kāfirūn", "سُورَةُ الْكَافِرُونَ", 6],
+            ["An-Naṣr", "سُورَةُ النَّصْرِ", 3],
+            ["Al-Masad", "سُورَةُ الْمَسَدِ", 5],
+            ["Al-Ikhlāṣ", "سُورَةُ الْإِخْلَاصِ", 4],
+            ["Al-Falaq", "سُورَةُ الْفَلَقِ", 5],
+            ["An-Nās", "سُورَةُ النَّاسِ", 6],
+          ],
+        ];
+        const J = [
+          null,
+          ...[
+            [
+              [1, 1, 7],
+              [2, 1, 141],
+            ],
+            [[2, 142, 252]],
+            [
+              [2, 253, 286],
+              [3, 1, 92],
+            ],
+            [
+              [3, 93, 200],
+              [4, 1, 23],
+            ],
+            [[4, 24, 147]],
+            [
+              [4, 148, 176],
+              [5, 1, 81],
+            ],
+            [
+              [5, 82, 120],
+              [6, 1, 110],
+            ],
+            [
+              [6, 111, 165],
+              [7, 1, 87],
+            ],
+            [
+              [7, 88, 206],
+              [8, 1, 40],
+            ],
+            [
+              [8, 41, 75],
+              [9, 1, 92],
+            ],
+            [
+              [9, 93, 129],
+              [10, 1, 109],
+              [11, 1, 5],
+            ],
+            [
+              [11, 6, 123],
+              [12, 1, 52],
+            ],
+            [
+              [12, 53, 111],
+              [13, 1, 43],
+              [14, 1, 52],
+            ],
+            [
+              [15, 1, 99],
+              [16, 1, 128],
+            ],
+            [
+              [17, 1, 111],
+              [18, 1, 74],
+            ],
+            [
+              [18, 75, 110],
+              [19, 1, 98],
+              [20, 1, 135],
+            ],
+            [
+              [21, 1, 112],
+              [22, 1, 78],
+            ],
+            [
+              [23, 1, 118],
+              [24, 1, 64],
+              [25, 1, 20],
+            ],
+            [
+              [25, 21, 77],
+              [26, 1, 227],
+              [27, 1, 55],
+            ],
+            [
+              [27, 56, 93],
+              [28, 1, 88],
+              [29, 1, 45],
+            ],
+            [
+              [29, 46, 69],
+              [30, 1, 60],
+              [31, 1, 34],
+              [32, 1, 30],
+              [33, 1, 30],
+            ],
+            [
+              [33, 31, 73],
+              [34, 1, 54],
+              [35, 1, 45],
+              [36, 1, 27],
+            ],
+            [
+              [36, 28, 83],
+              [37, 1, 182],
+              [38, 1, 88],
+              [39, 1, 31],
+            ],
+            [
+              [39, 32, 75],
+              [40, 1, 85],
+              [41, 1, 46],
+            ],
+            [
+              [41, 47, 54],
+              [42, 1, 53],
+              [43, 1, 89],
+              [44, 1, 59],
+              [45, 1, 37],
+            ],
+            [
+              [46, 1, 35],
+              [47, 1, 38],
+              [48, 1, 29],
+              [49, 1, 18],
+              [50, 1, 45],
+              [51, 1, 30],
+            ],
+            [
+              [51, 31, 60],
+              [52, 1, 49],
+              [53, 1, 62],
+              [54, 1, 55],
+              [55, 1, 78],
+              [56, 1, 96],
+              [57, 1, 29],
+            ],
+            [
+              [58, 1, 22],
+              [59, 1, 24],
+              [60, 1, 13],
+              [61, 1, 14],
+              [62, 1, 11],
+              [63, 1, 11],
+              [64, 1, 18],
+              [65, 1, 12],
+              [66, 1, 12],
+            ],
+            [
+              [67, 1, 30],
+              [68, 1, 52],
+              [69, 1, 52],
+              [70, 1, 44],
+              [71, 1, 28],
+              [72, 1, 28],
+              [73, 1, 20],
+              [74, 1, 56],
+              [75, 1, 40],
+              [76, 1, 31],
+              [77, 1, 50],
+            ],
+            [
+              [78, 1, 40],
+              [79, 1, 46],
+              [80, 1, 42],
+              [81, 1, 29],
+              [82, 1, 19],
+              [83, 1, 36],
+              [84, 1, 25],
+              [85, 1, 22],
+              [86, 1, 17],
+              [87, 1, 19],
+              [88, 1, 26],
+              [89, 1, 30],
+              [90, 1, 20],
+              [91, 1, 15],
+              [92, 1, 21],
+              [93, 1, 11],
+              [94, 1, 8],
+              [95, 1, 8],
+              [96, 1, 19],
+              [97, 1, 5],
+              [98, 1, 8],
+              [99, 1, 8],
+              [100, 1, 11],
+              [101, 1, 11],
+              [102, 1, 8],
+              [103, 1, 3],
+              [104, 1, 9],
+              [105, 1, 5],
+              [106, 1, 4],
+              [107, 1, 7],
+              [108, 1, 3],
+              [109, 1, 6],
+              [110, 1, 3],
+              [111, 1, 5],
+              [112, 1, 4],
+              [113, 1, 5],
+              [114, 1, 6],
+            ],
+          ],
+        ];
+
+        const KEY = "madinah.surah-order.v1";
+        const spans = [1, 3, 7, 14, 30, 60];
+        const seq = (a, b) =>
+          Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
+        const owns = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+        const shuffled = (list) => {
+          const out = list.slice();
+          for (let i = out.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [out[i], out[j]] = [out[j], out[i]];
+          }
+          return out;
+        };
+        const name = (n) => N[n][0];
+        const arabic = (n) =>
+          `<span class="ar" lang="ar" dir="rtl">${N[n][1]}</span>`;
+        const esc = (s) =>
+          String(s).replace(
+            /[&<>"']/g,
+            (c) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[c],
+          );
+        const button = (id, label, style = "action") =>
+          `<button class="${style}" data-act="${id}">${label}</button>`;
+        const option = (v, label, selected) =>
+          `<option value="${v}"${String(v) === String(selected) ? " selected" : ""}>${label}</option>`;
+        const select = (id, label, opts) =>
+          `<label class="field">${label}<select id="${id}">${opts}</select></label>`;
+        const empty = () => ({
+          version: 1,
+          stamp: 0,
+          cards: {},
+          groups: [],
+          session: null,
+        });
+        const minute = () => Math.floor(Date.now() / 60000);
+        function validKey(k) {
+          if (!/^[fbnojecv]\d{1,3}$/.test(k)) return false;
+          const t = k[0],
+            n = Number(k.slice(1));
+          return (
+            k === t + n &&
+            n >= (t === "b" ? 2 : 1) &&
+            n <= (t === "f" ? 113 : "jecv".includes(t) ? 30 : 114)
+          );
+        }
+        const modes = ["group", "run", "review", "near", "number", "juz"];
+        function validS(s) {
+          return (
+            !!s &&
+            modes.includes(s.mode) &&
+            Array.isArray(s.queue) &&
+            s.queue.length > 0 &&
+            s.queue.length <= 700 &&
+            s.queue.every(validKey) &&
+            Number.isInteger(s.i) &&
+            s.i >= 0 &&
+            s.i <= s.queue.length &&
+            Array.isArray(s.missed) &&
+            s.missed.length <= 700 &&
+            s.missed.every(validKey) &&
+            Number.isInteger(s.group) &&
+            s.group >= 0 &&
+            s.group <= 22 &&
+            Number.isInteger(s.base) &&
+            s.base >= 1 &&
+            s.base <= s.queue.length &&
+            s.base <= 228
+          );
+        }
+        function validState(s) {
+          return (
+            !!s &&
+            s.version === 1 &&
+            Number.isSafeInteger(s.stamp) &&
+            s.stamp >= 0 &&
+            s.cards &&
+            typeof s.cards === "object" &&
+            !Array.isArray(s.cards) &&
+            Object.entries(s.cards).every(
+              ([k, v]) =>
+                validKey(k) &&
+                Number.isSafeInteger(v) &&
+                v >= 0 &&
+                v < 1e10 &&
+                v % 8 <= 6,
+            ) &&
+            Array.isArray(s.groups) &&
+            s.groups.length <= 23 &&
+            s.groups.every((n) => Number.isInteger(n) && n >= 0 && n <= 22) &&
+            (s.session === null || validS(s.session))
+          );
+        }
+        function parsed(s) {
+          try {
+            let v = typeof s === "string" ? JSON.parse(s) : s;
+            return validState(v) ? v : null;
+          } catch {
+            return null;
+          }
+        }
+        let localOK = true,
+          hostOK = false;
+        function localRead() {
+          try {
+            return parsed(localStorage.getItem(KEY));
+          } catch {
+            localOK = false;
+            return null;
+          }
+        }
+        function hostRead() {
+          try {
+            return parsed(
+              window.openai?.widgetState?.privateContent?.surahOrder,
+            );
+          } catch {
+            return null;
+          }
+        }
+        function latest(a, b) {
+          return !a ? b : !b ? a : b.stamp > a.stamp ? b : a;
+        }
+        let state = latest(localRead(), hostRead()) || empty();
+        function storageNotice() {
+          const el = document.getElementById("storageNotice");
+          el.hidden = localOK || hostOK;
+          if (!el.hidden)
+            el.textContent =
+              "This view can hold progress for this visit. Use Progress & sources to copy a backup before closing.";
+        }
+        function save() {
+          state.stamp = Math.max(Date.now(), state.stamp + 1);
+          try {
+            localStorage.setItem(KEY, JSON.stringify(state));
+            localOK = true;
+          } catch {
+            localOK = false;
+          }
+          if (typeof window.openai?.setWidgetState === "function") {
+            try {
+              const w = window.openai.widgetState || {};
+              const req = window.openai.setWidgetState({
+                ...w,
+                privateContent: {
+                  ...(w.privateContent || {}),
+                  surahOrder: JSON.parse(JSON.stringify(state)),
+                },
+              });
+              hostOK = true;
+              if (req?.catch)
+                req.catch(() => {
+                  hostOK = false;
+                  storageNotice();
+                });
+            } catch {
+              hostOK = false;
+            }
+          }
+          storageNotice();
+        }
+        function due() {
+          return Object.keys(state.cards)
+            .filter((k) => Math.floor(state.cards[k] / 8) <= minute())
+            .sort(
+              (a, b) =>
+                Math.floor(state.cards[a] / 8) - Math.floor(state.cards[b] / 8),
+            );
+        }
+        const stage = (k) => (state.cards[k] || 0) % 8;
+        const dueDate = (days) => {
+          const d = new Date();
+          d.setHours(0, 0, 0, 0);
+          d.setDate(d.getDate() + days);
+          return Math.floor(d.getTime() / 60000);
+        };
+        function rateCard(k, yes) {
+          const old = state.cards[k] || 0,
+            st = old % 8;
+          if (!yes) {
+            state.cards[k] = (minute() + 10) * 8;
+            return;
+          }
+          if (Math.floor(old / 8) > minute()) return;
+          const next = Math.min(6, st + 1);
+          state.cards[k] = dueDate(spans[next - 1]) * 8 + next;
+        }
+        const groupBounds = (g) => [g * 5 + 1, Math.min(114, g * 5 + 5)];
+        const groupAt = () =>
+          seq(0, 22).find((g) => !state.groups.includes(g)) ?? 0;
+        const joins = () =>
+          seq(1, 113).filter(
+            (n) => stage("f" + n) > 0 && stage("b" + (n + 1)) > 0,
+          ).length;
+        function seedGroup(g) {
+          const [lo, hi] = groupBounds(g);
+          for (let n = Math.max(1, lo - 1); n < hi; n++) {
+            for (const k of ["f" + n, "b" + (n + 1)])
+              if (!owns(state.cards, k)) state.cards[k] = 0;
+          }
+          if (!state.groups.includes(g)) state.groups.push(g);
+        }
+        function start(mode, keys, g = 0) {
+          if (!keys.length) return;
+          state.session = {
+            mode,
+            queue: [...keys],
+            i: 0,
+            base: keys.length,
+            missed: [],
+            group: g,
+          };
+          revealed = false;
+          screen = "card";
+          save();
+          render(true);
+        }
+        function grade(yes) {
+          const s = state.session;
+          if (!s || s.i >= s.queue.length || !revealed) return;
+          const k = s.queue[s.i];
+          rateCard(k, yes);
+          if (!yes && !s.missed.includes(k)) {
+            s.missed.push(k);
+            if (s.mode !== "run") {
+              if (s.mode === "group") s.queue.push(k);
+              else s.queue.splice(Math.min(s.queue.length, s.i + 3), 0, k);
+            }
+          }
+          s.i++;
+          revealed = false;
+          if (s.i === s.queue.length) {
+            if (s.mode === "group") seedGroup(s.group);
+            screen = "done";
+          }
+          save();
+          render(true);
+        }
+        function groupKeys(g) {
+          const [lo, hi] = groupBounds(g);
+          return [
+            ...(lo === 1 ? ["o1"] : []),
+            ...seq(Math.max(1, lo - 1), hi - 1).map((n) => "f" + n),
+          ];
+        }
+        function edges(n, last) {
+          const r = last ? J[n].at(-1) : J[n][0];
+          return [r[0], last ? r[2] : r[1]];
+        }
+        function answer(k) {
+          const t = k[0],
+            n = Number(k.slice(1));
+          if ("fbon".includes(t)) {
+            const s = n + (t === "f" ? 1 : t === "b" ? -1 : 0);
+            return {
+              title: t === "n" ? String(n) : name(s),
+              arabic: s,
+              hint: t === "n" ? name(s) : "Sūrah " + s,
+            };
+          }
+          if (t === "v") return { title: "Juzʾ " + n };
+          if (t === "c")
+            return {
+              title:
+                J[n].length === 1 ? name(J[n][0][0]) : J[n].length + " sūrahs",
+              rows: J[n],
+            };
+          const [s, v] = edges(n, t === "e");
+          return { title: name(s) + " " + s + ":" + v, arabic: s };
+        }
+        function question(k) {
+          const t = k[0],
+            n = Number(k.slice(1));
+          if (t === "f") return "What comes after " + name(n) + "?";
+          if (t === "b") return "What comes before " + name(n) + "?";
+          if (t === "o")
+            return n === 1
+              ? "Which sūrah opens the Qurʾān?"
+              : "Which sūrah is number " + n + "?";
+          if (t === "n") return "What number is " + name(n) + "?";
+          if (t === "j") return "Where does juzʾ " + n + " begin?";
+          if (t === "e") return "Where does juzʾ " + n + " end?";
+          if (t === "c") return "Which sūrahs are in juzʾ " + n + "?";
+          const [s, v] = edges(n, false);
+          return "Which juzʾ begins at " + name(s) + " " + s + ":" + v + "?";
+        }
+        const note = (k) =>
+          k[0] === "c"
+            ? "Name every sūrah it includes, in order."
+            : "je".includes(k[0])
+              ? "Say the sūrah name and āyah number."
+              : "Say your answer aloud, then check it.";
+        function priority(keys, cap = 12) {
+          const bins = [[], [], []];
+          for (const k of shuffled(keys)) {
+            const seen = owns(state.cards, k);
+            bins[
+              !seen ? 1 : Math.floor(state.cards[k] / 8) <= minute() ? 0 : 2
+            ].push(k);
+          }
+          return bins.flat().slice(0, cap);
+        }
+        const labels = {
+          group: "Learn the order",
+          run: "Recite a sequence",
+          review: "Daily review",
+          near: "Before & after",
+          number: "Sūrah numbers",
+          juz: "Juzʾ practice",
+        };
+        const main = document.getElementById("app");
+        let screen = "home",
+          revealed = false,
+          group = groupAt(),
+          from = 1,
+          to = 114,
+          which = "both",
+          scope = "learned",
+          jmode = "j",
+          jpick = 0,
+          indexType = "surahs",
+          filter = "",
+          chosenJ = 1,
+          numberType = "both",
+          settingsMessage = "",
+          backup = "",
+          showBackup = false,
+          returnPage = "home";
+
+        const groupOptions = () =>
+          seq(0, 22)
+            .map((g) => {
+              const [a, b] = groupBounds(g);
+              return option(g, `${a}–${b} · ${name(a)} to ${name(b)}`, group);
+            })
+            .join("");
+        const optionsN = (cur) =>
+          seq(1, 114)
+            .map((n) => option(n, n + " · " + name(n), cur))
+            .join("");
+        const toolRow = (id, symbol, title, sub) =>
+          `<button data-act="${id}" class="menurow"><span class="symbol" aria-hidden="true">${symbol}</span><span><strong>${title}</strong><small>${sub}</small></span></button>`;
+        const row = (n) =>
+          `<div class="refrow"><span class="number">${n}</span><strong>${name(n)}</strong>${arabic(n)}</div>`;
+        const partRows = (rows) =>
+          rows
+            .map(
+              ([s, a, b]) =>
+                `<div class="partrow"><strong>${name(s)}</strong><span>${s}:${a}${a !== b ? "–" + b : ""}</span></div>`,
+            )
+            .join("");
+        function home() {
+          const rem = due().length,
+            s = state.session,
+            active = s && s.i < s.queue.length,
+            needGroup = state.groups.length < 23;
+          const next = groupAt(),
+            [a, b] = groupBounds(next);
+          const nextText = active
+            ? `${labels[s.mode]} · ${s.i} of ${s.queue.length} checked.`
+            : rem
+              ? `${rem} ${rem === 1 ? "prompt is" : "prompts are"} ready to review.`
+              : needGroup
+                ? `Your next group is ${name(a)} through ${name(b)}.`
+                : "All 23 groups covered. Start from any sūrah and keep the sequence going.";
+          const primary = active
+            ? "Resume practice"
+            : rem
+              ? "Start daily review"
+              : needGroup
+                ? state.groups.length
+                  ? "Learn next five"
+                  : "Learn the first five"
+                : "Recite a sequence";
+          return `<section class="hero"><i class="mark" aria-hidden="true"></i><h1>Sūrah order</h1><p>${nextText}</p><div class="actions">${button(active ? "resume" : rem ? "daily" : needGroup ? "nextGroup" : "run", primary, "btn")}${button("reference", "Open the index", "action")}</div></section>
+<div class="grid"><section class="panel"><h3>Practise</h3>${toolRow("lesson", "≡", "Learn the order", "Five names at a time, joined to the previous group.")}${toolRow("run", "⌁", "Recite a sequence", "Start anywhere and carry on from memory.")}${toolRow("near", "±", "Before &amp; after", "Recall either neighbour from a random starting point.")}${toolRow("number", "#", "Sūrah numbers", "Match each name with its position.")}${toolRow("juz", "⅓", "Juzʾ practice", "Learn the boundaries and the sūrahs in each juzʾ.")}</section>
+<section class="panel"><h3>Your progress</h3><div class="statline"><span>Groups covered</span><strong>${state.groups.length} / 23</strong></div><progress aria-label="Groups covered" max="23" value="${state.groups.length}"></progress><div class="statline"><span>Joins recalled both ways</span><strong>${joins()} / 113</strong></div><progress aria-label="Joins recalled both ways" max="113" value="${joins()}"></progress><div class="divider"></div><div class="between"><strong>Daily review</strong><span class="badge">${rem} due</span></div><p class="note">${rem ? "Start with the prompts that are due." : Object.keys(state.cards).length ? "Your scheduled reviews are up to date." : "Your first lesson builds your review pile."}</p>${button("daily", rem ? "Review now" : "Open daily review")}</section></div>`;
+        }
+        function lesson() {
+          const [a, b] = groupBounds(group),
+            lo = Math.max(1, a - 1);
+          return `<section class="focus"><span class="eyebrow">Learn the order · Group ${group + 1} of 23</span><h2 class="note">${name(a)} to ${name(b)}</h2>${select("group", "Choose a group", groupOptions())}<p class="intro">${a === 1 ? "Read these five names aloud in order. Then hide them and try from memory." : `Begin with ${name(lo)}, the last name of the previous group. Read the sequence aloud, then try it from memory.`}</p><div class="steps">${seq(lo, b).map(row).join("")}</div>${button("startGroup", "Hide names & practise", "btn")}</section>`;
+        }
+        function modeConfig() {
+          let fields = "",
+            hint = "",
+            title = labels[screen];
+          if (screen === "run") {
+            hint =
+              "Say the names in order. Reveal each one to check yourself, then carry on.";
+            fields =
+              select("from", "First sūrah", optionsN(from)) +
+              select("to", "Last sūrah", optionsN(to));
+          }
+          if (screen === "near") {
+            hint =
+              "Begin from a different sūrah on each prompt. Each direction has its own review schedule.";
+            fields =
+              select(
+                "which",
+                "Ask about",
+                [
+                  ["both", "Both directions"],
+                  ["f", "What comes after"],
+                  ["b", "What comes before"],
+                ]
+                  .map(([v, l]) => option(v, l, which))
+                  .join(""),
+              ) +
+              select(
+                "scope",
+                "Sūrahs",
+                [
+                  [
+                    "learned",
+                    state.groups.length
+                      ? "Groups I have covered"
+                      : "First five",
+                  ],
+                  ["all", "All 114"],
+                ]
+                  .map(([v, l]) => option(v, l, scope))
+                  .join(""),
+              );
+          }
+          if (screen === "number") {
+            hint =
+              "Say the number when you see a name, or recall the name from its number.";
+            fields =
+              select(
+                "numberType",
+                "Question type",
+                [
+                  ["both", "Both directions"],
+                  ["n", "Name to number"],
+                  ["o", "Number to name"],
+                ]
+                  .map(([v, l]) => option(v, l, numberType))
+                  .join(""),
+              ) +
+              select(
+                "scope",
+                "Sūrahs",
+                [
+                  [
+                    "learned",
+                    state.groups.length
+                      ? "Groups I have covered"
+                      : "First five",
+                  ],
+                  ["all", "All 114"],
+                ]
+                  .map(([v, l]) => option(v, l, scope))
+                  .join(""),
+              );
+          }
+          if (screen === "juz") {
+            hint =
+              "Practise one juzʾ in depth, or mix prompts from across the muṣḥaf.";
+            fields =
+              select(
+                "jmode",
+                "Ask about",
+                [
+                  ["j", "Opening sūrah and āyah"],
+                  ["e", "Final sūrah and āyah"],
+                  ["c", "All sūrahs in a juzʾ"],
+                  ["v", "Juzʾ number from its opening"],
+                  ["all", "Mix all four"],
+                ]
+                  .map(([v, l]) => option(v, l, jmode))
+                  .join(""),
+              ) +
+              select(
+                "jpick",
+                "Range",
+                option(0, "All 30 ajzāʾ", jpick) +
+                  seq(1, 30)
+                    .map((n) => option(n, "Juzʾ " + n, jpick))
+                    .join(""),
+              );
+          }
+          return `<section class="focus"><h2>${title}</h2><p class="intro">${hint}</p><div class="fields">${fields}</div>${button("startConfig", "Start practice", "btn")}</section>`;
+        }
+        function relatedNumbers() {
+          if (scope === "all") return seq(1, 114);
+          const groups = state.groups.length ? state.groups : [0];
+          return [
+            ...new Set(groups.flatMap((g) => seq(...groupBounds(g)))),
+          ].sort((a, b) => a - b);
+        }
+        function configStart() {
+          let keys = [];
+          const m = screen;
+          if (m === "run") {
+            keys = ["o" + from, ...seq(from, to - 1).map((n) => "f" + n)];
+          }
+          if (m === "near") {
+            const ns = new Set(relatedNumbers());
+            for (const g of state.groups) {
+              if (scope === "learned")
+                for (const v of [g * 5, g * 5 + 1])
+                  if (v >= 1 && v <= 114) ns.add(v);
+            }
+            for (const n of ns) {
+              if (which !== "b" && ns.has(n + 1)) keys.push("f" + n);
+              if (which !== "f" && ns.has(n - 1)) keys.push("b" + n);
+            }
+          }
+          if (m === "number")
+            for (const n of relatedNumbers()) {
+              if (numberType !== "o") keys.push("n" + n);
+              if (numberType !== "n") keys.push("o" + n);
+            }
+          if (m === "juz")
+            for (const n of jpick ? [jpick] : seq(1, 30))
+              for (const t of jmode === "all" ? ["j", "e", "c", "v"] : [jmode])
+                keys.push(t + n);
+          start(m, m === "run" ? keys : priority(keys));
+        }
+        function card() {
+          const s = state.session;
+          if (!s || s.i >= s.queue.length) return done();
+          const k = s.queue[s.i],
+            a = answer(k);
+          let feedback = "";
+          if (revealed)
+            feedback = `<div class="answer"><strong>${a.title}</strong>${a.arabic ? arabic(a.arabic) : ""}${a.hint ? `<small>${a.hint}</small>` : ""}${a.rows ? `<div class="results">${partRows(a.rows)}</div>` : ""}</div>`;
+          return `<section class="focus"><div class="between"><span class="eyebrow">${labels[s.mode]}</span><span class="tiny">${s.i + 1} / ${s.queue.length}</span></div><progress aria-label="Prompts checked" max="${s.queue.length}" value="${s.i}"></progress><div class="front" aria-live="polite"><h2>${question(k)}</h2>${revealed ? "" : `<p>${note(k)}</p>`}${feedback}</div><div class="actions">${revealed ? button("again", "Still learning", "action") + button("got", "Got it", "btn") : button("reveal", "Reveal answer", "btn")}${button("home", "Pause", "link")}</div><small class="keys">${revealed ? "1 · Still learning　 2 · Got it" : "Space · Reveal answer"}</small></section>`;
+        }
+        function done() {
+          const s = state.session;
+          if (!s) return home();
+          const correct = s.base - s.missed.length;
+          const [a, b] = groupBounds(s.group);
+          const next = groupAt();
+          return `<section class="focus"><span class="eyebrow">${labels[s.mode]}</span><h2 class="note">${s.mode === "group" ? "Group covered" : "Session complete"}</h2><p class="intro">${s.mode === "group" ? `${name(a)} through ${name(b)}. ` : ""}You recalled ${correct} of ${s.base} on the first attempt.</p>${s.missed.length ? `<details><summary>${s.missed.length} to revisit</summary><ul class="minilist">${s.missed.map((k) => `<li>${question(k)} <strong>${answer(k).title}</strong></li>`).join("")}</ul></details>` : ""}<div class="actions note">${s.missed.length ? button("retry", "Practise missed prompts", "btn") : ""}${s.mode === "group" && state.groups.length < 23 ? button("nextGroup", `Next group · ${groupBounds(next).join("–")}`, s.missed.length ? "action" : "btn") : ""}${button("home", "Back to practice")}</div></section>`;
+        }
+        function daily() {
+          const d = due();
+          if (d.length) {
+            start("review", d.slice(0, 15));
+            return;
+          }
+          screen = "emptyReview";
+          render(true);
+        }
+        function emptyReview() {
+          const future = Object.values(state.cards)
+            .map((v) => Math.floor(v / 8))
+            .filter((v) => v > minute())
+            .sort((a, b) => a - b)[0];
+          return `<section class="focus"><h2>${future ? "All caught up" : "Daily review"}</h2><p class="intro">${future ? "Your next review is due " + new Date(future * 60000).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + "." : "Learn a group or practise a few prompts to start your review schedule."}</p><div class="actions">${button("nextGroup", "Learn a group", "btn")}${button("near", "Practise before & after")}</div></section>`;
+        }
+        function normalize(s) {
+          return String(s)
+            .normalize("NFD")
+            .replace(/\p{M}/gu, "")
+            .replace(/[أإآٱ]/g, "ا")
+            .toLowerCase()
+            .replace(/[^a-z0-9\u0621-\u064a]/g, "");
+        }
+        const commonAliases = {
+          1: "Fatiha",
+          3: "Ali Imran Aal Imraan",
+          5: "Maidah Maida",
+          8: "Anfal",
+          9: "Baraah",
+          17: "Bani Israil",
+          20: "Taha",
+          23: "Muminoon",
+          32: "Sajda",
+          36: "Yaseen",
+          40: "Mumin Ghafir",
+          55: "Rahman",
+          58: "Mujadalah",
+          76: "Dahr Insaan",
+          78: "Amma Naba",
+          94: "Inshirah",
+          111: "Lahab",
+          112: "Ikhlas",
+          114: "Naas",
+        };
+        function nameMatches(n, q) {
+          const needle = normalize(q);
+          if (!needle) return true;
+          return /^\d+$/.test(needle)
+            ? n === Number(needle)
+            : [name(n), N[n][1], commonAliases[n] || ""].some((s) =>
+                normalize(s).includes(needle),
+              );
+        }
+        function indexResults() {
+          if (indexType === "juz") {
+            const rows = J[chosenJ];
+            return `<h3>Juzʾ ${chosenJ}</h3><p class="note">${rows.length} ${rows.length === 1 ? "sūrah" : "sūrahs"} · Inclusive āyah ranges</p>${partRows(rows)}<div class="actions note">${button("testJuz", "Practise this juzʾ", "btn")}</div>`;
+          }
+          const ns = seq(1, 114).filter((n) => nameMatches(n, filter));
+          return ns.length
+            ? ns
+                .map((n) => {
+                  const parts = seq(1, 30).filter((p) =>
+                    J[p].some((x) => x[0] === n),
+                  );
+                  return `<div class="refrow"><span class="number">${n}</span><div><strong>${name(n)}</strong><small>Juzʾ ${parts[0]}${parts.length > 1 ? "–" + parts.at(-1) : ""} · ${N[n][2]} āyāt</small></div>${arabic(n)}</div>`;
+                })
+                .join("")
+            : "<p>No sūrah matches that search.</p>";
+        }
+        function reference() {
+          return `<div class="plainhead"><h2>Muṣḥaf index</h2></div><section class="reference"><div class="pills">${button("idxS", "114 sūrahs", "pill" + (indexType === "surahs" ? " active" : ""))}${button("idxJ", "30 ajzāʾ", "pill" + (indexType === "juz" ? " active" : ""))}</div>${
+            indexType === "juz"
+              ? select(
+                  "chosenJ",
+                  "Choose a juzʾ",
+                  seq(1, 30)
+                    .map((n) => option(n, "Juzʾ " + n, chosenJ))
+                    .join(""),
+                )
+              : `<label class="field">Find a sūrah<input id="filter" type="search" value="${esc(filter)}" placeholder="Name or number" autocomplete="off"></label>`
+          }<div class="results" id="results">${indexResults()}</div></section>`;
+        }
+        function settings() {
+          return `<section class="focus"><h2>Progress &amp; sources</h2><p class="intro">Progress is saved in this browser when storage is available. You can move it to another browser with a backup.</p><div class="actions">${button("export", "Show backup")}${button("import", "Restore a backup")}</div>${showBackup ? `<label class="field note">${showBackup === "out" ? "Copy your progress code" : "Paste your progress code"}<textarea rows="4" id="backup" class="savebox" ${showBackup === "out" ? "readonly" : ""}>${esc(backup)}</textarea></label>${showBackup === "in" ? button("applyImport", "Restore progress", "btn") : ""}` : ""}${settingsMessage ? `<p class="note" role="status">${esc(settingsMessage)}</p>` : ""}<div class="divider"></div><h3>How reviews work</h3><p class="note">A missed prompt returns for another attempt and becomes due in ten minutes. Successful scheduled reviews move through 1, 3, 7, 14, 30 and 60 days. Practising an answer early keeps its due date. A join counts when you have recalled it in both directions.</p><div class="divider"></div><h3>Qurʾān references</h3><p class="note">The index follows the muṣḥaf order. Each juzʾ includes the listed first and last āyah.</p><div class="actions"><a href="https://quran.com/" rel="noreferrer" target="_blank">Quran.com index</a><a href="https://api.quran.com/api/v4/juzs" rel="noreferrer" target="_blank">Juzʾ ranges</a><a href="https://api.alquran.cloud/v1/surah" rel="noreferrer" target="_blank">Arabic headings</a></div></section>`;
+        }
+        function render(focus = false) {
+          let html;
+          switch (screen) {
+            case "home":
+              html = home();
+              break;
+            case "lesson":
+              html = lesson();
+              break;
+            case "card":
+              html = card();
+              break;
+            case "done":
+              html = done();
+              break;
+            case "emptyReview":
+              html = emptyReview();
+              break;
+            case "reference":
+              html = reference();
+              break;
+            case "settings":
+              html = settings();
+              break;
+            default:
+              html = modeConfig();
+          }
+          main.innerHTML = html;
+          for (const el of document.querySelectorAll(".mast [data-act]"))
+            el.classList.toggle(
+              "active",
+              el.dataset.act ===
+                (screen === "reference" ? "reference" : "home"),
+            );
+          if (focus) {
+            main.focus({ preventScroll: true });
+            try {
+              window.scrollTo(0, 0);
+            } catch {}
+          }
+        }
+
+        function navigate(next) {
+          screen = next;
+          revealed = false;
+          render(true);
+        }
+        function act(id) {
+          if (id === "home" || id === "reference" || id === "settings") {
+            if (id === "settings") {
+              showBackup = false;
+              settingsMessage = "";
+            }
+            navigate(id);
+            return;
+          }
+          if (id === "nextGroup") {
+            group = groupAt();
+            navigate("lesson");
+            return;
+          }
+          if (["lesson", "near", "number", "juz", "run"].includes(id)) {
+            navigate(id);
+            return;
+          }
+          if (id === "startGroup") {
+            start("group", groupKeys(group), group);
+            return;
+          }
+          if (id === "startConfig") {
+            configStart();
+            return;
+          }
+          if (id === "daily") {
+            daily();
+            return;
+          }
+          if (id === "resume") {
+            navigate(
+              state.session?.i === state.session?.queue.length
+                ? "done"
+                : "card",
+            );
+            return;
+          }
+          if (id === "reveal" && screen === "card") {
+            revealed = true;
+            render(true);
+            return;
+          }
+          if (id === "again" || id === "got") {
+            grade(id === "got");
+            return;
+          }
+          if (id === "retry" && state.session) {
+            start("review", [...state.session.missed]);
+            return;
+          }
+          if (id === "idxS" || id === "idxJ") {
+            indexType = id === "idxS" ? "surahs" : "juz";
+            render();
+            return;
+          }
+          if (id === "testJuz") {
+            jpick = chosenJ;
+            jmode = "all";
+            navigate("juz");
+            return;
+          }
+          if (id === "export" || id === "import") {
+            showBackup = id === "export" ? "out" : "in";
+            backup = id === "export" ? JSON.stringify(state) : "";
+            settingsMessage = "";
+            render();
+            const e = document.getElementById("backup");
+            e.focus();
+            if (id === "export") e.select();
+            return;
+          }
+          if (id === "applyImport") {
+            const e = document.getElementById("backup");
+            backup = e.value;
+            const v = backup.length < 100000 ? parsed(backup) : null;
+            if (!v) {
+              settingsMessage =
+                "This code is incomplete or from a different trainer.";
+              render();
+              return;
+            }
+            state = v;
+            save();
+            backup = "";
+            showBackup = false;
+            group = groupAt();
+            settingsMessage = "Your progress has been restored.";
+            render();
+          }
+        }
+        document.addEventListener("click", (e) => {
+          const b = e.target.closest?.("[data-act]");
+          if (b && !b.disabled) act(b.dataset.act);
+        });
+        document.addEventListener("change", (e) => {
+          const x = e.target;
+          switch (x.id) {
+            case "group":
+              group = Number(x.value);
+              render();
+              break;
+            case "from":
+              from = Number(x.value);
+              if (from > to) to = from;
+              render();
+              break;
+            case "to":
+              to = Number(x.value);
+              if (to < from) from = to;
+              render();
+              break;
+            case "which":
+              which = x.value;
+              break;
+            case "scope":
+              scope = x.value;
+              break;
+            case "numberType":
+              numberType = x.value;
+              break;
+            case "jmode":
+              jmode = x.value;
+              break;
+            case "jpick":
+              jpick = Number(x.value);
+              break;
+            case "chosenJ":
+              chosenJ = Number(x.value);
+              render();
+              break;
+          }
+        });
+        document.addEventListener("input", (e) => {
+          if (e.target.id === "filter") {
+            filter = e.target.value;
+            document.getElementById("results").innerHTML = indexResults();
+          }
+        });
+        document.addEventListener("keydown", (e) => {
+          if (
+            screen !== "card" ||
+            e.repeat ||
+            e.altKey ||
+            e.ctrlKey ||
+            e.metaKey ||
+            e.target.closest?.(
+              'input,select,textarea,summary,a,[contenteditable="true"]',
+            )
+          )
+            return;
+          if (
+            e.code === "Space" &&
+            !revealed &&
+            !e.target.closest?.("button")
+          ) {
+            e.preventDefault();
+            act("reveal");
+          } else if (revealed && ["1", "2"].includes(e.key)) {
+            e.preventDefault();
+            grade(e.key === "2");
+          }
+        });
+        function incoming(v) {
+          const next = parsed(v);
+          if (next && next.stamp > state.stamp) {
+            state = next;
+            group = groupAt();
+            revealed = false;
+            if (screen === "card" || screen === "done")
+              screen = state.session
+                ? state.session.i === state.session.queue.length
+                  ? "done"
+                  : "card"
+                : "home";
+            render();
+          }
+        }
+        window.addEventListener("storage", (e) => {
+          if (e.key === KEY) incoming(e.newValue);
+        });
+        window.addEventListener("openai:set_globals", (e) => {
+          const s = e.detail?.globals?.widgetState?.privateContent?.surahOrder;
+          incoming(s);
+        });
+        hostOK = typeof window.openai?.setWidgetState === "function";
+        storageNotice();
+        render();
+      })();
+    </script>
+  </body>
+</html>
