@@ -667,19 +667,16 @@
         outline-offset: 2px;
       }
       .feedback {
-        padding: 0;
+        padding: 22px;
+        border: 1px solid #cbdccc;
+        border-radius: 12px;
+        background: #edf5ee;
         margin: 0 0 20px;
         overflow-wrap: anywhere;
       }
-      .feedback.retry .feedback-label {
-        color: #825a20;
-      }
-      .feedback-label {
-        display: block;
-        font-size: 0.9rem;
-        font-weight: 650;
-        margin-bottom: 7px;
-        color: var(--green);
+      .feedback.retry {
+        border-color: #e4d7ba;
+        background: #fcf7e9;
       }
       .feedback .answer {
         margin-top: 0;
@@ -691,6 +688,18 @@
       }
       .feedback p {
         font-size: 0.9rem;
+      }
+      .surah-answer {
+        display: grid;
+        gap: 12px;
+      }
+      .chapter-number {
+        font-family: var(--sans);
+        font-size: clamp(3rem, 8vw, 4rem);
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: -0.04em;
+        font-variant-numeric: tabular-nums;
       }
       kbd {
         display: inline-block;
@@ -1692,6 +1701,7 @@
             const s = n + (t === "f" ? 1 : t === "b" ? -1 : 0);
             return {
               title: t === "n" ? String(n) : name(s),
+              surah: s,
               arabic: s,
               hint: t === "n" ? name(s) : "Sūrah " + s,
             };
@@ -2093,6 +2103,13 @@
           start(m, m === "run" ? keys : priority(keys));
         }
         function answerMarkup(a) {
+          if (a.surah) {
+            const title = name(a.surah)
+              .normalize("NFD")
+              .replace(/\p{M}/gu, "")
+              .replace(/[ʿʾ]/g, "");
+            return `<div class="answer surah-answer"><strong>${esc(title)}</strong><span class="chapter-number"><span class="visually">Sūrah </span>${a.surah}</span></div>`;
+          }
           return `<div class="answer"><strong>${a.title}</strong>${a.arabic ? arabic(a.arabic) : ""}${a.hint ? `<small>${a.hint}</small>` : ""}${a.rows ? `<div class="results">${partRows(a.rows)}</div>` : ""}</div>`;
         }
         function card() {
@@ -2124,7 +2141,7 @@
               : p.kind === "reveal"
                 ? "Answer"
                 : "Not quite";
-            content = `<div class="feedback ${p.correct ? "" : "retry"}" role="status" aria-atomic="true"><span class="feedback-label">${label}</span>${answerMarkup(a)}</div>`;
+            content = `<div class="feedback ${p.correct ? "" : "retry"}" role="status" aria-atomic="true"><span class="visually">${label}. </span>${answerMarkup(a)}</div>`;
             actions = primaryButton(
               "next",
               s.i + 1 === s.queue.length ? "Finish" : "Next",
