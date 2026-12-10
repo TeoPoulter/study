@@ -57,3 +57,6 @@ The vellum-friends-beta branch was prepared against 08ed110. Release af068042c3b
 
 
 Live acceptance verified Pages run 31 at be6a606, both invitation previews, the guest admin access guard and all five Arabic answers at phone width, including number-key input and the Google save prompt. The vellum-beta-review branch builds e6c0187fc6e6 with clearer completion wording, access to offline shared sets and reporting from completed tests. Local React interactions and the production moderation transaction passed with disposable fixtures.
+
+
+Pages run 32 succeeded at b3f35ba and the production config returned e6c0187fc6e6. The French starter resumed and showed the corrected five-card finish. An offline reload opened the saved 23-card Arabic set. The vellum-offline-entry branch validates the HTML against both hashed entry assets before activating or confirming an offline download. Isolated worker tests cover stale caches, disconnected deep links and a mismatch during deployment. Keep the release identifier when publishing this worker-only change.
