@@ -31,3 +31,5 @@ The directory has a page-specific WhatsApp sharing image, faculty-guides-preview
 ## Vellum
 
 Vellum is hosted at /vellum/ using production release 96925ea45a16 and its existing Supabase project. Its offline worker is scoped to /vellum/. Named screens use Jekyll permalinks. The root 404 handles Vellum set and session links before they reach the app. Preserve the route bootstrap when updating the release. Guest progress is local to each origin and can be moved through Settings using full backup export and restore.
+
+The owner sign-up directory update uses Vellum release 7fa29e5b1c8d. Prepared against main at 1cb9684 with passing application, React interaction and PostgreSQL permission tests. The production database migration was applied on 10 December 2026. A read-only check on production verified that the proper owner could load sign-ups, an ordinary authenticated identity was denied, and anonymous execution was blocked. Verify the deployment revision and the owner view after publishing the Pages assets.
