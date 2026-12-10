@@ -39,3 +39,7 @@ Release 60951668f724 adds Google sign-in to the account forms, Settings and admi
 ## Vellum account menu and Settings, 10 December 2026
 
 Prepared release 13a5c14edc1e on vellum-account-menu from 7c403d6. The signed-in account menu provides Settings, role-appropriate administration and guarded logout. Settings groups theme previews, study and audio preferences, account actions, and data management. Section links support browser history. The production build, TypeScript checks, all 169 regression tests and focused guest, learner and administrator interaction checks passed. After publishing, check /vellum/settings and confirm the same revision in /vellum/config.json.
+
+## Vellum owner dashboard, 10 December 2026
+
+Release 4a332cb02269, prepared on vellum-owner-dashboard from 62e01f6. The admin sidebar entry opens the user directory. Each profile provides paginated lists of synced sets, study sessions and recorded account sign-ins. Production database migration 010 added two read-only owner-checked functions and timestamps for new auth sessions. Existing retained session starts were backfilled. The Privacy page explains these fields. TypeScript, all 169 regression tests, UI drill-down and PostgreSQL permission checks passed. Verify the published revision and /vellum/admin/ after Pages deploys.
