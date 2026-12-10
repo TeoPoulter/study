@@ -54,3 +54,6 @@ Release 4a332cb02269, prepared on vellum-owner-dashboard from 62e01f6. The admin
 
 The vellum-friends-beta branch was prepared against 08ed110. Release af068042c3b1 adds five-card French and Arabic invitations, short targeted practice, AQA translations, AMAR lessons, learner reports, owner previews and invitation counts. The private database migration is applied. TypeScript, 176 application tests and PostgreSQL role and moderation checks passed. Verify the live Pages release and the French and Arabic invitations after merging.
 
+
+
+Live acceptance verified Pages run 31 at be6a606, both invitation previews, the guest admin access guard and all five Arabic answers at phone width, including number-key input and the Google save prompt. The vellum-beta-review branch builds e6c0187fc6e6 with clearer completion wording, access to offline shared sets and reporting from completed tests. Local React interactions and the production moderation transaction passed with disposable fixtures.
