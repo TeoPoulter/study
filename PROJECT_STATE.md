@@ -48,3 +48,9 @@ Prepared release 13a5c14edc1e on vellum-account-menu from 7c403d6. The signed-in
 ## Vellum owner dashboard, 10 December 2026
 
 Release 4a332cb02269, prepared on vellum-owner-dashboard from 62e01f6. The admin sidebar entry opens the user directory. Each profile provides paginated lists of synced sets, study sessions and recorded account sign-ins. Production database migration 010 added two read-only owner-checked functions and timestamps for new auth sessions. Existing retained session starts were backfilled. The Privacy page explains these fields. TypeScript, all 169 regression tests, UI drill-down and PostgreSQL permission checks passed. Verify the published revision and /vellum/admin/ after Pages deploys.
+
+
+## Vellum friends beta, 10 December 2026
+
+The vellum-friends-beta branch was prepared against 08ed110. Release af068042c3b1 adds five-card French and Arabic invitations, short targeted practice, AQA translations, AMAR lessons, learner reports, owner previews and invitation counts. The private database migration is applied. TypeScript, 176 application tests and PostgreSQL role and moderation checks passed. Verify the live Pages release and the French and Arabic invitations after merging.
+
