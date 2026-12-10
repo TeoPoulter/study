@@ -1,3 +1,8 @@
+
+
+## Vellum Google sign-in branding, 10 December 2026
+
+The Vellum Google Auth project has its app name, book logo, homepage and privacy page configured. The vellum-google-brand-ownership branch adds Google’s verification file under /vellum/ against 512875f. Keep that file available for ongoing ownership checks. After Pages publishes, verify the Vellum URL-prefix property in Search Console. Google asks for 24 hours after ownership verification before resubmitting the branding check.
 # Study in Madinah project state
 
 Website: https://studyinmadinah.uk/
