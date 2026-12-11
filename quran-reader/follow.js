@@ -1,0 +1,338 @@
+// Follow my recitation: listens through the microphone, recognises the recitation on this device with
+// Tarteel's open-source Qur'an model, finds the place in the whole Qur'an and keeps that word in view.
+// Nothing is recorded or sent anywhere.
+
+const LETTER_RE = /[ء-غف-يٱکی]/;
+const MARKS_RE = /[ؐ-ًؚ-ٟۖ-ۭـ]/g;
+const MAP = { 'ٱ': 'ا', 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ى': 'ي', 'ة': 'ه', 'ؤ': 'و', 'ئ': 'ي', 'ء': '' };
+
+export function norm(w) {
+  w = w.replace(/ىٰ/g, 'ى').replace(/ٰ/g, 'ا').replace(MARKS_RE, '');
+  let o = '';
+  for (const c of w) {
+    const m = MAP[c];
+    const ch = m === undefined ? c : m;
+    if (ch && ch >= 'ء' && ch <= 'ي') o += ch;
+  }
+  return o;
+}
+const skel = (w) => w.replace(/ا/g, '');
+
+function lev(a, b) {
+  if (a === b) return 0;
+  const n = a.length, m = b.length;
+  if (!n) return m; if (!m) return n;
+  let prev = new Array(m + 1), cur = new Array(m + 1);
+  for (let j = 0; j <= m; j++) prev[j] = j;
+  for (let i = 1; i <= n; i++) {
+    cur[0] = i;
+    const ca = a.charCodeAt(i - 1);
+    for (let j = 1; j <= m; j++) {
+      const c = ca === b.charCodeAt(j - 1) ? 0 : 1;
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + c);
+    }
+    [prev, cur] = [cur, prev];
+  }
+  return prev[m];
+}
+function sim1(a, b) { if (!a || !b) return 0; return 1 - lev(a, b) / Math.max(a.length, b.length); }
+export function sim(a, b) {
+  if (a === b) return 1;
+  return Math.max(sim1(a, b), sim1(skel(a), skel(b)));
+}
+const matchScore = (s) => (s >= 0.5 ? 2 * s - 1 : Math.max(-1, 2 * s - 1.2));
+
+/* ------------------------------------------------------------------ the Qur'an as one long list of words */
+export class Index {
+  constructor(words, surahs) {
+    this.Q = []; this.S = []; this.A = []; this.W = [];
+    const bas = 'بسم الله الرحمان الرحيم'.split(' ');
+    for (let s = 1; s <= 114; s++) {
+      // a sūrah is usually opened with the basmalah, which is not an āyah (except in al-Fātiḥah)
+      if (surahs[s - 1].b) bas.forEach((w, i) => this.push(w, s, 0, i));
+      words[s - 1].forEach((line, ai) => line.split(' ').forEach((w, wi) => this.push(w, s, ai + 1, wi)));
+    }
+    this.N = this.Q.length;
+    this.K = this.Q.map(skel);
+    this.big = new Map();
+    for (let i = 0; i + 1 < this.N; i++) {
+      const k = this.K[i] + ' ' + this.K[i + 1];
+      let arr = this.big.get(k); if (!arr) this.big.set(k, (arr = [])); arr.push(i);
+    }
+    this.start = new Map();
+    for (let i = 0; i < this.N; i++) { const key = this.S[i] * 1000 + this.A[i]; if (!this.start.has(key)) this.start.set(key, i); }
+  }
+  push(w, s, a, wi) { this.Q.push(w); this.S.push(s); this.A.push(a); this.W.push(wi); }
+  at(s, a, w) { const st = this.start.get(s * 1000 + a); return st == null ? null : st + (w || 0); }
+}
+
+/* Local alignment of the heard words H against Q[lo..hi). Gaps are cheap on the Qur'an side (skipped or
+   unheard words) and a little dearer on the heard side (noise). Two heard words may make one written word
+   and the other way round (e.g. يا أيها / يٰٓأيها). Returns where the latest heard word sits. */
+export function align(ix, H, lo, hi) {
+  lo = Math.max(0, lo); hi = Math.min(ix.N, hi);
+  const n = H.length, m = hi - lo;
+  if (!n || m <= 0) return null;
+  const GAP_H = 0.7, GAP_Q = 0.35;
+  const D = new Float32Array((n + 1) * (m + 1));
+  const C = new Int16Array((n + 1) * (m + 1));   // matched words along the path
+  const idx = (i, j) => i * (m + 1) + j;
+  let best = 0, bi = 0, bj = 0, bc = 0;
+  const Hs = H.map(skel);
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= m; j++) {
+      const q = ix.Q[lo + j - 1];
+      const s = sim(H[i - 1], q);
+      let v = 0, c = 0;
+      let t = D[idx(i - 1, j - 1)] + matchScore(s);
+      if (t > v) { v = t; c = C[idx(i - 1, j - 1)] + (s >= 0.6 ? 1 : 0); }
+      t = D[idx(i - 1, j)] - GAP_H; if (t > v) { v = t; c = C[idx(i - 1, j)]; }
+      t = D[idx(i, j - 1)] - GAP_Q; if (t > v) { v = t; c = C[idx(i, j - 1)]; }
+      if (i >= 2) {          // two heard words = one written word
+        const s2 = sim(H[i - 2] + H[i - 1], q);
+        if (s2 >= 0.75) { t = D[idx(i - 2, j - 1)] + matchScore(s2) + 0.2; if (t > v) { v = t; c = C[idx(i - 2, j - 1)] + 1; } }
+      }
+      if (j >= 2) {          // one heard word = two written words
+        const s3 = sim(H[i - 1], ix.Q[lo + j - 2] + q);
+        if (s3 >= 0.75) { t = D[idx(i - 1, j - 2)] + matchScore(s3) + 0.2; if (t > v) { v = t; c = C[idx(i - 1, j - 2)] + 1; } }
+      }
+      D[idx(i, j)] = v; C[idx(i, j)] = c;
+      // prefer alignments that reach the most recent heard words
+      const score = v - (n - i) * 0.15;
+      if (score > best) { best = score; bi = i; bj = j; bc = c; }
+    }
+  }
+  if (!bi) return null;
+  const trailing = Math.min(2, n - bi);
+  return { score: best, matched: bc, end: lo + bj - 1, estimate: Math.min(ix.N - 1, lo + bj - 1 + trailing), heard: n, endI: bi };
+}
+
+export function search(ix, H, near) {
+  if (H.length < 3) return null;
+  const votes = new Map();
+  const Hs = H.map(skel);
+  for (let k = 0; k + 1 < H.length; k++) {
+    const arr = ix.big.get(Hs[k] + ' ' + Hs[k + 1]);
+    if (!arr || arr.length > 400) continue;            // very common pairs say little
+    const w = 1 / Math.sqrt(arr.length);
+    for (const p of arr) {
+      const b = Math.floor((p - k) / 6);
+      votes.set(b, (votes.get(b) || 0) + w);
+    }
+  }
+  const cands = [...votes.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const res = [];
+  for (const [b] of cands) {
+    const st = b * 6;
+    const r = align(ix, H, st - 12, st + H.length * 2 + 16);
+    if (r) res.push(r);
+  }
+  if (!res.length) return null;
+  res.sort((a, b) => b.score - a.score);
+  const top = res[0];
+  const rival = res.find((r) => Math.abs(r.end - top.end) > 25);
+  let pick = top;
+  if (rival && top.score - rival.score < 0.8) {
+    // the same words occur in more than one place (e.g. the refrain of ar-Raḥmān)
+    if (near == null) return { ambiguous: true, ...top };
+    const close = res.filter((r) => top.score - r.score < 0.8).sort((a, b) => dist(a.end, near) - dist(b.end, near));
+    pick = close[0];
+  }
+  return pick;
+}
+const dist = (p, near) => (p >= near ? p - near : (near - p) * 3);
+
+/* ------------------------------------------------------------------ microphone */
+const WORKLET = `
+class Tap extends AudioWorkletProcessor {
+  constructor(o) { super(); this.ratio = sampleRate / 16000; this.acc = 0; this.buf = new Float32Array(1600); this.n = 0; }
+  process(inputs) {
+    const ch = inputs[0] && inputs[0][0];
+    if (ch) {
+      for (let i = 0; i < ch.length; i++) {
+        this.acc += 1;
+        if (this.acc >= this.ratio) { this.acc -= this.ratio; this.buf[this.n++] = ch[i]; if (this.n === this.buf.length) { this.port.postMessage(this.buf.slice(0)); this.n = 0; } }
+      }
+    }
+    return true;
+  }
+}
+registerProcessor('qr-tap', Tap);`;
+
+class Mic {
+  constructor(onChunk) { this.onChunk = onChunk; }
+  async start() {
+    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    const AC = window.AudioContext || window.webkitAudioContext;
+    try { this.ctx = new AC({ sampleRate: 16000 }); } catch (e) { this.ctx = new AC(); }
+    const url = URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' }));
+    await this.ctx.audioWorklet.addModule(url);
+    URL.revokeObjectURL(url);
+    this.src = this.ctx.createMediaStreamSource(this.stream);
+    this.node = new AudioWorkletNode(this.ctx, 'qr-tap');
+    this.node.port.onmessage = (e) => this.onChunk(e.data);
+    const mute = this.ctx.createGain(); mute.gain.value = 0;
+    this.src.connect(this.node); this.node.connect(mute); mute.connect(this.ctx.destination);
+    if (this.ctx.state === 'suspended') await this.ctx.resume();
+  }
+  stop() {
+    try { this.node && this.node.disconnect(); } catch (e) {}
+    try { this.src && this.src.disconnect(); } catch (e) {}
+    try { this.stream && this.stream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+    try { this.ctx && this.ctx.close(); } catch (e) {}
+    this.node = this.src = this.stream = this.ctx = null;
+  }
+}
+
+/* ------------------------------------------------------------------ the controller */
+export function createFollower(api) {
+  const RING = 16000 * 24;
+  const ring = new Float32Array(RING);
+  let written = 0;                         // total samples received
+  let noise = 0.004, lastVoice = -1e9, voiced = 0;
+  const frames = new Float32Array(200); let fi = 0, fcount = 0;   // loudness of the last 4 seconds, 20 ms each
+  let worker = null, ready = false, busy = false, runId = 0;
+  let mic = null, on = false, ix = null;
+  let pos = null, misses = 0, pendingJump = null, lastGood = 0, lastAnyResult = 0;
+  let timer = 0;
+
+  function onChunk(buf) {
+    // simple voice detector: compare loudness with a slowly learned noise floor
+    for (let off = 0; off < buf.length; off += 320) {
+      let e = 0; const end = Math.min(buf.length, off + 320);
+      for (let i = off; i < end; i++) e += buf[i] * buf[i];
+      const rms = Math.sqrt(e / (end - off));
+      frames[fi] = rms; fi = (fi + 1) % frames.length; fcount++;
+      if (fcount % 10 === 0) {
+        // background level = the quietest moments of the last few seconds (there are always gaps between words)
+        let mn = Infinity; const k = Math.min(fcount, frames.length);
+        for (let i = 0; i < k; i++) if (frames[i] < mn) mn = frames[i];
+        noise = Math.min(Math.max(mn, 0.0005), 0.05);
+      }
+      if (rms > Math.max(0.005, noise * 3)) { lastVoice = performance.now(); voiced++; }
+    }
+    const n = buf.length, p = written % RING;
+    if (p + n <= RING) ring.set(buf, p); else { ring.set(buf.subarray(0, RING - p), p); ring.set(buf.subarray(RING - p), 0); }
+    written += n;
+  }
+  function lastSeconds(sec) {
+    const n = Math.min(written, Math.round(sec * 16000));
+    const out = new Float32Array(n);
+    const startAbs = written - n;
+    for (let i = 0; i < n; i++) out[i] = ring[(startAbs + i) % RING];
+    return out;
+  }
+
+  function tracking() { return pos != null && misses < 3; }
+
+  function tick() {
+    if (!on || !ready || busy) return;
+    const now = performance.now();
+    if (now - lastVoice > 1400) {                         // quiet: nothing to do, keep the place
+      if (pos != null) api.setFollow('paused');
+      return;
+    }
+    const sec = tracking() ? 4 : 8;
+    if (written < 16000 * 1.2) return;
+    const audio = lastSeconds(sec);
+    busy = true;
+    worker.postMessage({ type: 'run', id: ++runId, audio, maxTokens: tracking() ? 72 : 140 }, [audio.buffer]);
+  }
+
+  function onResult(m) {
+    busy = false; lastAnyResult = performance.now();
+    if (!on) return;
+    let H = (m.text || '').split(/\s+/).map(norm).filter(Boolean);
+    // the model sometimes gets stuck repeating a word on unclear audio: keep at most two in a row
+    H = H.filter((w, i) => !(i >= 2 && w === H[i - 1] && w === H[i - 2]));
+    if (!H.length) { misses++; status(); return; }
+    let placed = false;
+    if (pos != null) {
+      const r = align(ix, H, pos - 30, pos + 160);
+      if (r) {
+        const ahead = r.estimate - pos;
+        // the further from the last place, the more of the heard words must agree
+        const need = ahead < -12 ? 3 : ahead > 40 ? 2.6 + (ahead - 40) * 0.01 : 1.4;
+        if (r.matched >= 2 && r.score >= need && (ahead <= 40 || r.matched >= 3)) { setPos(r.estimate); placed = true; }
+        else if (r.matched >= 1 && r.score >= 0.75 && ahead >= -2 && ahead <= 8) { setPos(r.estimate); placed = true; }   // one clear word right where expected
+      }
+    }
+    if (!placed && H.length >= 3) {
+      const g = search(ix, H, pos);
+      if (g && !g.ambiguous && g.matched >= 3 && g.score >= Math.max(2.4, 0.45 * H.length)) {
+        const strong = g.matched >= 4 && g.score >= 4.5;
+        if (pos == null || misses >= 3 || strong || (pendingJump != null && Math.abs(pendingJump - g.estimate) < 30)) {
+          setPos(g.estimate); placed = true; pendingJump = null;
+        } else pendingJump = g.estimate;
+      }
+    }
+    if (placed) { misses = 0; lastGood = performance.now(); } else misses++;
+    status();
+  }
+
+  function status() {
+    if (!on) return api.setFollow('off');
+    if (!ready) return;
+    api.setFollow(pos == null || misses >= 3 ? 'searching' : 'following', pos == null ? null : { s: ix.S[pos], a: ix.A[pos] });
+  }
+
+  async function setPos(p) {
+    p = Math.max(0, Math.min(ix.N - 1, p));
+    pos = p;
+    await api.showWord(ix.S[p], ix.A[p], ix.W[p]);
+  }
+
+  async function start(opts) {
+    if (on) return;
+    on = true;
+    api.setFollow('starting');
+    try {
+      if (!(opts && opts.noMic)) { mic = new Mic(onChunk); await mic.start(); }   // noMic: tests feed audio themselves
+    } catch (e) {
+      on = false; mic = null;
+      api.setFollow('off');
+      api.toast(e && e.name === 'NotAllowedError' ? 'Microphone access was not allowed' : 'Could not start the microphone', 3000);
+      return;
+    }
+    // begin where the page is, so local matching works from the first words
+    const here = api.currentPlace();
+    if (!worker) {
+      worker = new Worker(new URL('./listen-worker.js', import.meta.url), { type: 'module' });
+      worker.onmessage = (e) => {
+        const m = e.data;
+        if (m.type === 'progress') api.setFollow('loading', { loaded: m.loaded, total: m.total });
+        else if (m.type === 'ready') { ready = true; api.debug && api.debug('model', m); status(); }
+        else if (m.type === 'error') { api.toast('The recitation model could not load. Check the connection and try again.', 4000); stop(); worker = null; ready = false; }
+        else if (m.type === 'result') { api.debug && api.debug('heard', m); onResult(m); }
+      };
+      worker.postMessage({ type: 'load' });
+      api.setFollow('loading', null);
+    }
+    if (!ix) {
+      const [words] = await Promise.all([fetch(api.base + 'data/words.json').then((r) => r.json())]);
+      ix = new Index(words, api.surahs());
+    }
+    if (here) { const p = ix.at(here.s, here.a, 0); if (p != null) pos = p; }
+    misses = pos == null ? 3 : 0;
+    if (ready) status();
+    clearInterval(timer);
+    timer = setInterval(tick, 120);
+  }
+
+  function stop() {
+    on = false; clearInterval(timer);
+    if (mic) mic.stop(); mic = null;
+    busy = false; written = 0;
+    api.clearWord();
+    api.setFollow('off');
+  }
+
+  return {
+    start, stop,
+    toggle() { return on ? stop() : start(); },
+    get on() { return on; },
+    // for tests: feed audio instead of the microphone
+    _feed(buf) { onChunk(buf); },
+    _state() { return { pos, misses, ready, busy, written, place: pos == null ? null : [ix.S[pos], ix.A[pos], ix.W[pos]] }; }
+  };
+}

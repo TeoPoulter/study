@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Qur'an Reader · recitation self-test</title>
+<style>body{font:15px/1.5 -apple-system,system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;background:#fbf7ee;color:#1f1b14}pre{white-space:pre-wrap;background:#fff;border:1px solid #e6dcc7;border-radius:12px;padding:12px;direction:ltr}button{padding:10px 16px;border-radius:10px;border:0;background:#14574a;color:#fff;font-weight:600}</style>
+</head>
+<body>
+<h1>Recitation self-test</h1>
+<p>Loads the recitation model and transcribes a 22-second clip (al-Maʿārij 1–4) in four windows, to check speed on this device.</p>
+<button id="go">Run test</button>
+<pre id="out"></pre>
+<script type="module">
+const out = document.getElementById('out');
+const log = (s) => { out.textContent += s + '\n'; };
+window.RESULT = null;
+async function run() {
+  document.getElementById('go').disabled = true;
+  const t0 = performance.now();
+  const w = new Worker('../listen-worker.js', { type: 'module' });
+  const buf = await (await fetch('clip.mp3')).arrayBuffer();
+  const dec = await new (window.AudioContext || window.webkitAudioContext)().decodeAudioData(buf);
+  const o = new OfflineAudioContext(1, Math.ceil(dec.duration * 16000), 16000);
+  const s = o.createBufferSource(); s.buffer = dec; s.connect(o.destination); s.start();
+  const pcm = (await o.startRendering()).getChannelData(0);
+  const res = { results: [] };
+  let lastPct = -1;
+  w.onmessage = (e) => {
+    const m = e.data;
+    if (m.type === 'progress') { const p = m.total ? Math.round(100 * m.loaded / m.total) : 0; if (p !== lastPct && p % 10 === 0) { lastPct = p; log('downloading ' + p + '%'); } }
+    else if (m.type === 'ready') {
+      res.ready = m; res.loadMs = Math.round(performance.now() - t0);
+      log('ready: ' + m.mode + (m.gpuNote ? ' (' + m.gpuNote + ')' : '') + ' in ' + res.loadMs + ' ms');
+      [[0, 4], [5, 4], [10, 4], [14, 8]].forEach(([st, len], i) => w.postMessage({ type: 'run', id: i, audio: pcm.slice(st * 16000, (st + len) * 16000), maxTokens: 120 }));
+    }
+    else if (m.type === 'error') { log('error: ' + m.message); res.error = m.message; window.RESULT = res; }
+    else if (m.type === 'result') {
+      res.results.push({ ms: Math.round(m.ms), seconds: m.seconds, text: m.text, mode: m.mode });
+      log(Math.round(m.ms) + ' ms for ' + m.seconds + ' s: ' + m.text);
+      if (res.results.length === 4) { log('done'); window.RESULT = res; }
+    }
+  };
+  w.postMessage({ type: 'load' });
+}
+document.getElementById('go').onclick = run;
+if (location.hash === '#auto') run();
+</script>
+</body>
+</html>
