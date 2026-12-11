@@ -252,8 +252,9 @@ export function createFollower(api) {
       if (r) {
         const ahead = r.estimate - pos;
         // the further from the last place, the more of the heard words must agree
-        const need = ahead < -12 ? 3 : ahead > 40 ? 2.6 + (ahead - 40) * 0.01 : 1.4;
-        if (r.matched >= 2 && r.score >= need && (ahead <= 40 || r.matched >= 3)) { setPos(r.estimate); placed = true; }
+        const need = ahead < -4 ? 3 : ahead > 40 ? 2.6 + (ahead - 40) * 0.01 : 1.4;
+        if (ahead < 0 && ahead >= -4 && r.matched >= 2) placed = true;                     // a word or two behind: keep the highlight still
+        else if (r.matched >= 2 && r.score >= need && (ahead <= 40 || r.matched >= 3)) { setPos(r.estimate); placed = true; }
         else if (r.matched >= 1 && r.score >= 0.75 && ahead >= -2 && ahead <= 8) { setPos(r.estimate); placed = true; }   // one clear word right where expected
       }
     }
