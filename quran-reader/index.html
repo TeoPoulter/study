@@ -403,7 +403,10 @@ async function openAt(s, a, flash) {
     toast('Could not load the sūrah. Check the connection and try again.', 3500);
   } finally { busy = false; updateTail(); setTimeout(nearBottomCheck, 50); }
 }
-function afterLayout() { return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }
+function afterLayout() {
+  // two frames for layout; the timer covers a hidden tab, where frames are paused
+  return new Promise((r) => { let done = false; const f = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(() => requestAnimationFrame(f)); setTimeout(f, 120); });
+}
 
 async function appendNext() {
   const last = loaded[loaded.length - 1];
