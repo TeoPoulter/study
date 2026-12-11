@@ -16,6 +16,7 @@
   --bg: #fbf7ee; --ink: #1f1b14; --muted: #7b7262; --line: #e6dcc7; --card: #fffdf7;
   --accent: #14574a; --accent-ink: #fff; --gold: #9a7428; --flash: rgba(184,146,58,.22);
   --dock: rgba(255,253,247,.94); --shadow: 0 10px 34px rgba(40,30,10,.16);
+  --hl: rgba(20,87,74,.16); --hl-soft: rgba(20,87,74,.05);
   --qsize: 48px; --qlh: 2.15; --qwidth: 1100px; --qfont: "QR Scheherazade";
   /* tajweed (standard Dar al-Maʿrifah colour scheme) */
   --t-grey: #a3a3a3; --t-n: #537fff; --t-p: #4050ff; --t-m: #000ebc; --t-o: #2144c1;
@@ -27,6 +28,7 @@ html[data-theme="sepia"] { --bg: #f2e5c9; --ink: #33240f; --muted: #7d6a4b; --li
 html[data-theme="dark"], html[data-theme="black"] {
   --bg: #14181b; --ink: #ece6d8; --muted: #9aa19c; --line: #2a3236; --card: #1b2125; --accent: #2fa98c; --accent-ink: #06231c;
   --gold: #d4b05e; --dock: rgba(27,33,37,.94); --shadow: 0 10px 34px rgba(0,0,0,.5); --flash: rgba(212,176,94,.2);
+  --hl: rgba(47,169,140,.28); --hl-soft: rgba(47,169,140,.07);
   --t-grey: #7f8689; --t-n: #7ea0ff; --t-p: #8f97ff; --t-m: #a5adff; --t-o: #6f93f5;
   --t-q: #ff6a6e; --t-c: #ef6ad9; --t-f: #c979e8; --t-w: #8fdc4f; --t-i: #4fd2ff;
   --t-a: #2fc9a2; --t-u: #5fcf4f; --t-g: #ffa055;
@@ -57,6 +59,17 @@ html[data-layout="lines"] .ayah { display: block; margin-bottom: .25em; }
 .ayah { border-radius: .2em; transition: background-color .6s; }
 .ayah.flash { background: var(--flash); transition: none; }
 .end { color: var(--gold); white-space: nowrap; }
+.w { border-radius: .18em; transition: background-color .25s, box-shadow .25s; }
+.w.cur { background: var(--hl); box-shadow: 0 0 0 .08em var(--hl); }
+.ayah.cur-ayah { background: var(--hl-soft); }
+html[data-follow="on"] .ayah { transition: background-color .4s; }
+#followBtn { width: 46px; height: 46px; border-radius: 15px; border: 0; background: color-mix(in srgb, var(--ink) 5%, transparent); display: grid; place-items: center; position: relative; }
+#followBtn svg { width: 22px; height: 22px; }
+#followBtn.on { background: var(--accent); color: var(--accent-ink); }
+#followBtn.on::after { content: ""; position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: #ff4d4f; box-shadow: 0 0 0 2px var(--accent); animation: qrpulse 1.6s infinite; }
+@keyframes qrpulse { 50% { opacity: .35; } }
+#followPill { flex: none; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); white-space: nowrap; }
+@media (max-width: 640px) { #followBtn { width: 40px; height: 40px; } #followPill { font-size: 12px; padding: 5px 8px; } }
 html[data-numbers="off"] .end { display: none; }
 
 /* tajweed colours (only applied when tajweed is on; spans are not rendered when off) */
@@ -164,6 +177,7 @@ kbd { font: 600 12px ui-monospace, Menlo, monospace; border: 1px solid var(--lin
 
 <div id="topbar">
   <div id="where" aria-live="polite">Qur'an</div>
+  <div id="followPill" class="hidden" aria-live="polite"></div>
   <button class="icon-btn" id="fsBtn" title="Full screen (F)" aria-label="Full screen">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
   </button>
@@ -188,6 +202,9 @@ kbd { font: 600 12px ui-monospace, Menlo, monospace; border: 1px solid var(--lin
     <div class="val"><b id="speedVal">12</b>speed</div>
     <button id="speedUp" aria-label="Faster">+</button>
   </div>
+  <button id="followBtn" title="Follow my recitation (L)" aria-label="Follow my recitation" aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+  </button>
   <button id="settingsBtn" title="Settings" aria-label="Settings">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
   </button>
@@ -236,10 +253,11 @@ kbd { font: 600 12px ui-monospace, Menlo, monospace; border: 1px solid var(--lin
       <div class="lbl" style="color:var(--ink)">Keyboard</div>
       <kbd>Space</kbd> start / pause · <kbd>↑</kbd> <kbd>↓</kbd> speed while scrolling<br>
       <kbd>+</kbd> <kbd>−</kbd> text size · <kbd>T</kbd> tajweed · <kbd>F</kbd> full screen<br>
-      <kbd>S</kbd> go to sūrah · <kbd>Esc</kbd> close<br>
+      <kbd>S</kbd> go to sūrah · <kbd>L</kbd> follow my recitation · <kbd>Esc</kbd> close<br>
       Click or tap the text to start or pause.
     </div>
     <div class="row credits">
+      Follow my recitation: press the microphone once and just read. It recognises the recitation on this device with Tarteel's open-source Qur'an model (whisper-base-ar-quran, Apache 2.0) and keeps your place, including after pauses, skipped words or moving to another sūrah. No audio leaves your device. The model (about 80–95 MB) downloads the first time and is then kept by the browser.<br><br>
       Qur'an text: Uthmani script from <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a> via Quran.com. Tajweed rules: Quran.com tajweed data (from cpfair/quran-tajweed, CC BY 4.0). Font: Scheherazade New by SIL (Open Font Licence).
     </div>
   </div>
@@ -290,18 +308,33 @@ function getSurah(n) {
 
 /* ---------- rendering ---------- */
 function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+// Each word gets its own span (so the reader can follow recitation word by word). Words never join across
+// spaces, so this does not affect the shaping. A stop sign after a space stays with that space.
+const LETTER_RE = /[\u0621-\u063A\u0641-\u064A\u0671\u06A9\u06CC]/;
 function ayahHTML(text, spans, tajweed) {
-  if (!tajweed || !spans.length) return esc(text);
-  const cuts = new Set([0, text.length]);
-  for (const s of spans) { cuts.add(s[0]); cuts.add(s[1]); }
-  const b = [...cuts].sort((x, y) => x - y);
-  let out = '';
-  for (let i = 0; i + 1 < b.length; i++) {
-    const a = b[i], z = b[i + 1];
-    let best = null;
-    for (const s of spans) if (s[0] <= a && s[1] >= z && (!best || s[1] - s[0] < best[1] - best[0])) best = s;
-    const seg = esc(text.slice(a, z));
-    out += best ? '<span class="t' + best[2] + '">' + seg + '</span>' : seg;
+  const n = text.length;
+  let cls = null;
+  if (tajweed && spans.length) {
+    cls = new Array(n).fill(null); const len = new Array(n).fill(Infinity);
+    for (const sp of spans) { const L = sp[1] - sp[0]; for (let i = sp[0]; i < sp[1]; i++) if (L < len[i]) { len[i] = L; cls[i] = sp[2]; } }
+  }
+  const run = (a, z) => {
+    if (!cls) return esc(text.slice(a, z));
+    let out = '', i = a;
+    while (i < z) { let j = i + 1; while (j < z && cls[j] === cls[i]) j++; const seg = esc(text.slice(i, j)); out += cls[i] ? '<span class="t' + cls[i] + '">' + seg + '</span>' : seg; i = j; }
+    return out;
+  };
+  let out = '', w = 0, i = 0;
+  while (i < n) {
+    if (text[i] === ' ') {
+      let j = i; while (j < n && text[j] === ' ') j++;
+      let k = j; while (k < n && text[k] !== ' ') k++;
+      if (k > j && !LETTER_RE.test(text.slice(j, k))) { out += '<span class="nw">' + run(i, k) + '</span>'; i = k; continue; }
+      out += text.slice(i, j); i = j; continue;
+    }
+    let k = i; while (k < n && text[k] !== ' ') k++;
+    out += LETTER_RE.test(text.slice(i, k)) ? '<span class="w" data-w="' + (w++) + '">' + run(i, k) + '</span>' : '<span class="nw">' + run(i, k) + '</span>';
+    i = k;
   }
   return out;
 }
@@ -467,6 +500,7 @@ async function rerender() {
   datas.forEach((d) => reader.appendChild(buildSection(d)));
   restoreAnchor(anc);
   updateWhere();
+  if (lastShown) { hlWord = hlAyah = null; showWord(lastShown[0], lastShown[1], lastShown[2], true); }
 }
 function keepPlace(fn) {
   const anc = getAnchor();
@@ -532,6 +566,7 @@ function tick(t) {
 }
 function play() {
   if (playing) return;
+  if (follower && follower.on) { follower.stop(); store.set('qr.follow.v1', false); toast('Stopped following your recitation'); }
   playing = true; scrollPos = scrollY; lastT = 0;
   $('icoPlay').classList.add('hidden'); $('icoPause').classList.remove('hidden'); $('play').setAttribute('aria-label', 'Pause auto-scroll');
   raf = requestAnimationFrame(tick);
@@ -706,6 +741,7 @@ let downAt = null;
 reader.addEventListener('pointerdown', (e) => { downAt = { x: e.clientX, y: e.clientY, t: Date.now(), sy: scrollY }; });
 reader.addEventListener('click', (e) => {
   if (e.target.closest('button')) return;
+  if (follower && follower.on) { showChrome(); return; }      // while following, a tap must not start auto-scroll
   if (!downAt || Math.abs(e.clientX - downAt.x) > 8 || Math.abs(e.clientY - downAt.y) > 8 || Date.now() - downAt.t > 600) return;
   const sel = window.getSelection && window.getSelection(); if (sel && String(sel).length) return;
   if (document.body.classList.contains('chrome-hidden') && !playing) { showChrome(); return; }
@@ -727,6 +763,7 @@ addEventListener('keydown', (e) => {
   else if (k === '-' || k === '_') { e.preventDefault(); $('sizeDown').click(); toast('Size ' + S.size); }
   else if (k === 't' || k === 'T') setTajweed(!S.tajweed);
   else if ((k === 'f' || k === 'F') && canFS) toggleFS();
+  else if (k === 'l' || k === 'L') toggleFollow();
   else if (k === 's' || k === 'S') { e.preventDefault(); openSheet($('surahSheet')); setTimeout(() => $('search').focus(), 320); }
   else showChrome();
 });
@@ -735,6 +772,99 @@ addEventListener('keydown', (e) => {
 async function ensureFont() {
   try { await document.fonts.load('40px "QR Scheherazade"', 'بِسْمِ ٱللَّهِ ۝١'); } catch (e) {}
 }
+
+
+/* ---------- follow my recitation ---------- */
+let follower = null, followLoading = null, followState = 'off';
+let hlWord = null, hlAyah = null, lastShown = null;
+let userScrollAt = 0, followTarget = null, followRaf = 0, followLastT = 0;
+['wheel', 'touchmove'].forEach((ev) => addEventListener(ev, () => { userScrollAt = performance.now(); followTarget = null; }, { passive: true }));
+addEventListener('keydown', (e) => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key) && !playing) userScrollAt = performance.now(); });
+
+function followScrollTo(y) {
+  followTarget = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, y));
+  if (!followRaf) { followLastT = 0; followRaf = requestAnimationFrame(followStep); }
+}
+function followStep(t) {
+  followRaf = 0;
+  if (followTarget == null) return;
+  const dt = followLastT ? Math.min(0.05, (t - followLastT) / 1000) : 0.016; followLastT = t;
+  const d = followTarget - scrollY;
+  if (Math.abs(d) < 1.5) { window.scrollTo(0, Math.round(followTarget)); followTarget = null; return; }
+  let step = d * Math.min(1, dt * 4.5);
+  if (Math.abs(step) < 1) step = Math.sign(d);
+  window.scrollTo(0, scrollY + step);
+  followRaf = requestAnimationFrame(followStep);
+}
+async function ensureSurah(s, a) {
+  for (let tries = 0; tries < 40 && !loaded.includes(s); tries++) {
+    const first = loaded[0], last = loaded[loaded.length - 1];
+    if (busy) { await new Promise((r) => setTimeout(r, 60)); continue; }
+    if (s === last + 1) await appendNext();
+    else if (s === first - 1) await prependPrev();
+    else await openAt(s, Math.max(1, a), false);
+  }
+  return loaded.includes(s);
+}
+async function showWord(s, a, w, noScroll) {
+  if (!(await ensureSurah(s, a))) return;
+  let el = null, ay = null;
+  if (a === 0) {
+    const sec = reader.querySelector('.surah[data-s="' + s + '"]');
+    el = sec && (sec.querySelector('.basmala .w[data-w="' + w + '"]') || sec.querySelector('.basmala'));
+  } else {
+    ay = findAyah(s, a);
+    el = ay && ay.querySelector('.w[data-w="' + w + '"]');
+  }
+  if (!el) return;
+  lastShown = [s, a, w];
+  if (hlWord && hlWord !== el) hlWord.classList.remove('cur');
+  if (hlAyah && hlAyah !== ay) hlAyah.classList.remove('cur-ayah');
+  el.classList.add('cur'); hlWord = el;
+  if (ay) ay.classList.add('cur-ayah'); hlAyah = ay;
+  if (noScroll || performance.now() - userScrollAt < 2500) return;
+  const top = el.getBoundingClientRect().top;
+  const want = innerHeight * 0.3;
+  if (Math.abs(top - want) > 6) followScrollTo(scrollY + top - want);
+}
+function clearWord() {
+  if (hlWord) hlWord.classList.remove('cur');
+  if (hlAyah) hlAyah.classList.remove('cur-ayah');
+  hlWord = hlAyah = lastShown = null;
+}
+function setFollow(state, info) {
+  const on = state !== 'off';
+  followState = state;
+  root.dataset.follow = on ? 'on' : 'off';
+  $('followBtn').classList.toggle('on', on);
+  $('followBtn').setAttribute('aria-pressed', String(on));
+  const pill = $('followPill');
+  let txt = '';
+  if (state === 'starting') txt = 'Starting microphone…';
+  else if (state === 'loading') txt = info && info.total ? 'Getting the recitation model ' + Math.min(99, Math.round(100 * info.loaded / info.total)) + '%' : 'Getting the recitation model…';
+  else if (state === 'searching') txt = 'Listening · start reciting';
+  else if (state === 'following') txt = 'Following' + (info ? ' · ' + info.s + ':' + (info.a || 1) : '');
+  else if (state === 'paused') txt = pill.textContent || 'Listening';
+  pill.textContent = txt;
+  pill.classList.toggle('hidden', !on);
+}
+const api = {
+  base: BASE, toast, showWord, clearWord, setFollow,
+  surahs: () => INDEX.surahs,
+  currentPlace: () => (loaded.length ? { s: curS, a: curA } : null),
+  debug: null
+};
+async function toggleFollow() {
+  if (!follower) {
+    if (!followLoading) followLoading = import(BASE + 'follow.js').then((m) => { follower = m.createFollower(api); });
+    try { await followLoading; } catch (e) { followLoading = null; toast('Could not start following. Check the connection.', 3000); return; }
+  }
+  if (follower.on) { follower.stop(); store.set('qr.follow.v1', false); }
+  else { if (playing) pause(); await follower.start(); store.set('qr.follow.v1', follower.on); }
+}
+$('followBtn').addEventListener('click', toggleFollow);
+window.__qr = { api, follower: () => follower, toggleFollow,
+  async startTest() { if (!follower) { followLoading = followLoading || import(BASE + 'follow.js').then((m) => { follower = m.createFollower(api); }); await followLoading; } await follower.start({ noMic: true }); } };
 
 /* ---------- start ---------- */
 async function init() {
@@ -755,6 +885,9 @@ async function init() {
   a = clamp(Number.isFinite(a) ? a : 1, 1, INDEX.surahs[s - 1].v);
   await openAt(s, a, false);
   $('loading').classList.add('gone');
+  if (store.get('qr.follow.v1', false) && navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: 'microphone' }).then((st) => { if (st.state === 'granted') toggleFollow(); }).catch(() => {});
+  }
   setTimeout(() => $('loading').remove(), 400);
 }
 init();
