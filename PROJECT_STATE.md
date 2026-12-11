@@ -63,4 +63,4 @@ Pages run 32 succeeded at b3f35ba and the production config returned e6c0187fc6e
 
 ## Book plan page, 11 December 2026
 
-Unlisted page /reason-to-believe/ (reason-to-believe.html) records the level-by-level plan for Teo's book *A Reason to Believe*. It is noindex, excluded from the sitemap and not linked from navigation. Add each new level as its own section only after Teo confirms it. Level 1 confirmed 11 December 2026. Branch reason-to-believe-plan, prepared against c8e4242. Next: add Level 2 once confirmed.
+Unlisted page /reason-to-believe/ (reason-to-believe.html) records the level-by-level plan for Teo's book *A Reason to Believe*. It is noindex, excluded from the sitemap and not linked from navigation. Add each new level as its own section only after Teo confirms it. Level 1 confirmed 11 December 2026 (branch reason-to-believe-plan, merged as b67fd5f). Level 2 confirmed 11 December 2026 (branch reason-to-believe-level-2). Next: add Level 3 once confirmed.
