@@ -60,3 +60,7 @@ Live acceptance verified Pages run 31 at be6a606, both invitation previews, the 
 
 
 Pages run 32 succeeded at b3f35ba and the production config returned e6c0187fc6e6. The French starter resumed and showed the corrected five-card finish. An offline reload opened the saved 23-card Arabic set. The vellum-offline-entry branch validates the HTML against both hashed entry assets before activating or confirming an offline download. Isolated worker tests cover stale caches, disconnected deep links and a mismatch during deployment. Keep the release identifier when publishing this worker-only change.
+
+## Book plan page, 11 December 2026
+
+Unlisted page /reason-to-believe/ (reason-to-believe.html) records the level-by-level plan for Teo's book *A Reason to Believe*. It is noindex, excluded from the sitemap and not linked from navigation. Add each new level as its own section only after Teo confirms it. Level 1 confirmed 11 December 2026. Branch reason-to-believe-plan, prepared against c8e4242. Next: add Level 2 once confirmed.
