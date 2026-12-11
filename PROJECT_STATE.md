@@ -64,3 +64,11 @@ Pages run 32 succeeded at b3f35ba and the production config returned e6c0187fc6e
 ## Book plan page, 11 December 2026
 
 Unlisted page /reason-to-believe/ (reason-to-believe.html) records the level-by-level plan for Teo's book *A Reason to Believe*. It is noindex, excluded from the sitemap and not linked from navigation. Add each new level as its own section only after Teo confirms it. Level 1 confirmed 11 December 2026 (branch reason-to-believe-plan, merged as b67fd5f). Level 2 confirmed 11 December 2026 (branch reason-to-believe-level-2). Next: add Level 3 once confirmed.
+
+## Qur'an reader, 11 December 2026
+
+Unlisted page /quran-reader/ (quran-reader/index.html, no Jekyll front matter, noindex, not linked from navigation). Built for reading with very large text on a MacBook and on a phone: auto-scroll measured in lines per minute with smooth sub-pixel motion, text size 20–260 px, tajweed colours, Light / Sepia / Dark / Black themes, flowing or āyah-per-line layout, alignment, line spacing, page width, sūrah and juzʾ picker with go-to-āyah, carry-on into the next sūrah, auto-hiding controls, screen wake lock while scrolling, full screen, keyboard shortcuts, remembered position and settings. Deep links: /quran-reader/?s=18&a=10.
+
+Data is self-hosted in quran-reader/data (one JSON per sūrah plus index.json). Text is Quran.com's Uthmani text; tajweed spans come from Quran.com's tajweed text, aligned onto the clean text and snapped so no coloured run starts on a combining mark (Safari mis-shapes those). One source defect at 32:3 was repaired. Font is Scheherazade New (OFL) in quran-reader/fonts; Amiri Qur'an was tried and dropped because Safari mis-places its marks when coloured. The build scripts live outside the repository.
+
+Checked in Chromium and WebKit at 1440 × 900 and iPhone 13 size: loading, tajweed, size and spacing changes keep the same āyah at the reading line, window resize, auto-scroll speed, tap to start and pause, sūrah and juzʾ jumps, reload restore, continuous reading from 111 to the end of the Qur'an, no console errors.
