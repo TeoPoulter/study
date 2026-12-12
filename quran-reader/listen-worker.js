@@ -50,7 +50,7 @@ function setupDFT() {
   for (let k = 0; k < K; k++) for (let n = 0; n < N; n++) { const a = 2 * Math.PI * k * n / N; COS[k * N + n] = Math.cos(a); SIN[k * N + n] = Math.sin(a); }
 }
 function logMel(audio) {
-  const N = 400, H = 160, K = 201, pad = 16000;                 // 1 s of silence after the audio
+  const N = 400, H = 160, K = 201, pad = 8000;                  // 0.5 s of silence after the audio
   const L = audio.length + pad;
   const x = new Float32Array(L + 400);                           // reflect-pad 200 each side
   const src = (i) => (i < audio.length ? audio[i] : 0);
@@ -136,6 +136,18 @@ function load(force) {
   return loading;
 }
 
+// stop when the model starts repeating itself (it can on unclear audio): drop the repeat
+function looping(out) {
+  const n = out.length;
+  // three copies of the same run of tokens in a row (two can be genuine, e.g. دَكًّا دَكًّا)
+  for (let L = 2; L <= 24 && 3 * L <= n; L++) {
+    let same = true;
+    for (let i = 0; i < L && same; i++) if (out[n - 1 - i] !== out[n - 1 - L - i] || out[n - 1 - i] !== out[n - 1 - 2 * L - i]) same = false;
+    if (same) { out.length = n - 2 * L; return true; }
+  }
+  return false;
+}
+
 /* ---------------- recognition: greedy decoding with a key/value cache ---------------- */
 async function transcribe(audio, maxTokens) {
   const { data, T } = logMel(audio);
@@ -160,6 +172,7 @@ async function transcribe(audio, maxTokens) {
     for (const n of names) if (n.startsWith('past_key_values')) next[n] = n.includes('.encoder.') ? encKV[n] : r[n.replace('past_key_values', 'present')];
     if (bi === EOT) break;
     out.push(bi);
+    if (looping(out)) break;
     feeds = next;
   }
   return detok(out);

@@ -104,7 +104,8 @@ export function align(ix, H, lo, hi) {
   }
   if (!bi) return null;
   const trailing = Math.min(2, n - bi);
-  return { score: best, matched: bc, end: lo + bj - 1, estimate: Math.min(ix.N - 1, lo + bj - 1 + trailing), heard: n, endI: bi };
+  const lastSim = sim(H[bi - 1], ix.Q[lo + bj - 1]);
+  return { score: best, matched: bc, end: lo + bj - 1, estimate: Math.min(ix.N - 1, lo + bj - 1 + trailing), heard: n, endI: bi, lastSim };
 }
 
 export function search(ix, H, near) {
@@ -145,7 +146,7 @@ const dist = (p, near) => (p >= near ? p - near : (near - p) * 3);
 /* ------------------------------------------------------------------ microphone */
 const WORKLET = `
 class Tap extends AudioWorkletProcessor {
-  constructor(o) { super(); this.ratio = sampleRate / 16000; this.acc = 0; this.buf = new Float32Array(1600); this.n = 0; }
+  constructor(o) { super(); this.ratio = sampleRate / 16000; this.acc = 0; this.buf = new Float32Array(320); this.n = 0; }
   process(inputs) {
     const ch = inputs[0] && inputs[0][0];
     if (ch) {
@@ -232,16 +233,17 @@ export function createFollower(api) {
       if (pos != null) api.setFollow('paused');
       return;
     }
-    const sec = tracking() ? 4 : 8;
-    if (written < 16000 * 1.2) return;
+    const sec = tracking() ? 3 : 6;
+    if (written < 16000 * 0.8) return;
     const audio = lastSeconds(sec);
     busy = true;
-    worker.postMessage({ type: 'run', id: ++runId, audio, maxTokens: tracking() ? 72 : 140 }, [audio.buffer]);
+    worker.postMessage({ type: 'run', id: ++runId, audio, maxTokens: tracking() ? 60 : 120 }, [audio.buffer]);
   }
 
   function onResult(m) {
     busy = false; lastAnyResult = performance.now();
     if (!on) return;
+    setTimeout(tick, 0);
     let H = (m.text || '').split(/\s+/).map(norm).filter(Boolean);
     // the model sometimes gets stuck repeating a word on unclear audio: keep at most two in a row
     H = H.filter((w, i) => !(i >= 2 && w === H[i - 1] && w === H[i - 2]));
@@ -254,8 +256,8 @@ export function createFollower(api) {
         // the further from the last place, the more of the heard words must agree
         const need = ahead < -4 ? 3 : ahead > 40 ? 2.6 + (ahead - 40) * 0.01 : 1.4;
         if (ahead < 0 && ahead >= -4 && r.matched >= 2) placed = true;                     // a word or two behind: keep the highlight still
-        else if (r.matched >= 2 && r.score >= need && (ahead <= 40 || r.matched >= 3)) { setPos(r.estimate); placed = true; }
-        else if (r.matched >= 1 && r.score >= 0.75 && ahead >= -2 && ahead <= 8) { setPos(r.estimate); placed = true; }   // one clear word right where expected
+        else if (r.matched >= 2 && r.score >= need && (ahead <= 40 || r.matched >= 3)) { setPos(r.estimate, lead(r)); placed = true; }
+        else if (r.matched >= 1 && r.score >= 0.75 && ahead >= -2 && ahead <= 8) { setPos(r.estimate, lead(r)); placed = true; }   // one clear word right where expected
       }
     }
     if (!placed && H.length >= 3) {
@@ -263,7 +265,7 @@ export function createFollower(api) {
       if (g && !g.ambiguous && g.matched >= 3 && g.score >= Math.max(2.4, 0.45 * H.length)) {
         const strong = g.matched >= 4 && g.score >= 4.5;
         if (pos == null || misses >= 3 || strong || (pendingJump != null && Math.abs(pendingJump - g.estimate) < 30)) {
-          setPos(g.estimate); placed = true; pendingJump = null;
+          setPos(g.estimate, lead(g)); placed = true; pendingJump = null;
         } else pendingJump = g.estimate;
       }
     }
@@ -277,10 +279,17 @@ export function createFollower(api) {
     api.setFollow(pos == null || misses >= 3 ? 'searching' : 'following', pos == null ? null : { s: ix.S[pos], a: ix.A[pos] });
   }
 
-  async function setPos(p) {
+  // a whole last word means it has been said: show the word being said now (the next one), as the
+  // result always arrives a moment after the audio
+  function lead(r) { return r.endI === r.heard && r.lastSim >= 0.85 ? 1 : 0; }
+  let shown = -1;
+  async function setPos(p, ahead) {
     p = Math.max(0, Math.min(ix.N - 1, p));
     pos = p;
-    await api.showWord(ix.S[p], ix.A[p], ix.W[p]);
+    const d = Math.min(ix.N - 1, p + (ahead || 0));
+    if (d === shown) return;
+    shown = d;
+    await api.showWord(ix.S[d], ix.A[d], ix.W[d]);
   }
 
   async function start(opts) {
@@ -317,14 +326,14 @@ export function createFollower(api) {
     misses = pos == null ? 3 : 0;
     if (ready) status();
     clearInterval(timer);
-    timer = setInterval(tick, 120);
+    timer = setInterval(tick, 40);
   }
 
   function stop() {
     on = false; clearInterval(timer);
     if (mic) mic.stop(); mic = null;
     busy = false; written = 0;
-    api.clearWord();
+    api.clearWord(); shown = -1;
     api.setFollow('off');
   }
 
