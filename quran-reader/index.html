@@ -175,6 +175,11 @@ kbd { font: 600 12px ui-monospace, Menlo, monospace; border: 1px solid var(--lin
 @media (hover: none) { #keysRow { display: none; } }
 .hint { color: var(--muted); font-size: 13px; margin: 12px 2px 0; }
 .stick { position: sticky; top: -4px; z-index: 2; background: var(--card); padding: 4px 0 6px; }
+.pagemark { display: block; direction: ltr; margin: .45em calc(50% - 50vw) .55em; border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--ink) 22%, transparent); background: color-mix(in srgb, var(--ink) 2.5%, transparent); text-align: center; font: 500 max(15px, calc(var(--qsize) * .3))/1 -apple-system, system-ui, sans-serif; color: var(--ink); padding: .55em 0; letter-spacing: .02em; }
+.pagemark small { display: block; margin-top: .35em; font-size: .62em; font-weight: 650; color: var(--muted); letter-spacing: .06em; }
+.pagemark small.done { color: var(--accent); }
+html[data-pages="off"] .pagemark { display: none; }
+html { overflow-x: clip; }
 .juzmark { display: block; text-align: center; margin: .5em 0 .3em; font: 600 max(12px, calc(var(--qsize) * .22))/1.4 -apple-system, system-ui, sans-serif; color: var(--muted); letter-spacing: .05em; direction: ltr; }
 .juzmark::before, .juzmark::after { content: ""; display: inline-block; vertical-align: middle; width: min(18%, 120px); height: 1px; background: var(--line); margin: 0 .9em; }
 .juzmark.done { color: var(--accent); }
@@ -274,6 +279,7 @@ body.chrome-hidden #jbar { opacity: .5; }
       <div class="switch"><div>Tajweed colours</div><input type="checkbox" id="tajweed"></div>
       <div class="legend" id="legend"></div>
     </div>
+    <div class="row"><div class="switch"><div>Page dividers<small>Where each muṣḥaf page starts</small></div><input type="checkbox" id="pagesTog"></div></div>
     <div class="row"><div class="lbl">Theme</div><div class="seg" id="themeSeg"><button data-v="dark">Dark</button><button data-v="light">Light</button><button data-v="sepia">Sepia</button></div></div>
     <div class="row"><div class="lbl">Script</div><div class="seg" id="fontSeg"><button data-v="hafs">Muṣḥaf</button><button data-v="sch">Simple</button></div></div>
     <div class="row keys" id="keysRow">
@@ -320,7 +326,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-const DEFAULTS = { size: (Math.min(screen.width, innerWidth) < 600 ? 34 : 56), speed: 12, tajweed: true, theme: 'dark', font: 'hafs', layout: 'flow', align: 'center', lh: 2.2, width: 100, numbers: true, continuous: true, autohide: true };
+const DEFAULTS = { size: (Math.min(screen.width, innerWidth) < 600 ? 34 : 56), speed: 12, pages: true, tajweed: true, theme: 'dark', font: 'hafs', layout: 'flow', align: 'center', lh: 2.2, width: 100, numbers: true, continuous: true, autohide: true };
 const S = Object.assign({}, DEFAULTS, store.get('qr.settings.v2', {}));
 const saveSettings = () => store.set('qr.settings.v2', S);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -377,17 +383,32 @@ let BASMALA = null; // [text, spans] from 1:1
 function surahHTML(d) {
   const m = INDEX.surahs[d.n - 1];
   let h = '<section class="surah" data-s="' + d.n + '">';
+  h += pageMark(d.n, 1);
   h += '<div class="shead"><span class="frame">سُورَةُ ' + esc(m.ar) + '<span class="sub">' + d.n + ' · ' + esc(m.en) + ' · ' + m.v + ' āyāt</span></span></div>';
   if (m.b && BASMALA) h += '<div class="basmala">' + ayahHTML(BASMALA[0], BASMALA[1], S.tajweed) + '</div>';
   h += '<div class="ayat">';
   d.a.forEach((row, i) => {
+    if (i > 0) h += pageMark(d.n, i + 1);
     const jm = JUZ_AT && JUZ_AT.get(d.n * 1000 + i + 1);
-    if (jm && jm > 1) h += '<span class="juzmark' + ((K.juz[jm] || {}).done ? ' done' : '') + '" data-j="' + jm + '">Juzʾ ' + jm + ((K.juz[jm] || {}).done ? ' ✓' : '') + '</span>';
+    if (jm && jm > 1 && !(S.pages && PAGE_AT.has(d.n * 1000 + i + 1))) h += '<span class="juzmark' + ((K.juz[jm] || {}).done ? ' done' : '') + '" data-j="' + jm + '">Juzʾ ' + jm + ((K.juz[jm] || {}).done ? ' ✓' : '') + '</span>';
     h += '<span class="ayah" data-s="' + d.n + '" data-a="' + (i + 1) + '">' + ayahHTML(row[0], row[1], S.tajweed) +
          ' <span class="end">' + (S.font === 'hafs' ? '' : '۝') + arNum(i + 1) + '</span></span> ';
   });
   h += '</div></section>';
   return h;
+}
+// a Tarteel-style band where each page of the Madinah muṣḥaf begins (with the juzʾ when one starts there)
+function pageMark(s, a) {
+  const pg = PAGE_AT && PAGE_AT.get(s * 1000 + a);
+  if (!pg || pg === 1) return '';
+  const jm = JUZ_AT.get(s * 1000 + a), done = jm && (K.juz[jm] || {}).done;
+  // like the printed muṣḥaf (and Tarteel), the band carries the number of the page that has just ended
+  return '<span class="pagemark" data-p="' + pg + '">' + (pg - 1) + (jm ? '<small class="' + (done ? 'done' : '') + '">JUZʾ ' + jm + (done ? ' ✓' : '') + '</small>' : '') + '</span>';
+}
+function pageOf(s, a) {
+  const P = INDEX.pages; let lo = 0, hi = P.length - 1, ans = 0;
+  while (lo <= hi) { const m = (lo + hi) >> 1; const [ps, pa] = P[m]; if (ps < s || (ps === s && pa <= a)) { ans = m; lo = m + 1; } else hi = m - 1; }
+  return ans + 1;
 }
 function buildSection(d) {
   const t = document.createElement('template');
@@ -557,13 +578,14 @@ function applyVars() {
   root.style.setProperty('--qfont', S.font === 'sch' ? '"QR Scheherazade"' : '"QR Hafs"');
   root.dataset.theme = S.theme; root.dataset.layout = S.layout; root.dataset.align = S.align; root.dataset.font = S.font;
   root.dataset.numbers = S.numbers ? 'on' : 'off';
+  root.dataset.pages = S.pages ? 'on' : 'off';
   const meta = document.querySelector('meta[name=theme-color]');
   if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#181818';
 }
 function syncUI() {
   $('sizeLbl').textContent = S.size + ' px'; $('sizeRange').value = S.size;
   $('speedVal').textContent = fmtSpeed(S.speed); $('speedLbl').textContent = fmtSpeed(S.speed) + ' lines / min'; $('speedRange').value = S.speed;
-  $('tajweed').checked = S.tajweed;
+  $('tajweed').checked = S.tajweed; $('pagesTog').checked = S.pages;
   $('legend').style.display = S.tajweed ? '' : 'none';
   for (const [seg, key] of [['themeSeg', 'theme'], ['fontSeg', 'font']])
     for (const b of $(seg).children) b.setAttribute('aria-pressed', String(b.dataset.v === S[key]));
@@ -655,7 +677,7 @@ function updateWhere(force) {
   const m = INDEX.surahs[s - 1];
   const juz = juzOf(s, a);
   const jp = juzPct(juz);
-  $('where').innerHTML = esc(m.n + '. ' + m.en) + '<small>Āyah ' + a + ' · Juzʾ ' + juz + (jp > 0 ? ' · ' + (jp >= 100 ? '✓' : jp + '%') : '') + '</small>';
+  $('where').innerHTML = esc(m.n + '. ' + m.en) + '<small>Āyah ' + a + ' · Page ' + pageOf(s, a) + ' · Juzʾ ' + juz + (jp > 0 ? ' · ' + (jp >= 100 ? '✓' : jp + '%') : '') + '</small>';
   $('jbar').firstElementChild.style.width = (jp > 0 ? Math.min(100, jp) : 0) + '%';
   if (!(follower && follower.on)) noteScrollReading();
   const key = s + ':' + a;
@@ -755,6 +777,7 @@ $('textBtn').addEventListener('click', () => openSheet($('settingsSheet')));
 $('sizeRange').addEventListener('input', (e) => setSize(+e.target.value));
 $('speedRange').addEventListener('input', (e) => setSpeed(+e.target.value));
 $('tajweed').addEventListener('change', (e) => setTajweed(e.target.checked));
+$('pagesTog').addEventListener('change', async (e) => { S.pages = e.target.checked; saveSettings(); applyVars(); await rerender(); });
 $('themeSeg').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-v]'); if (!b) return;
   S.theme = b.dataset.v; applyVars(); saveSettings(); syncUI();
@@ -822,7 +845,7 @@ async function ensureFont() {
 /* ---------- khatm: progress through the 30 ajzāʾ ----------
    Progress only grows by reading on from where you got to (scrolling, auto-scroll or reciting); jumping
    ahead does not count. Stored on this device. */
-let CUM = null, JST = null, JUZ_AT = null;
+let CUM = null, JST = null, JUZ_AT = null, PAGE_AT = null;
 const K = Object.assign({ juz: {} }, store.get('qr.khatm.v1', {}));
 const saveK = () => store.set('qr.khatm.v1', K);
 let selJuz = 1;
@@ -831,6 +854,7 @@ function buildCum() {
   for (let s = 1; s <= 114; s++) { const wc = INDEX.wc[s - 1]; const c = []; for (let a = 1; a <= wc.length; a++) { c[a] = g; g += wc[a - 1]; } CUM[s] = c; }
   JST = INDEX.juz.map(([s, a]) => CUM[s][a]); JST.push(g);
   JUZ_AT = new Map(INDEX.juz.map(([s, a], i) => [s * 1000 + a, i + 1]));
+  PAGE_AT = new Map(INDEX.pages.map(([s, a], i) => [s * 1000 + a, i + 1]));
 }
 const juzLen = (j) => JST[j] - JST[j - 1];
 function juzPct(j) { const r = K.juz[j]; if (!r || !JST) return 0; return r.done ? 100 : Math.floor(100 * r.w / juzLen(j)); }
@@ -858,6 +882,8 @@ function juzDone(j) {
   const n = Object.values(K.juz).filter((r) => r.done).length;
   toast('Juzʾ ' + j + ' complete ✓  ·  ' + n + ' of 30', 2600);
   reader.querySelectorAll('.juzmark[data-j="' + j + '"]').forEach((m) => { m.classList.add('done'); m.textContent = 'Juzʾ ' + j + ' ✓'; });
+  const [js, ja] = INDEX.juz[j - 1], band = reader.querySelector('.pagemark[data-p="' + pageOf(js, ja) + '"] small');
+  if (band && JUZ_AT.get(js * 1000 + ja) === j) { band.classList.add('done'); band.textContent = 'JUZʾ ' + j + ' ✓'; }
 }
 function placeOf(j) {          // the āyah to carry on from in juzʾ j
   const r = K.juz[j];
