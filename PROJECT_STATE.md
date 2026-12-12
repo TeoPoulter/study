@@ -88,3 +88,7 @@ Checks: words and DOM spans agree for the new text; regression and simulated rec
 ## Khatm / juzʾ tracker, 12 December 2026
 
 Go to → Juzʾ shows the khatm (ajzāʾ read out of 30, share of the Qur'an), a panel for the chosen juzʾ (percentage, Carry on reading, From the start, Mark as read / not read) and a 30-cell grid with fills and ticks; "Start a new khatm" clears all (two taps). Progress only grows by reading on from the furthest point (more than 160 words ahead counts as a jump, not reading): by scrolling or auto-scroll (āyāt fully above the middle of the screen) or by Recite (the word being said). data/index.json now carries word counts per āyah ("wc"). A thin bar at the top and the top-bar label show the current juzʾ's progress; "Juzʾ n" dividers mark where each starts, ticked when read. Stored in localStorage (qr.khatm.v1), so per device. Tested in Chromium and WebKit at phone size: counting, jump ignored, carry on, completion toast.
+
+## Page dividers, 12 December 2026
+
+Tarteel-style full-width bands where each page of the Madinah muṣḥaf begins, carrying the number of the page just ended (as in the printed muṣḥaf and Tarteel) and the juzʾ when one starts there. Page starts (604) come from the Tanzil/alquran.cloud page numbers and live in data/index.json ("pages"). The top bar shows the page; Aa → Page dividers turns the bands off.
