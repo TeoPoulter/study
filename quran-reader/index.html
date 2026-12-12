@@ -8,8 +8,9 @@
 <meta name="theme-color" content="#fbf7ee">
 <title>Qur'an Reader</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/quran-reader/fonts/scheherazade-new.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/quran-reader/fonts/kfgqpc-hafs.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face { font-family: "QR Hafs"; src: url("/quran-reader/fonts/kfgqpc-hafs.woff2") format("woff2"); font-display: block; }
 @font-face { font-family: "QR Scheherazade"; src: url("/quran-reader/fonts/scheherazade-new.woff2") format("woff2"); font-display: block; }
 
 :root {
@@ -17,21 +18,18 @@
   --accent: #14574a; --accent-ink: #fff; --gold: #9a7428; --flash: rgba(184,146,58,.22);
   --dock: rgba(255,253,247,.94); --shadow: 0 10px 34px rgba(40,30,10,.16);
   --hl: rgba(20,87,74,.16); --hl-soft: rgba(20,87,74,.05);
-  --qsize: 48px; --qlh: 2.15; --qwidth: 1100px; --qfont: "QR Scheherazade";
-  /* tajweed (standard Dar al-Maʿrifah colour scheme) */
-  --t-grey: #a3a3a3; --t-n: #537fff; --t-p: #4050ff; --t-m: #000ebc; --t-o: #2144c1;
-  --t-q: #dd0008; --t-c: #d500b7; --t-f: #9400a8; --t-w: #58b800; --t-i: #26bffd;
-  --t-a: #169777; --t-u: #169200; --t-g: #ff7e1e;
+  --qsize: 48px; --qlh: 2.2; --qwidth: 1100px; --qfont: "QR Hafs";
+  /* tajweed, Tarteel's colour meanings: madd ṭabīʿī yellow, madd ʿāriḍ light orange, madd wājib/munfaṣil orange-red,
+     madd lāzim dark red, ghunnah green, qalqalah light blue, tafkhīm dark blue, silent grey */
+  --t-y: #b88a00; --t-p: #e07b1a; --t-o: #d6337f; --t-m: #b01f2a; --t-g: #1f9a4b; --t-q: #1a9ad6; --t-t: #1f5fbf; --t-s: #a0a0a0;
   color-scheme: light;
 }
 html[data-theme="sepia"] { --bg: #f2e5c9; --ink: #33240f; --muted: #7d6a4b; --line: #dcc9a3; --card: #f8eed8; --dock: rgba(248,238,216,.95); --flash: rgba(154,116,40,.25); }
 html[data-theme="dark"], html[data-theme="black"] {
-  --bg: #14181b; --ink: #ece6d8; --muted: #9aa19c; --line: #2a3236; --card: #1b2125; --accent: #2fa98c; --accent-ink: #06231c;
-  --gold: #d4b05e; --dock: rgba(27,33,37,.94); --shadow: 0 10px 34px rgba(0,0,0,.5); --flash: rgba(212,176,94,.2);
-  --hl: rgba(47,169,140,.28); --hl-soft: rgba(47,169,140,.07);
-  --t-grey: #7f8689; --t-n: #7ea0ff; --t-p: #8f97ff; --t-m: #a5adff; --t-o: #6f93f5;
-  --t-q: #ff6a6e; --t-c: #ef6ad9; --t-f: #c979e8; --t-w: #8fdc4f; --t-i: #4fd2ff;
-  --t-a: #2fc9a2; --t-u: #5fcf4f; --t-g: #ffa055;
+  --bg: #181818; --ink: #ffffff; --muted: #9a9a9a; --line: #2c2c2c; --card: #222222; --accent: #2fa98c; --accent-ink: #06231c;
+  --gold: #ffffff; --dock: rgba(34,34,34,.94); --shadow: 0 10px 34px rgba(0,0,0,.5); --flash: rgba(212,176,94,.2);
+  --hl: rgba(255,255,255,.14); --hl-soft: transparent;
+  --t-y: #e3bd45; --t-p: #f0903c; --t-o: #ea5b9f; --t-m: #e04848; --t-g: #4dbb6d; --t-q: #63c7f2; --t-t: #3c8ae0; --t-s: #8f8f8f;
   color-scheme: dark;
 }
 html[data-theme="black"] { --bg: #000; --card: #0d0f10; --line: #222; --dock: rgba(14,16,17,.94); }
@@ -54,29 +52,26 @@ button:focus:not(:focus-visible) { outline: none; }
 .basmala { font-family: var(--qfont); font-size: var(--qsize); line-height: var(--qlh); text-align: center; margin: 0 0 .1em; }
 .ayat { font-family: var(--qfont); font-size: var(--qsize); line-height: var(--qlh); text-align: right; word-spacing: .06em; overflow-wrap: normal; }
 html[data-align="justify"] .ayat { text-align: justify; text-align-last: right; }
-html[data-align="center"] .ayat { text-align: center; }
+html[data-align="center"] .ayat { text-align: center; text-align-last: center; }
 html[data-layout="lines"] .ayah { display: block; margin-bottom: .25em; }
 .ayah { border-radius: .2em; transition: background-color .6s; }
 .ayah.flash { background: var(--flash); transition: none; }
 .end { color: var(--gold); white-space: nowrap; }
-.w { border-radius: .18em; transition: background-color .25s, box-shadow .25s; }
+html[data-font="hafs"] .end { color: var(--ink); }
+.w { border-radius: .2em; }
 .w.cur { background: var(--hl); box-shadow: 0 0 0 .08em var(--hl); }
 .ayah.cur-ayah { background: var(--hl-soft); }
 html[data-follow="on"] .ayah { transition: background-color .4s; }
-#followBtn { width: 46px; height: 46px; border-radius: 15px; border: 0; background: color-mix(in srgb, var(--ink) 5%, transparent); display: grid; place-items: center; position: relative; }
-#followBtn svg { width: 22px; height: 22px; }
-#followBtn.on { background: var(--accent); color: var(--accent-ink); }
+#followBtn { position: relative; }
 #followBtn.on::after { content: ""; position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: #ff4d4f; box-shadow: 0 0 0 2px var(--accent); animation: qrpulse 1.6s infinite; }
 @keyframes qrpulse { 50% { opacity: .35; } }
 #followPill { flex: none; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); white-space: nowrap; }
-@media (max-width: 640px) { #followBtn { width: 40px; height: 40px; } #followPill { font-size: 12px; padding: 5px 8px; } }
+@media (max-width: 640px) { .dk { height: 46px; padding: 0 12px; font-size: 14px; } .dk.wide .lb { display: inline; } #followPill { font-size: 12px; padding: 5px 8px; } html[data-playing="on"] #scrollBtn .lb { display: none; } }
 html[data-numbers="off"] .end { display: none; }
 
 /* tajweed colours (only applied when tajweed is on; spans are not rendered when off) */
-.th, .ts, .tl, .td, .tb { color: var(--t-grey); }
-.tn { color: var(--t-n); } .tp { color: var(--t-p); } .tm { color: var(--t-m); } .to { color: var(--t-o); }
-.tq { color: var(--t-q); } .tc { color: var(--t-c); } .tf { color: var(--t-f); } .tw { color: var(--t-w); }
-.ti { color: var(--t-i); } .ta { color: var(--t-a); } .tu { color: var(--t-u); } .tg { color: var(--t-g); }
+.ty { color: var(--t-y); } .tp { color: var(--t-p); } .to { color: var(--t-o); } .tm { color: var(--t-m); }
+.tg { color: var(--t-g); } .tq { color: var(--t-q); } .tt { color: var(--t-t); } .ts { color: var(--t-s); }
 
 .nav-surah { display: flex; justify-content: center; padding: 28px 0; }
 .nav-surah button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 12px 22px; font-weight: 600; color: var(--ink); }
@@ -93,16 +88,21 @@ html[data-numbers="off"] .end { display: none; }
 
 /* ---------- dock ---------- */
 #dock { position: fixed; z-index: 20; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 7px; background: var(--dock); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: opacity .35s, transform .35s; max-width: calc(100vw - 16px); }
+.dk { height: 50px; min-width: 50px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; font-weight: 650; font-size: 15px; white-space: nowrap; }
+.dk:hover { background: color-mix(in srgb, var(--ink) 11%, transparent); }
+.dk svg { width: 21px; height: 21px; flex: none; }
+.dk .aa { font: 600 19px/1 Georgia, 'Times New Roman', serif; letter-spacing: -.02em; }
+#scrollBtn .ico-pause { display: none; }
+html[data-playing="on"] #scrollBtn .ico-pause { display: block; }
+html[data-playing="on"] #scrollBtn .ico-scroll { display: none; }
+html[data-playing="on"] #scrollBtn, #followBtn.on { background: var(--accent); color: var(--accent-ink); }
+#dock .spd { display: none; }
+html[data-playing="on"] #dock .spd { display: flex; }
 .grp { display: flex; align-items: center; gap: 2px; background: color-mix(in srgb, var(--ink) 5%, transparent); border-radius: 15px; padding: 2px; }
 .grp button { width: 40px; height: 42px; border: 0; background: none; border-radius: 13px; font-size: 20px; font-weight: 600; display: grid; place-items: center; }
 .grp button:hover, .icon-btn:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .grp .val { min-width: 48px; text-align: center; font-size: 12px; line-height: 1.1; color: var(--muted); font-variant-numeric: tabular-nums; }
 .grp .val b { display: block; font-size: 15px; color: var(--ink); }
-#play { width: 58px; height: 58px; border-radius: 18px; border: 0; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; }
-#play svg { width: 26px; height: 26px; }
-#surahBtn { height: 46px; border-radius: 15px; border: 0; background: color-mix(in srgb, var(--ink) 5%, transparent); padding: 0 12px; font-weight: 600; max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#settingsBtn { width: 46px; height: 46px; border-radius: 15px; border: 0; background: color-mix(in srgb, var(--ink) 5%, transparent); display: grid; place-items: center; }
-#settingsBtn svg { width: 22px; height: 22px; }
 body.chrome-hidden #topbar { opacity: 0; transform: translateY(-100%); pointer-events: none; }
 body.chrome-hidden #dock { opacity: 0; transform: translate(-50%, 140%); pointer-events: none; }
 body.chrome-hidden { cursor: none; }
@@ -119,14 +119,12 @@ body.chrome-hidden { cursor: none; }
 .sheet header h2 { margin: 0; font-size: 18px; flex: 1; }
 .sheet .body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 16px 24px; flex: 1; overscroll-behavior: contain; }
 @media (max-width: 640px) {
-  .sheet { left: 0; right: 0; bottom: 0; top: auto; width: 100%; max-height: 86vh; height: 86vh; border-radius: 22px 22px 0 0; transform: translateY(105%); padding-bottom: env(safe-area-inset-bottom); }
+  .sheet { left: 0; right: 0; bottom: 0; top: auto; width: 100%; max-height: 86vh; height: auto; border-radius: 22px 22px 0 0; transform: translateY(105%); padding-bottom: env(safe-area-inset-bottom); }
+  #surahSheet { height: 86vh; }
   #dock { gap: 4px; padding: 5px; border-radius: 20px; }
   .grp button { width: 34px; height: 40px; font-size: 18px; }
   .grp .val { min-width: 38px; font-size: 10px; }
   .grp .val b { font-size: 14px; }
-  #play { width: 50px; height: 50px; border-radius: 16px; }
-  #surahBtn { display: none; }
-  #settingsBtn { width: 40px; height: 40px; }
   #reader { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
 }
 .row { padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -168,6 +166,14 @@ kbd { font: 600 12px ui-monospace, Menlo, monospace; border: 1px solid var(--lin
 .goto { display: flex; gap: 8px; align-items: center; margin-top: 12px; padding: 12px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .goto input { width: 90px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-size: 16px; }
 .goto button { margin-left: auto; padding: 10px 16px; border-radius: 10px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.sizer { display: flex; align-items: center; gap: 10px; }
+.sizer button { width: 44px; height: 44px; flex: none; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-weight: 700; font-size: 20px; display: grid; place-items: center; }
+.presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.presets button { padding: 11px 0; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-weight: 650; }
+.presets button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.bigstart { width: 100%; margin-top: 14px; padding: 16px; border: 0; border-radius: 16px; background: var(--accent); color: var(--accent-ink); font-size: 17px; font-weight: 750; }
+@media (hover: none) { #keysRow { display: none; } }
+.hint { color: var(--muted); font-size: 13px; margin: 12px 2px 0; }
 .stick { position: sticky; top: -4px; z-index: 2; background: var(--card); padding: 4px 0 6px; }
 .hidden { display: none !important; }
 </style>
@@ -187,26 +193,20 @@ kbd { font: 600 12px ui-monospace, Menlo, monospace; border: 1px solid var(--lin
 <div id="tail"></div>
 
 <nav id="dock" aria-label="Reader controls">
-  <button id="surahBtn" title="Choose sūrah (S)">Sūrah</button>
-  <div class="grp" title="Text size">
-    <button id="sizeDown" aria-label="Smaller text">A−</button>
-    <div class="val"><b id="sizeVal">48</b>size</div>
-    <button id="sizeUp" aria-label="Bigger text">A+</button>
-  </div>
-  <button id="play" title="Auto-scroll (Space)" aria-label="Start auto-scroll">
-    <svg id="icoPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
-    <svg id="icoPause" class="hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>
+  <button class="dk" id="textBtn" title="Text and display" aria-label="Text and display"><span class="aa">Aa</span></button>
+  <button class="dk wide" id="scrollBtn" title="Auto-scroll (Space)" aria-pressed="false">
+    <svg class="ico-scroll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l5 5 5-5M7 13l5 5 5-5"/></svg>
+    <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>
+    <span class="lb" id="scrollLbl">Auto-scroll</span>
   </button>
-  <div class="grp" title="Scroll speed">
+  <div class="grp spd" title="Scroll speed">
     <button id="speedDown" aria-label="Slower">−</button>
-    <div class="val"><b id="speedVal">12</b>speed</div>
+    <div class="val"><b id="speedVal">12</b></div>
     <button id="speedUp" aria-label="Faster">+</button>
   </div>
-  <button id="followBtn" title="Follow my recitation (L)" aria-label="Follow my recitation" aria-pressed="false">
+  <button class="dk wide rec" id="followBtn" title="Recite (L)" aria-pressed="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-  </button>
-  <button id="settingsBtn" title="Settings" aria-label="Settings">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+    <span class="lb" id="recLbl">Recite</span>
   </button>
 </nav>
 
@@ -232,34 +232,41 @@ kbd { font: 600 12px ui-monospace, Menlo, monospace; border: 1px solid var(--lin
   </div>
 </aside>
 
-<aside class="sheet" id="settingsSheet" aria-label="Settings">
-  <header><h2>Settings</h2><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+<aside class="sheet" id="settingsSheet" aria-label="Text and display">
+  <header><h2>Text</h2><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <div class="body">
-    <div class="row"><label for="sizeRange">Text size <span id="sizeLbl"></span></label><input type="range" id="sizeRange" min="20" max="260" step="2"></div>
-    <div class="row"><label for="speedRange">Scroll speed <span id="speedLbl"></span></label><input type="range" id="speedRange" min="1" max="60" step="0.5"></div>
     <div class="row">
-      <div class="switch"><div>Tajweed colours<small>Colour-coded rules</small></div><input type="checkbox" id="tajweed"></div>
+      <div class="lbl">Size <span id="sizeLbl"></span></div>
+      <div class="sizer"><button id="sizeDown" aria-label="Smaller text"><span style="font-size:14px">A</span></button><input type="range" id="sizeRange" min="20" max="260" step="2" aria-label="Text size"><button id="sizeUp" aria-label="Bigger text"><span style="font-size:24px">A</span></button></div>
+    </div>
+    <div class="row">
+      <div class="switch"><div>Tajweed colours</div><input type="checkbox" id="tajweed"></div>
       <div class="legend" id="legend"></div>
     </div>
-    <div class="row"><div class="lbl">Theme</div><div class="seg" id="themeSeg"><button data-v="light">Light</button><button data-v="sepia">Sepia</button><button data-v="dark">Dark</button><button data-v="black">Black</button></div></div>
-    <div class="row"><div class="lbl">Layout</div><div class="seg" id="layoutSeg"><button data-v="flow">Flowing</button><button data-v="lines">Āyah per line</button></div></div>
-    <div class="row"><div class="lbl">Alignment</div><div class="seg" id="alignSeg"><button data-v="right">Right</button><button data-v="justify">Justified</button><button data-v="center">Centred</button></div></div>
-    <div class="row"><label for="lhRange">Line spacing <span id="lhLbl"></span></label><input type="range" id="lhRange" min="1.6" max="3.4" step="0.05"></div>
-    <div class="row"><label for="widthRange">Page width <span id="widthLbl"></span></label><input type="range" id="widthRange" min="40" max="100" step="5"></div>
-    <div class="row"><div class="switch"><div>Āyah numbers</div><input type="checkbox" id="numbers"></div></div>
-    <div class="row"><div class="switch"><div>Carry on to the next sūrah<small>Keeps scrolling straight into the next one</small></div><input type="checkbox" id="continuous"></div></div>
-    <div class="row"><div class="switch"><div>Hide controls while scrolling<small>Move the mouse or tap to bring them back</small></div><input type="checkbox" id="autohide"></div></div>
+    <div class="row"><div class="lbl">Theme</div><div class="seg" id="themeSeg"><button data-v="dark">Dark</button><button data-v="light">Light</button><button data-v="sepia">Sepia</button></div></div>
+    <div class="row"><div class="lbl">Script</div><div class="seg" id="fontSeg"><button data-v="hafs">Muṣḥaf</button><button data-v="sch">Simple</button></div></div>
     <div class="row keys" id="keysRow">
       <div class="lbl" style="color:var(--ink)">Keyboard</div>
-      <kbd>Space</kbd> start / pause · <kbd>↑</kbd> <kbd>↓</kbd> speed while scrolling<br>
-      <kbd>+</kbd> <kbd>−</kbd> text size · <kbd>T</kbd> tajweed · <kbd>F</kbd> full screen<br>
-      <kbd>S</kbd> go to sūrah · <kbd>L</kbd> follow my recitation · <kbd>Esc</kbd> close<br>
-      Click or tap the text to start or pause.
+      <kbd>Space</kbd> auto-scroll · <kbd>↑</kbd> <kbd>↓</kbd> speed · <kbd>L</kbd> recite<br>
+      <kbd>+</kbd> <kbd>−</kbd> size · <kbd>T</kbd> tajweed · <kbd>S</kbd> go to sūrah · <kbd>F</kbd> full screen
     </div>
     <div class="row credits">
-      Follow my recitation: press the microphone once and just read. It recognises the recitation on this device with Tarteel's open-source Qur'an model (whisper-base-ar-quran, Apache 2.0) and keeps your place, including after pauses, skipped words or moving to another sūrah. No audio leaves your device. The model (about 80–95 MB) downloads the first time and is then kept by the browser.<br><br>
-      Qur'an text: Uthmani script from <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a> via Quran.com. Tajweed rules: Quran.com tajweed data (from cpfair/quran-tajweed, CC BY 4.0). Font: Scheherazade New by SIL (Open Font Licence).
+      Recite: tap it once and just read. Your recitation is recognised on this device with Tarteel's open-source Qur'an model (whisper-base-ar-quran, Apache 2.0); no audio leaves your device. The model (about 95 MB) downloads the first time.<br><br>
+      Text: KFGQPC Hafs edition via Quran.com. Tajweed data: Quran.com (from cpfair/quran-tajweed, CC BY 4.0), with tafkhīm added. Fonts: KFGQPC HAFS Uthmanic Script (King Fahd Glorious Qur'an Printing Complex) and Scheherazade New (SIL, OFL).
     </div>
+  </div>
+</aside>
+
+<aside class="sheet" id="scrollSheet" aria-label="Auto-scroll">
+  <header><h2>Auto-scroll</h2><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="body">
+    <div class="row">
+      <div class="lbl">Speed <span id="speedLbl"></span></div>
+      <div class="presets" id="presets"><button data-v="6">Slow</button><button data-v="12">Steady</button><button data-v="20">Brisk</button><button data-v="32">Fast</button></div>
+      <div class="sizer"><button id="speedDown2" aria-label="Slower">−</button><input type="range" id="speedRange" min="1" max="60" step="0.5" aria-label="Speed"><button id="speedUp2" aria-label="Faster">+</button></div>
+    </div>
+    <button class="bigstart" id="startScroll">Start</button>
+    <p class="hint">Tap the text, or press Space, to pause and carry on. Speed is in lines per minute, so it stays the same pace at any text size.</p>
   </div>
 </aside>
 
@@ -273,10 +280,8 @@ const reader = $('reader');
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 const arNum = (n) => String(n).replace(/\d/g, (d) => AR_DIGITS[d]);
 const RULES = [
-  ['ta', 'Idghām with ghunnah'], ['tu', 'Idghām without ghunnah'], ['tf', 'Ikhfāʾ'], ['tc', 'Ikhfāʾ shafawī'],
-  ['tw', 'Idghām shafawī'], ['ti', 'Iqlāb'], ['tg', 'Ghunnah'], ['tq', 'Qalqalah'],
-  ['tn', 'Madd ṭabīʿī (2)'], ['tp', 'Madd jāʾiz (2, 4, 6)'], ['to', 'Madd wājib (4, 5)'], ['tm', 'Madd lāzim (6)'],
-  ['th', 'Hamzat al-waṣl, silent letters, lām shamsiyyah']
+  ['y', 'Madd ṭabīʿī · 2'], ['p', 'Madd ʿāriḍ / jāʾiz · 2, 4, 6'], ['o', 'Madd wājib · 4, 5'], ['m', 'Madd lāzim · 6'],
+  ['g', 'Ghunnah'], ['q', 'Qalqalah'], ['t', 'Tafkhīm (heavy)'], ['s', 'Silent']
 ];
 
 /* ---------- storage (never fatal) ---------- */
@@ -284,10 +289,9 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-const DEFAULTS = { size: (Math.min(screen.width, innerWidth) < 600 ? 34 : 48), speed: 12, tajweed: false, theme: 'light', layout: 'flow', align: 'right', lh: 2.15, width: 100, numbers: true, continuous: true, autohide: true };
-const S = Object.assign({}, DEFAULTS, store.get('qr.settings.v1', {}));
-delete S.font;
-const saveSettings = () => store.set('qr.settings.v1', S);
+const DEFAULTS = { size: (Math.min(screen.width, innerWidth) < 600 ? 34 : 56), speed: 12, tajweed: true, theme: 'dark', font: 'hafs', layout: 'flow', align: 'center', lh: 2.2, width: 100, numbers: true, continuous: true, autohide: true };
+const S = Object.assign({}, DEFAULTS, store.get('qr.settings.v2', {}));
+const saveSettings = () => store.set('qr.settings.v2', S);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 let INDEX = null;                 // { surahs:[...], juz:[[s,a],...] }
@@ -347,7 +351,7 @@ function surahHTML(d) {
   h += '<div class="ayat">';
   d.a.forEach((row, i) => {
     h += '<span class="ayah" data-s="' + d.n + '" data-a="' + (i + 1) + '">' + ayahHTML(row[0], row[1], S.tajweed) +
-         ' <span class="end">۝' + arNum(i + 1) + '</span></span> ';
+         ' <span class="end">' + (S.font === 'hafs' ? '' : '۝') + arNum(i + 1) + '</span></span> ';
   });
   h += '</div></section>';
   return h;
@@ -462,7 +466,7 @@ function updateTail() {
   const tail = $('tail');
   const last = loaded[loaded.length - 1];
   if (!last) { tail.innerHTML = ''; return; }
-  if (last >= 114) { tail.innerHTML = '<div>صَدَقَ ٱللَّهُ ٱلْعَظِيمُ</div>'; tail.style.fontFamily = 'var(--qfont)'; tail.style.fontSize = 'calc(var(--qsize) * .7)'; return; }
+  if (last >= 114) { tail.innerHTML = '<div>صَدَقَ ٱللَّهُ ٱلۡعَظِيمُ</div>'; tail.style.fontFamily = 'var(--qfont)'; tail.style.fontSize = 'calc(var(--qsize) * .7)'; return; }
   tail.style.fontFamily = ''; tail.style.fontSize = '';
   if (S.continuous) { tail.innerHTML = ''; return; }
   const m = INDEX.surahs[last];
@@ -517,20 +521,20 @@ function applyVars() {
   root.style.setProperty('--qsize', S.size + 'px');
   root.style.setProperty('--qlh', S.lh);
   root.style.setProperty('--qwidth', S.width >= 100 ? '100%' : Math.round(S.width) + 'vw');
-  root.dataset.theme = S.theme; root.dataset.layout = S.layout; root.dataset.align = S.align;
+  root.style.setProperty('--qfont', S.font === 'sch' ? '"QR Scheherazade"' : '"QR Hafs"');
+  root.dataset.theme = S.theme; root.dataset.layout = S.layout; root.dataset.align = S.align; root.dataset.font = S.font;
   root.dataset.numbers = S.numbers ? 'on' : 'off';
   const meta = document.querySelector('meta[name=theme-color]');
-  if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#fbf7ee';
+  if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#181818';
 }
 function syncUI() {
-  $('sizeVal').textContent = S.size; $('sizeLbl').textContent = S.size + ' px'; $('sizeRange').value = S.size;
+  $('sizeLbl').textContent = S.size + ' px'; $('sizeRange').value = S.size;
   $('speedVal').textContent = fmtSpeed(S.speed); $('speedLbl').textContent = fmtSpeed(S.speed) + ' lines / min'; $('speedRange').value = S.speed;
-  $('lhRange').value = S.lh; $('lhLbl').textContent = (+S.lh).toFixed(2);
-  $('widthRange').value = S.width; $('widthLbl').textContent = S.width >= 100 ? 'Full' : S.width + '%';
-  $('tajweed').checked = S.tajweed; $('numbers').checked = S.numbers; $('continuous').checked = S.continuous; $('autohide').checked = S.autohide;
+  $('tajweed').checked = S.tajweed;
   $('legend').style.display = S.tajweed ? '' : 'none';
-  for (const [seg, key] of [['themeSeg', 'theme'], ['layoutSeg', 'layout'], ['alignSeg', 'align']])
+  for (const [seg, key] of [['themeSeg', 'theme'], ['fontSeg', 'font']])
     for (const b of $(seg).children) b.setAttribute('aria-pressed', String(b.dataset.v === S[key]));
+  for (const b of $('presets').children) b.setAttribute('aria-pressed', String(+b.dataset.v === S.speed));
 }
 const fmtSpeed = (v) => (Math.round(v * 2) / 2).toString();
 
@@ -567,11 +571,13 @@ function tick(t) {
   if (scrollPos >= max - 1 && (!S.continuous || loaded[loaded.length - 1] >= 114) && !busy) { pause(); toast(loaded[loaded.length - 1] >= 114 ? 'End of the Qur’an' : 'End of sūrah'); return; }
   raf = requestAnimationFrame(tick);
 }
+let scrollArmed = false;
 function play() {
   if (playing) return;
+  scrollArmed = true;
   if (follower && follower.on) { follower.stop(); store.set('qr.follow.v1', false); toast('Stopped following your recitation'); }
   playing = true; scrollPos = scrollY; lastT = 0;
-  $('icoPlay').classList.add('hidden'); $('icoPause').classList.remove('hidden'); $('play').setAttribute('aria-label', 'Pause auto-scroll');
+  root.dataset.playing = 'on'; $('scrollBtn').setAttribute('aria-pressed', 'true'); $('scrollLbl').textContent = 'Pause';
   raf = requestAnimationFrame(tick);
   requestWake();
   scheduleHide();
@@ -580,7 +586,7 @@ function pause() {
   if (!playing) return;
   playing = false; cancelAnimationFrame(raf);
   reader.style.transform = '';
-  $('icoPlay').classList.remove('hidden'); $('icoPause').classList.add('hidden'); $('play').setAttribute('aria-label', 'Start auto-scroll');
+  root.dataset.playing = 'off'; $('scrollBtn').setAttribute('aria-pressed', 'false'); $('scrollLbl').textContent = 'Auto-scroll';
   releaseWake(); showChrome();
 }
 const toggle = () => (playing ? pause() : play());
@@ -599,7 +605,8 @@ function scheduleHide() {
   hideTimer = setTimeout(() => { if (playing && S.autohide && !anySheetOpen()) document.body.classList.add('chrome-hidden'); }, 2200);
 }
 let lastMove = 0;
-addEventListener('mousemove', (e) => { if (Math.abs(e.movementX) + Math.abs(e.movementY) < 2) return; const n = Date.now(); if (n - lastMove > 120) { lastMove = n; showChrome(); } }, { passive: true });
+let mx = -1, my = -1;
+addEventListener('mousemove', (e) => { const moved = Math.abs(e.clientX - mx) + Math.abs(e.clientY - my); mx = e.clientX; my = e.clientY; if (moved < 3) return; const n = Date.now(); if (n - lastMove > 120) { lastMove = n; showChrome(); } }, { passive: true });
 
 /* ---------- toast ---------- */
 let toastTimer = 0;
@@ -615,7 +622,6 @@ function updateWhere(force) {
   const m = INDEX.surahs[s - 1];
   const juz = juzOf(s, a);
   $('where').innerHTML = esc(m.n + '. ' + m.en) + '<small>Āyah ' + a + ' · Juzʾ ' + juz + '</small>';
-  $('surahBtn').textContent = m.n + '. ' + m.en;
   const key = s + ':' + a;
   if (force || key !== lastSaved) {
     lastSaved = key; store.set('qr.pos.v1', { s, a });
@@ -647,7 +653,7 @@ addEventListener('resize', () => {
 });
 
 /* ---------- sheets ---------- */
-const sheets = [$('surahSheet'), $('settingsSheet')];
+const sheets = [$('surahSheet'), $('settingsSheet'), $('scrollSheet')];
 function anySheetOpen() { return sheets.some((s) => s.classList.contains('open')); }
 function openSheet(sh) {
   sheets.forEach((s) => s.classList.toggle('open', s === sh));
@@ -698,31 +704,30 @@ $('tabJuz').onclick = () => { $('tabJuz').setAttribute('aria-pressed', 'true'); 
 function go(s, a) { pause(); closeSheets(); openAt(s, a, true); }
 
 /* ---------- wire controls ---------- */
-$('play').addEventListener('click', toggle);
+$('scrollBtn').addEventListener('click', () => { if (playing) pause(); else openSheet($('scrollSheet')); });
+$('startScroll').addEventListener('click', () => { closeSheets(); setTimeout(play, 250); });
+$('presets').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setSpeed(+b.dataset.v); });
 $('sizeUp').addEventListener('click', () => setSize(S.size + (S.size >= 100 ? 8 : 4)));
 $('sizeDown').addEventListener('click', () => setSize(S.size - (S.size > 100 ? 8 : 4)));
-$('speedUp').addEventListener('click', () => setSpeed(S.speed + (S.speed >= 10 ? 1 : 0.5)));
-$('speedDown').addEventListener('click', () => setSpeed(S.speed - (S.speed > 10 ? 1 : 0.5)));
-$('surahBtn').addEventListener('click', () => openSheet($('surahSheet')));
+const faster = () => setSpeed(S.speed + (S.speed >= 10 ? 1 : 0.5));
+const slower = () => setSpeed(S.speed - (S.speed > 10 ? 1 : 0.5));
+$('speedUp').addEventListener('click', faster); $('speedUp2').addEventListener('click', faster);
+$('speedDown').addEventListener('click', slower); $('speedDown2').addEventListener('click', slower);
 $('where').addEventListener('click', () => openSheet($('surahSheet')));
 $('where').style.cursor = 'pointer';
-$('settingsBtn').addEventListener('click', () => openSheet($('settingsSheet')));
+$('textBtn').addEventListener('click', () => openSheet($('settingsSheet')));
 $('sizeRange').addEventListener('input', (e) => setSize(+e.target.value));
 $('speedRange').addEventListener('input', (e) => setSpeed(+e.target.value));
-$('lhRange').addEventListener('input', (e) => { keepPlace(() => { S.lh = +(+e.target.value).toFixed(2); applyVars(); }); saveSettings(); syncUI(); });
-$('widthRange').addEventListener('input', (e) => { keepPlace(() => { S.width = +e.target.value; applyVars(); }); saveSettings(); syncUI(); });
 $('tajweed').addEventListener('change', (e) => setTajweed(e.target.checked));
-$('numbers').addEventListener('change', (e) => { keepPlace(() => { S.numbers = e.target.checked; applyVars(); }); saveSettings(); });
-$('continuous').addEventListener('change', (e) => { S.continuous = e.target.checked; saveSettings(); updateTail(); nearBottomCheck(); });
-$('autohide').addEventListener('change', (e) => { S.autohide = e.target.checked; saveSettings(); if (!S.autohide) document.body.classList.remove('chrome-hidden'); });
-for (const [seg, key] of [['themeSeg', 'theme'], ['layoutSeg', 'layout'], ['alignSeg', 'align']]) {
-  $(seg).addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-v]'); if (!b) return;
-    keepPlace(() => { S[key] = b.dataset.v; applyVars(); });
-    saveSettings(); syncUI();
-  });
-}
-$('legend').innerHTML = RULES.map(([c, n]) => '<div><i style="background:var(--t-' + (c === 'th' ? 'grey' : c.slice(1)) + ')"></i>' + n + '</div>').join('');
+$('themeSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  S.theme = b.dataset.v; applyVars(); saveSettings(); syncUI();
+});
+$('fontSeg').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === S.font) return;
+  S.font = b.dataset.v; await ensureFont(); applyVars(); saveSettings(); syncUI(); await rerender();
+});
+$('legend').innerHTML = RULES.map(([c, n]) => '<div><i style="background:var(--t-' + c + ')"></i>' + n + '</div>').join('');
 
 /* fullscreen */
 const fsEl = document.documentElement;
@@ -744,7 +749,7 @@ let downAt = null;
 reader.addEventListener('pointerdown', (e) => { downAt = { x: e.clientX, y: e.clientY, t: Date.now(), sy: scrollY }; });
 reader.addEventListener('click', (e) => {
   if (e.target.closest('button')) return;
-  if (follower && follower.on) { showChrome(); return; }      // while following, a tap must not start auto-scroll
+  if ((follower && follower.on) || !scrollArmed) { showChrome(); return; }   // a tap only pauses / resumes auto-scroll once it has been started
   if (!downAt || Math.abs(e.clientX - downAt.x) > 8 || Math.abs(e.clientY - downAt.y) > 8 || Date.now() - downAt.t > 600) return;
   const sel = window.getSelection && window.getSelection(); if (sel && String(sel).length) return;
   if (document.body.classList.contains('chrome-hidden') && !playing) { showChrome(); return; }
@@ -773,7 +778,8 @@ addEventListener('keydown', (e) => {
 
 /* fonts */
 async function ensureFont() {
-  try { await document.fonts.load('40px "QR Scheherazade"', 'بِسْمِ ٱللَّهِ ۝١'); } catch (e) {}
+  const fam = S.font === 'sch' ? 'QR Scheherazade' : 'QR Hafs';
+  try { await document.fonts.load('40px "' + fam + '"', 'بِسۡمِ ٱللَّهِ ١'); } catch (e) {}
 }
 
 
@@ -840,6 +846,7 @@ function setFollow(state, info) {
   followState = state;
   root.dataset.follow = on ? 'on' : 'off';
   $('followBtn').classList.toggle('on', on);
+  $('recLbl').textContent = on ? 'Stop' : 'Recite';
   $('followBtn').setAttribute('aria-pressed', String(on));
   const pill = $('followPill');
   let txt = '';
