@@ -188,7 +188,22 @@ body.chrome-hidden #topbar { opacity: 0; transform: translateY(-100%); pointer-e
 body.chrome-hidden #dock { opacity: 0; transform: translate(-50%, 140%); pointer-events: none; }
 body.chrome-hidden { cursor: none; }
 
+/* ---------- Liquid Glass: frosted, see-through controls with a bright edge ---------- */
+:root { --glass: rgba(255,255,255,.52); --glass-edge: rgba(255,255,255,.8); --glass-shine: rgba(255,255,255,.95); --glass-btn: rgba(255,255,255,.42); --glass-btn-h: rgba(255,255,255,.7); --glass-drop: 0 14px 44px rgba(40,30,10,.18), 0 2px 6px rgba(40,30,10,.08); --glass-sheet: rgba(255,253,247,.72); }
+html[data-theme="sepia"] { --glass: rgba(250,240,218,.5); --glass-btn: rgba(255,248,232,.45); --glass-sheet: rgba(248,238,216,.74); }
+html[data-theme="dark"], html[data-theme="black"] { --glass: rgba(38,38,38,.4); --glass-edge: rgba(255,255,255,.17); --glass-shine: rgba(255,255,255,.3); --glass-btn: rgba(255,255,255,.08); --glass-btn-h: rgba(255,255,255,.15); --glass-drop: 0 16px 48px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.3); --glass-sheet: rgba(30,30,30,.66); }
+#dock { background: var(--glass); border: 1px solid var(--glass-edge); border-radius: 31px; padding: 6px; gap: 6px; -webkit-backdrop-filter: blur(24px) saturate(1.9); backdrop-filter: blur(24px) saturate(1.9); box-shadow: inset 0 1px 0 var(--glass-shine), inset 0 -1px 2px rgba(255,255,255,.05), var(--glass-drop); }
+#dock::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 48%, rgba(255,255,255,.05)); }
+.dk { border-radius: 25px; background: var(--glass-btn); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); transition: background .2s, color .2s, box-shadow .2s; }
+.dk:hover { background: var(--glass-btn-h); }
+html[data-playing="on"] #scrollBtn, #followBtn.on { background: color-mix(in srgb, var(--accent) 82%, transparent); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 16px color-mix(in srgb, var(--accent) 35%, transparent); }
+.grp { background: var(--glass-btn); border-radius: 24px; }
+.grp button { border-radius: 21px; }
+#topbar { background: var(--glass); border-bottom: 1px solid var(--glass-edge); -webkit-backdrop-filter: blur(24px) saturate(1.9); backdrop-filter: blur(24px) saturate(1.9); box-shadow: inset 0 -1px 0 rgba(255,255,255,.04); }
+.icon-btn { border-radius: 999px; background: var(--glass-btn); border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+
 #toast { position: fixed; z-index: 40; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(.9); background: rgba(0,0,0,.72); color: #fff; padding: 12px 18px; border-radius: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; white-space: nowrap; }
+#toast { background: var(--glass); color: var(--ink); border: 1px solid var(--glass-edge); -webkit-backdrop-filter: blur(24px) saturate(1.9); backdrop-filter: blur(24px) saturate(1.9); box-shadow: inset 0 1px 0 var(--glass-shine), var(--glass-drop); border-radius: 22px; }
 #toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
 /* ---------- sheets ---------- */
@@ -196,6 +211,8 @@ body.chrome-hidden { cursor: none; }
 .scrim.open { opacity: 1; pointer-events: auto; }
 .sheet { position: fixed; z-index: 31; right: 16px; top: 16px; bottom: 16px; width: min(400px, calc(100vw - 32px)); background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; transform: translateX(calc(100% + 40px)); transition: transform .3s cubic-bezier(.2,.8,.2,1); overflow: hidden; }
 .sheet.open { transform: none; }
+.sheet { background: var(--glass-sheet); border-color: var(--glass-edge); border-radius: 28px; -webkit-backdrop-filter: blur(30px) saturate(1.9); backdrop-filter: blur(30px) saturate(1.9); box-shadow: inset 0 1px 0 var(--glass-shine), var(--glass-drop); }
+.scrim { background: rgba(0,0,0,.22); }
 .sheet header { display: flex; align-items: center; gap: 10px; padding: 16px 16px 10px; }
 .sheet header h2 { margin: 0; font-size: 18px; flex: 1; }
 .sheet .body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 16px 24px; flex: 1; overscroll-behavior: contain; }
@@ -449,6 +466,17 @@ function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 // Each word gets its own span (so the reader can follow recitation word by word). Words never join across
 // spaces, so this does not affect the shaping. A stop sign after a space stays with that space.
 const LETTER_RE = /[\u0621-\u063A\u0641-\u064A\u0671\u06A9\u06CC]/;
+const ZWJ = '\u200D';
+const MARK_RE = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED\u08F0-\u08FF]/;
+const DUAL_RE = /[\u0626\u0628\u062A-\u062E\u0633-\u063A\u0640-\u0647\u0649\u064A\u066E\u066F\u06A1\u06A9\u06AF\u06BA\u06CC\u06D0]/;
+const RIGHT_RE = /[\u0622-\u0625\u0627\u0629\u062F-\u0632\u0648\u0671-\u0673\u0675-\u0677]/;
+// does the last letter of text[i..j) join on to the letter that starts text[j..]?
+function joinsAcross(text, i, j) {
+  let k = j - 1; while (k >= i && MARK_RE.test(text[k])) k--;
+  if (k < i || !DUAL_RE.test(text[k])) return false;
+  const c = text[j];
+  return DUAL_RE.test(c) || RIGHT_RE.test(c);
+}
 function ayahHTML(text, spans, tajweed) {
   const n = text.length;
   let cls = null;
@@ -456,10 +484,18 @@ function ayahHTML(text, spans, tajweed) {
     cls = new Array(n).fill(null); const len = new Array(n).fill(Infinity);
     for (const sp of spans) { const L = sp[1] - sp[0]; for (let i = sp[0]; i < sp[1]; i++) if (L < len[i]) { len[i] = L; cls[i] = sp[2]; } }
   }
+  // Safari shapes each coloured run on its own, so a letter at the edge of a colour lost its joined form
+  // (عليين drew as علي ىن). A zero-width joiner on both sides of such an edge keeps the letters joined.
   const run = (a, z) => {
     if (!cls) return esc(text.slice(a, z));
-    let out = '', i = a;
-    while (i < z) { let j = i + 1; while (j < z && cls[j] === cls[i]) j++; const seg = esc(text.slice(i, j)); out += cls[i] ? '<span class="t' + cls[i] + '">' + seg + '</span>' : seg; i = j; }
+    let out = '', i = a, carry = '';
+    while (i < z) {
+      let j = i + 1; while (j < z && cls[j] === cls[i]) j++;
+      let seg = carry + text.slice(i, j); carry = '';
+      if (j < z && joinsAcross(text, i, j)) { seg += ZWJ; carry = ZWJ; }
+      seg = esc(seg);
+      out += cls[i] ? '<span class="t' + cls[i] + '">' + seg + '</span>' : seg; i = j;
+    }
     return out;
   };
   let out = '', w = 0, i = 0;

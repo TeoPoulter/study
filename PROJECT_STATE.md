@@ -126,3 +126,11 @@ Next step: Teo's feedback on how the motion feels.
 ## Link preview and icons, 13 December 2026
 
 Branch `quran-reader-link-preview`. quran-reader/index.html now has a description, Open Graph and Twitter tags (title "Qur'an Reader", site "Study in Madinah", 1200×630 image quran-reader/og.jpg, versioned as og.jpg?v=1 — bump the number when the image changes so WhatsApp fetches it again) and its own icons (icon-48.png, icon-512.png, apple-touch-icon.png). Image and icon sources: build/og/gen.py + render.py in the owner's workspace (KFGQPC Hafs text of 73:4 with tajweed colours, Inter). The page stays unlisted: robots noindex is unchanged and nothing links to it.
+
+## Feedback from Nooh (WhatsApp, Safari on Mac), 13 December 2026
+
+Branch `quran-reader-feedback-nooh`.
+- Script in Safari: WebKit shapes each tajweed colour span separately, so a letter at a colour edge inside a word lost its joining (عِلِّيِّينَ drew as علي ىن, للمطففين as للمطفف ى ن; final-form yāʾ in this font is dotless, so it looked like alif maqṣūrah). ayahHTML now puts a zero-width joiner (U+200D) on both sides of a colour edge when the letters join (joinsAcross: dual-joining letter before, dual- or right-joining after, marks skipped). In Chromium the shapes are unchanged, and colours that Chromium used to drop inside ligatures (lām of ٱللَّه, madd on ٱلرَّحۡمَٰن) now show. e2e_v2's text check strips U+200D.
+- No jump on a mistake: when the place was confirmed by recognition in the last 9 s, a match more than 12 words away must beat the "still here" alignment (pos−8 … pos+26) by 1.3, and a jump found among the āyāt on screen must be heard twice (or match 5+ words). Replay (build/jump_test.py, follower._hear test hook): 83:1–6 then "كلا ان كتاب الفجار لفي عليين" — old version jumped to 83:18, new stays on 83:7 (highlight on سجين); reading 83:18–21 on purpose still moves there.
+- Liquid Glass look: dock, top bar, round buttons, sheets and toast are frosted, see-through glass (backdrop blur + saturation, bright top edge, soft shadow) in light, sepia and dark.
+Checks: word/tajweed DOM check, e2e_v2 Chromium Mac+phone, mid-āyah lock-on (2.8 s / 2.5 s audio at 3x), highlight motion, screenshots light/dark/phone. Safari check on Teo's Mac after release.
