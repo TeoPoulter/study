@@ -1,0 +1,19 @@
+{
+  "id": "/quran-reader/",
+  "name": "Qur'an Reader",
+  "short_name": "Qur'an",
+  "description": "Muṣḥaf script with tajweed colours, the real 15-line pages, auto-scroll, and hands-free Recite that follows your recitation word by word.",
+  "lang": "en-GB",
+  "dir": "ltr",
+  "start_url": "/quran-reader/",
+  "scope": "/quran-reader/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#181818",
+  "theme_color": "#181818",
+  "icons": [
+    { "src": "/quran-reader/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/quran-reader/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/quran-reader/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

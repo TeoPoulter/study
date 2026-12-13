@@ -28,6 +28,10 @@
 <link rel="icon" href="/quran-reader/icon-48.png" type="image/png" sizes="48x48">
 <link rel="icon" href="/quran-reader/icon-512.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="/quran-reader/apple-touch-icon.png">
+<link rel="manifest" href="/quran-reader/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/quran-reader/fonts/kfgqpc-hafs.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face { font-family: "QR Hafs"; src: url("/quran-reader/fonts/kfgqpc-hafs.woff2") format("woff2"); font-display: block; }
@@ -163,6 +167,11 @@ html[data-juz="on"] #reader { padding-top: calc(118px + env(safe-area-inset-top)
 html[data-hide="on"] .ayah .w:not(.shown):not(.peek), html[data-hide="on"] .ayah .w:not(.shown):not(.peek) * { color: transparent !important; }
 html[data-hide="on"] .ayah .w:not(.shown):not(.peek) { background: linear-gradient(transparent 34%, color-mix(in srgb, var(--ink) 13%, transparent) 34% 70%, transparent 70%); box-shadow: none; border-radius: .3em; cursor: pointer; }
 html[data-hide="on"] .ayah .nw, html[data-hide="on"] .ayah .nw * { color: transparent !important; }
+html[data-hide="on"] .ayah .w.miss, html[data-hide="on"] .ayah .w.miss * { color: var(--miss) !important; }
+html[data-hide="on"] .ayah .w.miss { background: color-mix(in srgb, var(--miss) 16%, transparent); border-radius: .3em; box-shadow: 0 0 0 .06em color-mix(in srgb, var(--miss) 16%, transparent); }
+#hideBtn { position: relative; }
+#missN { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: var(--miss); color: #fff; font: 700 11.5px/20px -apple-system, system-ui, sans-serif; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+#missN:empty { display: none; }
 html[data-hide="on"] .ayah .w.peek, html[data-hide="on"] .ayah .w.peek * { color: #c9853c !important; }
 .icon-btn { width: 40px; height: 40px; flex: none; border-radius: 12px; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; }
 .icon-btn svg { width: 20px; height: 20px; }
@@ -189,6 +198,8 @@ body.chrome-hidden #dock { opacity: 0; transform: translate(-50%, 140%); pointer
 body.chrome-hidden { cursor: none; }
 
 /* ---------- Liquid Glass: frosted, see-through controls with a bright edge ---------- */
+:root { --miss: #d03a3a; }
+html[data-theme="dark"], html[data-theme="black"] { --miss: #ff6464; }
 :root { --glass: rgba(255,255,255,.52); --glass-edge: rgba(255,255,255,.8); --glass-shine: rgba(255,255,255,.95); --glass-btn: rgba(255,255,255,.42); --glass-btn-h: rgba(255,255,255,.7); --glass-drop: 0 14px 44px rgba(40,30,10,.18), 0 2px 6px rgba(40,30,10,.08); --glass-sheet: rgba(255,253,247,.72); }
 html[data-theme="sepia"] { --glass: rgba(250,240,218,.5); --glass-btn: rgba(255,248,232,.45); --glass-sheet: rgba(248,238,216,.74); }
 html[data-theme="dark"], html[data-theme="black"] { --glass: rgba(38,38,38,.4); --glass-edge: rgba(255,255,255,.17); --glass-shine: rgba(255,255,255,.3); --glass-btn: rgba(255,255,255,.08); --glass-btn-h: rgba(255,255,255,.15); --glass-drop: 0 16px 48px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.3); --glass-sheet: rgba(30,30,30,.66); }
@@ -302,6 +313,26 @@ body.chrome-hidden #jbar { opacity: .5; }
 .juzgrid button.done { background: color-mix(in srgb, var(--accent) 22%, var(--bg)); border-color: var(--accent); }
 .juzgrid button.done::after { content: "✓"; position: absolute; top: 2px; right: 6px; font-size: 11px; color: var(--accent); }
 .juzgrid button.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
+.plan { margin-top: 12px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); }
+.plan h3 { margin: 0; font-size: 17px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.plan h3 span { color: var(--muted); font-size: 13px; font-weight: 600; }
+.plan .sub { color: var(--muted); font-size: 13px; margin-top: 4px; line-height: 1.45; }
+.plan .big { font-size: 30px; font-weight: 800; line-height: 1.1; margin-top: 10px; color: var(--accent); }
+.plan .big small { font-size: 15px; font-weight: 650; color: var(--ink); }
+.plan .today { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 650; margin-top: 12px; }
+.plan .today span { color: var(--muted); font-weight: 600; }
+.plan .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.plan .tag { font-size: 12.5px; font-weight: 700; padding: 5px 10px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.plan .tag.good { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.plan .tag.warn { background: color-mix(in srgb, var(--miss) 14%, transparent); color: var(--miss); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip { border: 1px solid var(--line); background: var(--bg); border-radius: 99px; padding: 9px 13px; font-weight: 650; font-size: 14px; }
+.chip small { display: block; color: var(--muted); font-weight: 600; font-size: 11.5px; margin-top: 1px; }
+.plan .datebox { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+.plan input[type="date"] { flex: 1; min-width: 0; padding: 9px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 15px; }
+.plan .datebox button, .plan .links button { border: 1px solid var(--line); background: var(--bg); border-radius: 12px; padding: 9px 13px; font-weight: 650; }
+.plan .links { display: flex; gap: 8px; margin-top: 12px; }
+.plan .links button { flex: 1; font-size: 13.5px; padding: 8px 10px; }
 .linkbtn { display: block; margin: 18px auto 4px; border: 0; background: none; color: var(--muted); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .linkbtn.armed { color: #e5484d; }
 .hidden { display: none !important; }
@@ -342,7 +373,7 @@ body.chrome-hidden #jbar { opacity: .5; }
   </button>
   <button class="dk" id="hideBtn" title="Hide the text to recite from memory (H)" aria-label="Hide text" aria-pressed="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10.9 10.9 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
-  </button>
+  <span id="missN" aria-label="mistakes"></span></button>
 </nav>
 
 <div id="toast"></div>
@@ -365,6 +396,7 @@ body.chrome-hidden #jbar { opacity: .5; }
     </div>
     <div id="paneJuz" class="hidden">
       <div class="khatm"><div class="kh-top"><div><b id="khCount">0</b> of 30 ajzāʾ read</div><span id="khPct">0%</span></div><div class="kbar"><i id="khBar"></i></div></div>
+      <div class="plan" id="planBox"></div>
       <div class="jdetail" id="jDetail"></div>
       <div class="juzgrid" id="juzGrid"></div>
       <button class="linkbtn" id="khReset">Start a new khatm</button>
@@ -1008,7 +1040,7 @@ function gotoTyped() {
 $('gotoBtn').addEventListener('click', gotoTyped);
 $('gotoAyah').addEventListener('keydown', (e) => { if (e.key === 'Enter') gotoTyped(); });
 $('tabSurah').onclick = () => { $('tabSurah').setAttribute('aria-pressed', 'true'); $('tabJuz').setAttribute('aria-pressed', 'false'); $('paneSurah').classList.remove('hidden'); $('paneJuz').classList.add('hidden'); };
-$('tabJuz').onclick = () => { $('tabJuz').setAttribute('aria-pressed', 'true'); $('tabSurah').setAttribute('aria-pressed', 'false'); $('paneJuz').classList.remove('hidden'); $('paneSurah').classList.add('hidden'); };
+$('tabJuz').onclick = () => { $('tabJuz').setAttribute('aria-pressed', 'true'); $('tabSurah').setAttribute('aria-pressed', 'false'); $('paneJuz').classList.remove('hidden'); $('paneSurah').classList.add('hidden'); $('surahSheet').querySelector('.body').scrollTop = 0; };
 function go(s, a) { pause(); closeSheets(); openAt(s, a, true); }
 
 /* ---------- wire controls ---------- */
@@ -1127,9 +1159,12 @@ function noteRead(s, a, words) {
   const rel = CUM[s][a] + words - JST[j - 1];
   const r = K.juz[j] || { w: 0 };
   if (r.done || rel <= r.w || rel - r.w > 160) return;       // already counted, or a jump rather than reading on
+  const before = r.w;
   r.w = Math.min(juzLen(j), rel); K.juz[j] = r;
   if (r.w >= juzLen(j) - 1) { r.w = juzLen(j); r.done = Date.now(); juzDone(j); }
+  logDay(r.w - before);
   saveK();
+  planTick();
   if (K.active === j) renderJuzCard();
 }
 function noteScrollReading() {
@@ -1165,6 +1200,7 @@ function renderKhatm() {
   let words = 0; for (let j = 1; j <= 30; j++) { const r = K.juz[j]; if (r) words += r.done ? juzLen(j) : r.w; }
   $('khCount').textContent = done; $('khPct').textContent = Math.floor(100 * words / JST[30]) + '% of the Qur’an';
   $('khBar').style.width = (100 * words / JST[30]) + '%';
+  renderPlan();
   $('juzGrid').innerHTML = INDEX.juz.map((p, i) => {
     const j = i + 1, pc = juzPct(j);
     return '<button type="button" data-j="' + j + '" class="' + (pc >= 100 ? 'done ' : '') + (j === selJuz ? 'sel' : '') + '">' + j + (pc > 0 && pc < 100 ? '<span class="fill" style="width:' + pc + '%"></span>' : '') + '</button>';
@@ -1187,10 +1223,117 @@ $('jDetail').addEventListener('click', (e) => {
   else if (act === 'mark') { K.juz[j] = { w: juzLen(j), done: Date.now() }; saveK(); renderKhatm(); rerender(); }
   else if (act === 'unmark') { delete K.juz[j]; saveK(); renderKhatm(); rerender(); }
 });
+/* ---------- khatm plan: a finish date, pages a day, today's progress and a streak ----------
+   Pages are counted as words read ÷ the average words on a muṣḥaf page, so a page of reading counts the
+   same wherever it is. K.days keeps the words read each day; K.plan = { end, from, w0 } (dates as yyyy-mm-dd). */
+const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const keyDate = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+const addDays = (k, n) => { const d = keyDate(k); d.setDate(d.getDate() + n); return dayKey(d); };
+const daysBetween = (a, b) => Math.round((keyDate(b) - keyDate(a)) / 864e5);
+const WPP = () => JST[30] / 604;
+function wordsRead() { let w = 0; for (let j = 1; j <= 30; j++) { const r = K.juz[j]; if (r) w += r.done ? juzLen(j) : r.w; } return w; }
+function logDay(n) {
+  if (!(n > 0)) return;
+  const days = K.days || (K.days = {}), k = dayKey();
+  days[k] = (days[k] || 0) + n;
+  const old = addDays(k, -120); for (const d in days) if (d < old) delete days[d];
+}
+const fmtDay = (k) => keyDate(k).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+// the next ends of Rajab, Shaʿbān and Ramaḍān (Umm al-Qurā calendar), for quick choices
+function hijriTargets() {
+  const out = [];
+  try {
+    const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' });
+    const parts = (d) => { const o = {}; f.formatToParts(d).forEach((p) => { o[p.type] = p.value; }); return o; };
+    const names = { 7: 'End of Rajab', 8: 'End of Shaʿbān', 9: 'End of Ramaḍān' };
+    let k = addDays(dayKey(), 3), prev = parts(keyDate(k));
+    for (let i = 0; i < 400 && out.length < 3; i++) {
+      const nk = addDays(k, 1), cur = parts(keyDate(nk));
+      if (cur.month !== prev.month && names[+prev.month]) out.push({ k, label: names[+prev.month] });
+      k = nk; prev = cur;
+    }
+  } catch (e) {}
+  return out;
+}
+function streak() {
+  const days = K.days || {}, min = WPP() * 0.5;
+  let k = dayKey(), n = 0;
+  if (!((days[k] || 0) >= min)) k = addDays(k, -1);
+  while ((days[k] || 0) >= min) { n++; k = addDays(k, -1); }
+  return n;
+}
+function planState() {
+  const P = K.plan; if (!P || !JST) return null;
+  const total = JST[30], W = wordsRead(), today = dayKey(), tw = (K.days || {})[today] || 0;
+  const left = total - W, daysLeft = daysBetween(today, P.end) + 1;
+  const startLeft = total - (W - tw);                                  // what was left when today began
+  const perDay = daysLeft > 0 ? Math.max(1, Math.ceil(startLeft / WPP() / daysLeft)) : Math.ceil(left / WPP());
+  const span = Math.max(1, daysBetween(P.from, P.end) + 1), gone = Math.min(span, Math.max(0, daysBetween(P.from, today)));
+  const expected = P.w0 + (total - P.w0) * gone / span;                // where the plan says you'd be as today began
+  return { total, W, left, tw, daysLeft, perDay, todayPages: tw / WPP(), diff: (W - expected) / WPP(), done: left <= 0 };
+}
+function renderPlan() {
+  const box = $('planBox'); if (!box || !JST) return;
+  const st = planState();
+  if (!st) {
+    const opts = hijriTargets();
+    const in30 = addDays(dayKey(), 30);
+    box.innerHTML = '<h3>Plan your khatm</h3><div class="sub">Choose when you want to finish. You get pages a day, today’s progress and a streak.</div>' +
+      '<div class="chips">' + opts.map((o) => '<button class="chip" data-end="' + o.k + '">' + o.label + '<small>' + fmtDay(o.k) + '</small></button>').join('') +
+      '<button class="chip" data-end="' + in30 + '">In 30 days<small>' + fmtDay(in30) + '</small></button></div>' +
+      '<div class="datebox"><input type="date" id="planDate" min="' + addDays(dayKey(), 1) + '" aria-label="Finish date"><button data-act="setdate">Set</button></div>';
+    return;
+  }
+  const P = K.plan, hij = hijriTargets().find((o) => o.k === P.end);
+  if (st.done) {
+    box.innerHTML = '<h3>Khatm complete ✓<span>' + fmtDay(P.end) + '</span></h3><div class="sub">All 30 ajzāʾ are read. May Allah accept it.</div>' +
+      '<div class="links"><button data-act="newplan">Start a new khatm</button></div>';
+    return;
+  }
+  const pg = Math.round(st.left / WPP());
+  let head, tags = '';
+  if (st.daysLeft <= 0) {
+    head = '<div class="big">' + pg + ' <small>pages left</small></div><div class="sub">The finish date has passed. Choose a new one to get a daily target again.</div>';
+  } else {
+    const t = Math.floor(st.todayPages), met = st.todayPages >= st.perDay;
+    head = '<div class="big">' + st.perDay + ' <small>pages a day</small></div>' +
+      '<div class="sub">' + pg + ' pages left · ' + st.daysLeft + (st.daysLeft === 1 ? ' day' : ' days') + ' including today</div>' +
+      '<div class="today"><b>Today</b><span>' + (met ? 'Done ✓ · ' : '') + t + ' of ' + st.perDay + ' pages</span></div>' +
+      '<div class="kbar"><i style="width:' + Math.min(100, 100 * st.todayPages / st.perDay) + '%"></i></div>';
+    const d = Math.round(st.diff);
+    tags += d >= 1 ? '<span class="tag good">' + d + (d === 1 ? ' page' : ' pages') + ' ahead</span>' : d <= -2 ? '<span class="tag warn">' + (-d) + ' pages behind</span>' : '<span class="tag good">On track</span>';
+  }
+  const sk = streak(); if (sk >= 2) tags += '<span class="tag">' + sk + '-day streak</span>';
+  box.innerHTML = '<h3>Your plan<span>Finish by ' + fmtDay(P.end) + (hij ? ' · ' + hij.label.replace('End of ', 'end of ') : '') + '</span></h3>' + head +
+    (tags ? '<div class="tags">' + tags + '</div>' : '') +
+    '<div class="links"><button data-act="change">Change date</button><button data-act="clear">Remove plan</button></div>';
+}
+function setPlan(end) {
+  if (!end || end <= dayKey()) { toast('Choose a date after today'); return; }
+  const tw = (K.days || {})[dayKey()] || 0;
+  K.plan = { end, from: dayKey(), w0: wordsRead() - tw }; saveK(); renderPlan();
+  const st = planState(); toast(st ? st.perDay + ' pages a day to finish by ' + fmtDay(end) : 'Plan set', 2600);
+}
+let planToasted = '';
+function planTick() {
+  if ($('surahSheet').classList.contains('open')) renderPlan();
+  const st = planState(); if (!st || st.daysLeft <= 0 || st.done) return;
+  const k = dayKey();
+  if (st.todayPages >= st.perDay && planToasted !== k && K.metDay !== k) { planToasted = k; K.metDay = k; saveK(); toast('Today’s ' + st.perDay + ' pages done ✓', 2600); }
+}
+$('planBox').addEventListener('click', (e) => {
+  const c = e.target.closest('[data-end]'); if (c) { setPlan(c.dataset.end); return; }
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'setdate') setPlan($('planDate').value);
+  else if (act === 'change' || act === 'clear') { delete K.plan; saveK(); renderPlan(); if (act === 'clear') toast('Plan removed'); }
+  else if (act === 'newplan') { K.juz = {}; K.started = Date.now(); delete K.plan; saveK(); renderKhatm(); rerender(); }
+});
+
 let resetArmed = 0;
 $('khReset').addEventListener('click', () => {
   if (Date.now() - resetArmed > 3000) { resetArmed = Date.now(); $('khReset').textContent = 'Tap again to clear all 30'; $('khReset').classList.add('armed'); setTimeout(() => { $('khReset').textContent = 'Start a new khatm'; $('khReset').classList.remove('armed'); }, 3000); return; }
-  K.juz = {}; K.started = Date.now(); saveK(); resetArmed = 0; $('khReset').textContent = 'Start a new khatm'; $('khReset').classList.remove('armed');
+  K.juz = {}; K.started = Date.now(); if (K.plan) K.plan = { end: K.plan.end, from: dayKey(), w0: 0 }; saveK(); resetArmed = 0; $('khReset').textContent = 'Start a new khatm'; $('khReset').classList.remove('armed');
   renderKhatm(); rerender(); toast('New khatm started');
 });
 
@@ -1255,6 +1398,13 @@ $('jsBody').addEventListener('click', (e) => {
    Words stay hidden until Recite hears them; tap a hidden word to peek (shown in brown). */
 const REVEAL = [];                     // revealed global word ranges [from, to]
 const PEEK = new Set();
+const MISS = new Set();                // words Recite heard skipped or said wrongly (shown in red)
+function showMissCount() { $('missN').textContent = MISS.size ? String(MISS.size) : ''; $('hideBtn').title = MISS.size ? MISS.size + (MISS.size === 1 ? ' mistake' : ' mistakes') + ' · hidden text (H)' : 'Hide the text to recite from memory (H)'; }
+function mistake(s, a, w) {
+  if (!S.hide || !CUM || !a) return;
+  const g = CUM[s][a] + w; if (MISS.has(g)) return;
+  MISS.add(g); markG(g, 'miss'); markG(g, 'shown'); showMissCount();
+}
 function wordG(el) { const ay = el.closest('.ayah'); return ay && CUM ? CUM[+ay.dataset.s][+ay.dataset.a] + (+el.dataset.w) : null; }
 function gPlace(g) {                   // global word index -> [s, a, w]
   let lo = 1, hi = 114;
@@ -1283,15 +1433,16 @@ function applyHidden() {               // after the page is rebuilt
     const g = wordG(el); if (g == null) return;
     if (REVEAL.some(([f, t]) => g >= f && g <= t)) el.classList.add('shown');
     if (PEEK.has(g)) el.classList.add('peek');
+    if (MISS.has(g)) el.classList.add('miss', 'shown');
   });
 }
 function setHide(on) {
   S.hide = !!on; saveSettings();
-  REVEAL.length = 0; PEEK.clear();
-  reader.querySelectorAll('.w.shown, .w.peek').forEach((el) => el.classList.remove('shown', 'peek'));
+  REVEAL.length = 0; PEEK.clear(); MISS.clear(); showMissCount();
+  reader.querySelectorAll('.w.shown, .w.peek, .w.miss').forEach((el) => el.classList.remove('shown', 'peek', 'miss'));
   root.dataset.hide = S.hide ? 'on' : 'off';
   $('hideBtn').setAttribute('aria-pressed', String(S.hide));
-  toast(S.hide ? 'Text hidden · recite and it appears · tap a word to peek' : 'Text shown', S.hide ? 2600 : 1000);
+  toast(S.hide ? 'Text hidden · recite and it appears · mistakes show in red' : 'Text shown', S.hide ? 2600 : 1000);
   if (S.hide && !(follower && follower.on)) toggleFollow();
 }
 $('hideBtn').addEventListener('click', () => setHide(!S.hide));
@@ -1408,7 +1559,7 @@ function setFollow(state, info) {
   $('followBtn').title = on ? 'Stop reciting (L)' : 'Recite (L)';
 }
 const api = {
-  base: BASE, toast, showWord, clearWord, setFollow, reveal,
+  base: BASE, toast, showWord, clearWord, setFollow, reveal, mistake,
   micId: () => S.mic || '',
   micChanged: (label, id) => { curMic = { label, id }; fillMics(); },
   modelReady: () => store.set('qr.recite.used', true),
@@ -1476,6 +1627,16 @@ async function init() {
     navigator.permissions.query({ name: 'microphone' }).then((st) => { if (st.state === 'granted') toggleFollow(); }).catch(() => {});
   }
   setTimeout(() => $('loading').remove(), 400);
+  offlineReady();
+}
+// works without a connection once opened (sw.js); the whole text is saved quietly in the background
+function offlineReady() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register(BASE + 'sw.js', { scope: BASE }).then((reg) => {
+    const ask = () => { const w = navigator.serviceWorker.controller || reg.active; if (w) w.postMessage({ type: 'fill' }); };
+    if (reg.active) setTimeout(ask, 4000); else navigator.serviceWorker.addEventListener('controllerchange', () => setTimeout(ask, 2000), { once: true });
+  }).catch(() => {});
+  addEventListener('offline', () => toast('Offline · the Qur’an is saved on this device', 2400));
 }
 init();
 })();

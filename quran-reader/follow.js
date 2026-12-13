@@ -76,6 +76,7 @@ export function align(ix, H, lo, hi) {
   const GAP_H = 0.7, GAP_Q = 0.35;
   const D = new Float32Array((n + 1) * (m + 1));
   const C = new Int16Array((n + 1) * (m + 1));   // matched words along the path
+  const P = new Uint8Array((n + 1) * (m + 1));   // step taken: 1 match, 2 extra heard word, 3 skipped written word, 4 two heard = one written, 5 one heard = two written
   const idx = (i, j) => i * (m + 1) + j;
   let best = 0, bi = 0, bj = 0, bc = 0;
   const Hs = H.map(skel);
@@ -83,20 +84,20 @@ export function align(ix, H, lo, hi) {
     for (let j = 1; j <= m; j++) {
       const q = ix.Q[lo + j - 1];
       const s = sim(H[i - 1], q);
-      let v = 0, c = 0;
+      let v = 0, c = 0, p = 0;
       let t = D[idx(i - 1, j - 1)] + matchScore(s);
-      if (t > v) { v = t; c = C[idx(i - 1, j - 1)] + (s >= 0.6 ? 1 : 0); }
-      t = D[idx(i - 1, j)] - GAP_H; if (t > v) { v = t; c = C[idx(i - 1, j)]; }
-      t = D[idx(i, j - 1)] - GAP_Q; if (t > v) { v = t; c = C[idx(i, j - 1)]; }
+      if (t > v) { v = t; c = C[idx(i - 1, j - 1)] + (s >= 0.6 ? 1 : 0); p = 1; }
+      t = D[idx(i - 1, j)] - GAP_H; if (t > v) { v = t; c = C[idx(i - 1, j)]; p = 2; }
+      t = D[idx(i, j - 1)] - GAP_Q; if (t > v) { v = t; c = C[idx(i, j - 1)]; p = 3; }
       if (i >= 2) {          // two heard words = one written word
         const s2 = sim(H[i - 2] + H[i - 1], q);
-        if (s2 >= 0.75) { t = D[idx(i - 2, j - 1)] + matchScore(s2) + 0.2; if (t > v) { v = t; c = C[idx(i - 2, j - 1)] + 1; } }
+        if (s2 >= 0.75) { t = D[idx(i - 2, j - 1)] + matchScore(s2) + 0.2; if (t > v) { v = t; c = C[idx(i - 2, j - 1)] + 1; p = 4; } }
       }
       if (j >= 2) {          // one heard word = two written words
         const s3 = sim(H[i - 1], ix.Q[lo + j - 2] + q);
-        if (s3 >= 0.75) { t = D[idx(i - 1, j - 2)] + matchScore(s3) + 0.2; if (t > v) { v = t; c = C[idx(i - 1, j - 2)] + 1; } }
+        if (s3 >= 0.75) { t = D[idx(i - 1, j - 2)] + matchScore(s3) + 0.2; if (t > v) { v = t; c = C[idx(i - 1, j - 2)] + 1; p = 5; } }
       }
-      D[idx(i, j)] = v; C[idx(i, j)] = c;
+      D[idx(i, j)] = v; C[idx(i, j)] = c; P[idx(i, j)] = v > 0 ? p : 0;
       // prefer alignments that reach the most recent heard words
       const score = v - (n - i) * 0.15;
       if (score > best) { best = score; bi = i; bj = j; bc = c; }
@@ -105,7 +106,18 @@ export function align(ix, H, lo, hi) {
   if (!bi) return null;
   const trailing = Math.min(1, n - bi);
   const lastSim = sim(H[bi - 1], ix.Q[lo + bj - 1]);
-  return { score: best, matched: bc, end: lo + bj - 1, estimate: Math.min(ix.N - 1, lo + bj - 1 + trailing), heard: n, endI: bi, lastSim };
+  // walk the path back: the written words that were clearly heard
+  const hits = [];
+  for (let i = bi, j = bj; i > 0 && j > 0 && D[idx(i, j)] > 0;) {
+    const d = P[idx(i, j)];
+    if (d === 1) { if (sim(H[i - 1], ix.Q[lo + j - 1]) >= 0.6) hits.push(lo + j - 1); i--; j--; }
+    else if (d === 2) i--;
+    else if (d === 3) j--;
+    else if (d === 4) { hits.push(lo + j - 1); i -= 2; j--; }
+    else if (d === 5) { hits.push(lo + j - 1, lo + j - 2); i--; j -= 2; }
+    else break;
+  }
+  return { score: best, matched: bc, end: lo + bj - 1, estimate: Math.min(ix.N - 1, lo + bj - 1 + trailing), heard: n, endI: bi, lastSim, hits };
 }
 
 // At a pause the model sometimes says what it heard twice ("ومزاجه من تسنيم ومزاجه من تسنيم"). A repeated
@@ -257,6 +269,34 @@ export function createFollower(api) {
   let mic = null, on = false, ix = null;
   let pos = null, misses = 0, pendingJump = null, lastGood = 0, lastAnyResult = 0;
   let timer = 0;
+  // mistakes: every written word that recognition matched is noted. Once the reader is two heard words
+  // past a short run (1–3 words) that was never matched, with heard words on both sides, those words were
+  // skipped or said wrongly. Longer runs are a deliberate move on, not a mistake.
+  const HIT = new Set(); let judged = -1, maxHit = -1;
+  const LETTERS_RE = /^(الم|المص|الر|المر|كهيعص|طه|طسم|طس|يس|ص|حم|عسق|ق|ن)$/;   // disjoined letters are read as names
+  function noteHits(r) {
+    if (!r || !r.hits || !r.hits.length) return;
+    for (const k of r.hits) { HIT.add(k); if (k > maxHit) maxHit = k; }
+    if (judged < 0) judged = Math.min(...r.hits);
+    judge();
+  }
+  function judge() {
+    const limit = maxHit - 1;
+    let k = judged;
+    while (k < limit) {
+      if (HIT.has(k) || ix.A[k] === 0) { k++; continue; }
+      let e = k; while (e < limit && !HIT.has(e)) e++;
+      if (e >= limit) break;                                // not closed yet: wait for more
+      let after = 0; for (let t = e; t < e + 4; t++) if (HIT.has(t)) after++;
+      if (e - k <= 3 && after >= 2 && HIT.has(k - 1)) {
+        for (let t = k; t < e; t++) if (!(ix.W[t] === 0 && ix.A[t] <= 2 && LETTERS_RE.test(ix.Q[t]))) api.mistake && api.mistake(ix.S[t], ix.A[t], ix.W[t]);
+      }
+      k = e;
+    }
+    judged = k;
+    if (HIT.size > 600) for (const h of HIT) if (h < judged - 40) HIT.delete(h);
+  }
+  function resetHits() { HIT.clear(); judged = -1; maxHit = -1; }
 
   function onChunk(buf) {
     // simple voice detector: compare loudness with a slowly learned noise floor
@@ -326,9 +366,9 @@ export function createFollower(api) {
         const ahead = r.estimate - pos;
         // the further from the last place, the more of the heard words must agree
         const need = ahead < -4 ? 3 : ahead > 40 ? 2.6 + (ahead - 40) * 0.01 : 1.4;
-        if (ahead < 0 && ahead >= -4 && r.matched >= 2) placed = true;                     // a word or two behind: keep the highlight still
-        else if (r.matched >= 2 && r.score >= need && (ahead <= 40 || r.matched >= 3)) { setPos(r.estimate, lead(r)); placed = true; }
-        else if (r.matched >= 1 && r.score >= 0.75 && ahead >= -2 && ahead <= 8) { setPos(r.estimate, lead(r)); placed = true; }   // one clear word right where expected
+        if (ahead < 0 && ahead >= -4 && r.matched >= 2) { placed = true; noteHits(r); }        // a word or two behind: keep the highlight still
+        else if (r.matched >= 2 && r.score >= need && (ahead <= 40 || r.matched >= 3)) { setPos(r.estimate, lead(r)); placed = true; noteHits(r); }
+        else if (r.matched >= 1 && r.score >= 0.75 && ahead >= -2 && ahead <= 8) { setPos(r.estimate, lead(r)); placed = true; noteHits(r); }   // one clear word right where expected
       }
     }
     // not where we were: look at the words on screen first (that is where the reader is looking), which
@@ -340,10 +380,10 @@ export function createFollower(api) {
         if (lo != null && hi0 != null) {
           const r = align(ix, H, lo - 6, hi0 + 50);
           if (r && r.matched >= 2 && r.score >= 1.5) {
-            if (!confirmed || !farJump(r)) { setPos(r.estimate, lead(r)); placed = true; pendingJump = null; }
+            if (!confirmed || !farJump(r)) { setPos(r.estimate, lead(r)); placed = true; pendingJump = null; noteHits(r); }
             else if (r.matched >= 3 && beatsNear(r)) {
               const strong = r.matched >= 5 && r.score >= 5;
-              if (strong || (pendingJump != null && Math.abs(pendingJump - r.estimate) < 14)) { setPos(r.estimate, lead(r)); placed = true; pendingJump = null; }
+              if (strong || (pendingJump != null && Math.abs(pendingJump - r.estimate) < 14)) { setPos(r.estimate, lead(r)); placed = true; pendingJump = null; noteHits(r); }
               else pendingJump = r.estimate;
             }
           }
@@ -355,7 +395,7 @@ export function createFollower(api) {
       if (g && !g.ambiguous && g.matched >= 3 && g.score >= Math.max(2.4, 0.45 * H.length) && (!confirmed || !farJump(g) || beatsNear(g))) {
         const strong = g.matched >= 4 && g.score >= 4.5;
         if (pos == null || misses >= 3 || strong || (pendingJump != null && Math.abs(pendingJump - g.estimate) < 30)) {
-          setPos(g.estimate, lead(g)); placed = true; pendingJump = null;
+          setPos(g.estimate, lead(g)); placed = true; pendingJump = null; noteHits(g);
         } else pendingJump = g.estimate;
       }
     }
@@ -375,6 +415,7 @@ export function createFollower(api) {
   let shown = -1;
   async function setPos(p, ahead) {
     p = Math.max(0, Math.min(ix.N - 1, p));
+    if (pos != null && (p < pos - 6 || p > pos + 40)) resetHits();
     pos = p;
     const d = Math.min(ix.N - 1, p + (ahead || 0));
     if (api.reveal) api.reveal(ix.S[p], ix.A[p], ix.W[p]);
@@ -441,7 +482,7 @@ export function createFollower(api) {
   function stop() {
     on = false; clearInterval(timer);
     if (mic) mic.stop(); mic = null;
-    busy = false; written = 0;
+    busy = false; written = 0; resetHits();
     api.clearWord(); shown = -1;
     api.setFollow('off');
   }
