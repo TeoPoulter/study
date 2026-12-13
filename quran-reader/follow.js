@@ -177,10 +177,53 @@ class Tap extends AudioWorkletProcessor {
 }
 registerProcessor('qr-tap', Tap);`;
 
+// Which microphone: the one chosen in settings, else the computer's own (not an iPhone over Continuity,
+// which macOS may make the default and which drops out when the phone is away), else the system default.
+const AVOID = /iphone|ipad|continuity|virtual|zoom|teams|blackhole|soundflower|aggregate|loopback/i;
+const PREFER = /built-?in|macbook|internal/i;
+export async function listMics() {
+  try { return (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default' && d.deviceId !== 'communications'); }
+  catch (e) { return []; }
+}
+const pickBest = (mics) => mics.find((m) => PREFER.test(m.label) && !AVOID.test(m.label)) || mics.find((m) => m.label && !AVOID.test(m.label));
+function withTimeout(p, ms) {
+  let t; return Promise.race([p.finally(() => clearTimeout(t)), new Promise((_, rej) => { t = setTimeout(() => { const e = new Error('The microphone did not answer'); e.name = 'TimeoutError'; rej(e); }, ms); })]);
+}
 class Mic {
-  constructor(onChunk) { this.onChunk = onChunk; }
-  async start() {
-    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+  constructor(onChunk, onLost) { this.onChunk = onChunk; this.onLost = onLost; }
+  open(deviceId) {
+    const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 };
+    if (deviceId) audio.deviceId = { exact: deviceId };
+    const p = navigator.mediaDevices.getUserMedia({ audio });
+    // a stream that arrives after we gave up must not stay open
+    p.then((st) => { if (this.abandoned && this.abandoned.has(p)) st.getTracks().forEach((t) => t.stop()); }).catch(() => {});
+    return withTimeout(p, 3500).catch((e) => { if (e.name === 'TimeoutError') { (this.abandoned = this.abandoned || new Set()).add(p); } throw e; });
+  }
+  async start(preferred) {
+    const before = await listMics();
+    const labelled = before.filter((m) => m.label);
+    const order = [];
+    if (preferred && before.some((m) => m.deviceId === preferred)) order.push(preferred);
+    const best = pickBest(labelled); if (best) order.push(best.deviceId);
+    order.push(null);
+    let stream = null, err = null;
+    for (const id of [...new Set(order)]) {
+      try { stream = await this.open(id); break; }
+      catch (e) { err = e; if (e.name === 'NotAllowedError' || e.name === 'SecurityError') throw e; }
+    }
+    if (!stream) throw err || new Error('No microphone');
+    // first use (names only appear after permission): move off a phone microphone if the computer has one
+    if (!preferred) {
+      const tr = stream.getAudioTracks()[0];
+      if (AVOID.test(tr.label)) {
+        const alt = pickBest(await listMics());
+        if (alt) { try { const s2 = await this.open(alt.deviceId); stream.getTracks().forEach((t) => t.stop()); stream = s2; } catch (e) {} }
+      }
+    }
+    this.stream = stream;
+    const track = stream.getAudioTracks()[0];
+    this.label = track.label; this.deviceId = (track.getSettings && track.getSettings().deviceId) || '';
+    track.addEventListener('ended', () => { if (this.stream === stream && this.onLost) this.onLost(); });
     const AC = window.AudioContext || window.webkitAudioContext;
     try { this.ctx = new AC({ sampleRate: 16000 }); } catch (e) { this.ctx = new AC(); }
     const url = URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' }));
@@ -194,11 +237,12 @@ class Mic {
     if (this.ctx.state === 'suspended') await this.ctx.resume();
   }
   stop() {
+    const st = this.stream; this.stream = null;
     try { this.node && this.node.disconnect(); } catch (e) {}
     try { this.src && this.src.disconnect(); } catch (e) {}
-    try { this.stream && this.stream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+    try { st && st.getTracks().forEach((t) => t.stop()); } catch (e) {}
     try { this.ctx && this.ctx.close(); } catch (e) {}
-    this.node = this.src = this.stream = this.ctx = null;
+    this.node = this.src = this.ctx = null;
   }
 }
 
@@ -311,42 +355,60 @@ export function createFollower(api) {
     await api.showWord(ix.S[d], ix.A[d], ix.W[d]);
   }
 
-  async function start(opts) {
-    if (on) return;
-    on = true;
-    api.setFollow('starting');
-    try {
-      if (!(opts && opts.noMic)) { mic = new Mic(onChunk); await mic.start(); }   // noMic: tests feed audio themselves
-    } catch (e) {
-      on = false; mic = null;
-      api.setFollow('off');
-      api.toast(e && e.name === 'NotAllowedError' ? 'Microphone access was not allowed' : 'Could not start the microphone', 3000);
-      return;
-    }
-    // begin where the page is, so local matching works from the first words
-    const here = api.currentPlace();
+  function ensureModel() {
     if (!worker) {
       worker = new Worker(new URL('./listen-worker.js', import.meta.url), { type: 'module' });
       worker.onmessage = (e) => {
         const m = e.data;
-        if (m.type === 'progress') api.setFollow('loading', { loaded: m.loaded, total: m.total });
-        else if (m.type === 'ready') { ready = true; api.debug && api.debug('model', m); status(); }
-        else if (m.type === 'error') { api.toast('The recitation model could not load. Check the connection and try again.', 4000); stop(); worker = null; ready = false; }
+        if (m.type === 'progress') { if (on && !ready) api.setFollow('loading', { loaded: m.loaded, total: m.total }); }
+        else if (m.type === 'ready') { ready = true; api.modelReady && api.modelReady(m); api.debug && api.debug('model', m); if (on) status(); }
+        else if (m.type === 'error') { if (on) { api.toast('The recitation model could not load. Check the connection and try again.', 4000); stop(); } worker = null; ready = false; }
         else if (m.type === 'result') { api.debug && api.debug('heard', m); onResult(m); }
       };
       worker.postMessage({ type: 'load' });
-      api.setFollow('loading', null);
     }
-    if (!ix) {
-      const [words] = await Promise.all([fetch(api.base + 'data/words.json').then((r) => r.json())]);
-      ix = new Index(words, api.surahs());
+    if (!ixP) ixP = fetch(api.base + 'data/words.json').then((r) => r.json()).then((w) => { ix = new Index(w, api.surahs()); return ix; }).catch((e) => { ixP = null; throw e; });
+    return ixP;
+  }
+  let ixP = null;
+
+  async function openMic() {
+    mic = new Mic(onChunk, micLost);
+    await mic.start(api.micId && api.micId());
+    api.micChanged && api.micChanged(mic.label, mic.deviceId);
+  }
+  async function micLost() {
+    if (!on) return;
+    try { mic && mic.stop(); } catch (e) {}
+    try { await openMic(); api.toast('Microphone changed to ' + (mic.label || 'another microphone'), 2500); }
+    catch (e) { api.toast('The microphone was disconnected', 3000); stop(); }
+  }
+
+  async function start(opts) {
+    if (on) return;
+    on = true;
+    api.setFollow(ready ? 'searching' : 'starting');
+    const modelP = ensureModel();                          // the model and word list load while the microphone opens
+    try {
+      if (!(opts && opts.noMic)) await openMic();           // noMic: tests feed audio themselves
+    } catch (e) {
+      on = false; mic = null;
+      api.setFollow('off');
+      api.toast(e && e.name === 'NotAllowedError' ? 'Microphone access was not allowed' : e && e.name === 'TimeoutError' ? 'The microphone did not respond. Choose another in Aa → Microphone.' : 'Could not start the microphone', 3500);
+      return;
     }
+    if (!ready) api.setFollow('loading', null);
+    const here = api.currentPlace();
+    try { await modelP; } catch (e) { api.toast('Could not load the word list. Check the connection.', 3000); stop(); return; }
+    if (!on) return;
     if (here) { const p = ix.at(here.s, here.a, 0); if (p != null) pos = p; }
     misses = pos == null ? 3 : 0;
     if (ready) status();
     clearInterval(timer);
     timer = setInterval(tick, 40);
   }
+
+  async function switchMic() { if (on && mic) { try { mic.stop(); } catch (e) {} try { await openMic(); } catch (e) { api.toast('Could not use that microphone', 3000); stop(); } } }
 
   function stop() {
     on = false; clearInterval(timer);
@@ -357,7 +419,8 @@ export function createFollower(api) {
   }
 
   return {
-    start, stop,
+    start, stop, switchMic,
+    prewarm() { ensureModel().catch(() => {}); },
     toggle() { return on ? stop() : start(); },
     get on() { return on; },
     // for tests: feed audio instead of the microphone
