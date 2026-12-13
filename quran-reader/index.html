@@ -32,6 +32,7 @@ html[data-theme="dark"], html[data-theme="black"] {
   --t-y: #e3bd45; --t-p: #f0903c; --t-o: #ea5b9f; --t-m: #e04848; --t-g: #4dbb6d; --t-q: #63c7f2; --t-t: #3c8ae0; --t-s: #8f8f8f;
   color-scheme: dark;
 }
+html { --paper: color-mix(in srgb, var(--card) 70%, var(--bg)); --pline: var(--line); }
 html[data-theme="black"] { --bg: #000; --card: #0d0f10; --line: #222; --dock: rgba(14,16,17,.94); }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -57,6 +58,27 @@ html[data-layout="lines"] .ayah { display: block; margin-bottom: .25em; }
 .ayah { border-radius: .2em; transition: background-color .6s; }
 .ayah.flash { background: var(--flash); transition: none; }
 .end { color: var(--gold); white-space: nowrap; }
+/* muṣḥaf page view: the printed 15-line pages of the Madinah muṣḥaf */
+html[data-view="page"] #reader { max-width: none; }
+.mpage { width: var(--mpw); box-sizing: border-box; margin: 0 auto; padding: 0 var(--mpad); font-family: var(--qfont); font-size: var(--mfs); background: var(--paper); border: 1px solid var(--pline); border-top: 0; border-bottom: 0; }
+.mpage.pstart { border-top: 1px solid var(--pline); border-radius: 14px 14px 0 0; margin-top: 22px; padding-top: calc(var(--mrow) * .28); }
+.mpage.pend { border-bottom: 1px solid var(--pline); border-radius: 0 0 14px 14px; margin-bottom: 22px; }
+.mpage.pstart.pend { border-radius: 14px; }
+.surah.mview { padding-bottom: 0; }
+.mini { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 650; margin-left: 8px; vertical-align: 1px; }
+html:not([data-view="page"]) #fitBtn { display: none; }
+.mline { height: var(--mrow); line-height: var(--mrow); white-space: nowrap; text-align: justify; text-align-last: justify; }
+.mline.mc { text-align: center; text-align-last: center; }
+.mline.basmala { font-size: 1em; line-height: var(--mrow); margin: 0; }
+.mline.mhead { text-align: center; text-align-last: center; font-size: .8em; line-height: calc(var(--mrow) / .8); }
+.mline.mhead .frame { display: inline-block; width: 86%; box-sizing: border-box; line-height: 1.75; border: 2px solid var(--gold); border-radius: .5em; position: relative; vertical-align: middle; }
+.mline.mhead .frame::before, .mline.mhead .frame::after { content: ""; position: absolute; top: 50%; width: .5em; height: .5em; border: 2px solid var(--gold); transform: translateY(-50%) rotate(45deg); background: var(--paper); }
+.mline.mhead .frame::before { left: -.3em; } .mline.mhead .frame::after { right: -.3em; }
+.mpage .end.lead { margin-left: .15em; }
+.mfoot { direction: ltr; text-align: center; font: 600 max(12px, calc(var(--mfs) * .24))/1 -apple-system, system-ui, sans-serif; color: var(--muted); padding: calc(var(--mrow) * .22) 0 calc(var(--mrow) * .3); letter-spacing: .04em; }
+.mfoot small { color: var(--muted); font-weight: 600; margin-left: .8em; letter-spacing: .06em; }
+.mfirst .mline { height: calc(var(--mrow) * 1.25); line-height: calc(var(--mrow) * 1.25); }
+html[data-view="page"] #pagesRow { display: none; }
 html[data-font="hafs"] .end { color: var(--ink); }
 .w { border-radius: .2em; }
 .w.cur { background: var(--hl); box-shadow: 0 0 0 .08em var(--hl); }
@@ -112,10 +134,10 @@ html[data-juz="on"] #reader { padding-top: calc(118px + env(safe-area-inset-top)
 .donecard { text-align: center; padding: 8px 0 4px; }
 .donecard .tick { font-size: 44px; color: var(--accent); }
 /* hidden text (memorisation) */
-html[data-hide="on"] .ayat .w:not(.shown):not(.peek), html[data-hide="on"] .ayat .w:not(.shown):not(.peek) * { color: transparent !important; }
-html[data-hide="on"] .ayat .w:not(.shown):not(.peek) { background: linear-gradient(transparent 34%, color-mix(in srgb, var(--ink) 13%, transparent) 34% 70%, transparent 70%); box-shadow: none; border-radius: .3em; cursor: pointer; }
-html[data-hide="on"] .ayat .nw { color: transparent; }
-html[data-hide="on"] .ayat .w.peek, html[data-hide="on"] .ayat .w.peek * { color: #c9853c !important; }
+html[data-hide="on"] .ayah .w:not(.shown):not(.peek), html[data-hide="on"] .ayah .w:not(.shown):not(.peek) * { color: transparent !important; }
+html[data-hide="on"] .ayah .w:not(.shown):not(.peek) { background: linear-gradient(transparent 34%, color-mix(in srgb, var(--ink) 13%, transparent) 34% 70%, transparent 70%); box-shadow: none; border-radius: .3em; cursor: pointer; }
+html[data-hide="on"] .ayah .nw, html[data-hide="on"] .ayah .nw * { color: transparent !important; }
+html[data-hide="on"] .ayah .w.peek, html[data-hide="on"] .ayah .w.peek * { color: #c9853c !important; }
 .icon-btn { width: 40px; height: 40px; flex: none; border-radius: 12px; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; }
 .icon-btn svg { width: 20px; height: 20px; }
 
@@ -310,15 +332,16 @@ body.chrome-hidden #jbar { opacity: .5; }
 <aside class="sheet" id="settingsSheet" aria-label="Text and display">
   <header><h2>Text</h2><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <div class="body">
+    <div class="row"><div class="lbl">View</div><div class="seg" id="viewSeg"><button data-v="flow">Flowing</button><button data-v="page">Muṣḥaf pages</button></div></div>
     <div class="row">
-      <div class="lbl">Size <span id="sizeLbl"></span></div>
+      <div class="lbl">Size <span id="sizeLbl"></span><button class="mini" id="fitBtn" type="button">Fit page to screen</button></div>
       <div class="sizer"><button id="sizeDown" aria-label="Smaller text"><span style="font-size:14px">A</span></button><input type="range" id="sizeRange" min="20" max="260" step="2" aria-label="Text size"><button id="sizeUp" aria-label="Bigger text"><span style="font-size:24px">A</span></button></div>
     </div>
     <div class="row">
       <div class="switch"><div>Tajweed colours</div><input type="checkbox" id="tajweed"></div>
       <div class="legend" id="legend"></div>
     </div>
-    <div class="row"><div class="switch"><div>Page dividers<small>Where each muṣḥaf page starts</small></div><input type="checkbox" id="pagesTog"></div></div>
+    <div class="row" id="pagesRow"><div class="switch"><div>Page dividers<small>Where each muṣḥaf page starts</small></div><input type="checkbox" id="pagesTog"></div></div>
     <div class="row"><div class="lbl">Microphone</div>
       <select id="micSel" class="sel" aria-label="Microphone"><option value="">Automatic (this device's own)</option></select>
       <div class="hint" id="micNote" style="margin-top:8px">Used by Recite. Automatic avoids an iPhone microphone offered over Continuity.</div>
@@ -332,7 +355,7 @@ body.chrome-hidden #jbar { opacity: .5; }
     </div>
     <div class="row credits">
       Recite: tap it once and just read. Your recitation is recognised on this device with Tarteel's open-source Qur'an model (whisper-base-ar-quran, Apache 2.0); no audio leaves your device. The model (about 95 MB) downloads the first time.<br><br>
-      Text: KFGQPC Hafs edition via Quran.com. Tajweed data: Quran.com (from cpfair/quran-tajweed, CC BY 4.0), with tafkhīm added. Fonts: KFGQPC HAFS Uthmanic Script (King Fahd Glorious Qur'an Printing Complex) and Scheherazade New (SIL, OFL).
+      Text: KFGQPC Hafs edition via Quran.com. Tajweed data: Quran.com (from cpfair/quran-tajweed, CC BY 4.0), with tafkhīm added. Fonts: KFGQPC HAFS Uthmanic Script (King Fahd Glorious Qur'an Printing Complex) and Scheherazade New (SIL, OFL). Muṣḥaf pages: the 15-line Madinah muṣḥaf layout (1405H print) from Quran.com, via zonetecde/mushaf-layout.
     </div>
   </div>
 </aside>
@@ -374,7 +397,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-const DEFAULTS = { size: (Math.min(screen.width, innerWidth) < 600 ? 34 : 56), speed: 12, pages: true, hide: false, mic: '', tajweed: true, theme: 'dark', font: 'hafs', layout: 'flow', align: 'center', lh: 2.2, width: 100, numbers: true, continuous: true, autohide: true };
+const DEFAULTS = { size: (Math.min(screen.width, innerWidth) < 600 ? 34 : 56), speed: 12, pages: true, hide: false, mic: '', tajweed: true, theme: 'dark', font: 'hafs', layout: 'flow', view: 'flow', psize: 0, align: 'center', lh: 2.2, width: 100, numbers: true, continuous: true, autohide: true };
 const S = Object.assign({}, DEFAULTS, store.get('qr.settings.v2', {}));
 const saveSettings = () => store.set('qr.settings.v2', S);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -460,8 +483,105 @@ function pageOf(s, a) {
 }
 function buildSection(d) {
   const t = document.createElement('template');
-  t.innerHTML = surahHTML(d);
-  return t.content.firstElementChild;
+  t.innerHTML = S.view === 'page' && MUSHAF ? surahPagesHTML(d) : surahHTML(d);
+  const el = t.content.firstElementChild;
+  if (S.view === 'page' && MUSHAF) fitQueue.push(el);
+  return el;
+}
+
+/* ---------- muṣḥaf page view ----------
+   data/mushaf.json: 604 pages of the Madinah muṣḥaf (1405H, KFGQPC V1 layout), 15 lines each.
+   Line: [0,s] sūrah header · [1,s] basmalah · [2,s,a,w,a2,w2,lead] words a:w … a2:w2, lead = the line
+   opens with the end marker of the āyah before. Words keep the same spans as the flowing view, so
+   Recite, hidden text and the khatm all work unchanged; an āyah that runs over lines has one .ayah per line. */
+let MUSHAF = null, MBYS = null, mushafLoading = null, JUZPAGE = null;
+const MR = { hafs: 17, sch: 19 };                // line width / font size: 85% of lines fit (measured in Chromium); wider ones shrink a little
+function loadMushaf() {
+  if (MUSHAF) return Promise.resolve();
+  if (!mushafLoading) mushafLoading = fetch(BASE + 'data/mushaf.json').then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then((d) => {
+    MBYS = [];
+    d.forEach((lines, pi) => lines.forEach((l, li) => { (MBYS[l[1]] = MBYS[l[1]] || []).push([pi, li]); }));
+    JUZPAGE = new Map(INDEX.juz.map(([s, a], i) => [pageOf(s, a), i + 1]));
+    MUSHAF = d;
+  }).catch((e) => { mushafLoading = null; throw e; });
+  return mushafLoading;
+}
+// page size: S.psize is the text size chosen in page view; 0 = the whole page fits the screen
+function mushafMetrics() {
+  const R = MR[S.font] || MR.hafs, k = 1.92;
+  const avail = Math.max(240, document.documentElement.clientWidth - (innerWidth < 600 ? 16 : 36));
+  let fs = S.psize || Math.max(14, (innerHeight - 150) / (k * 15.9 + 0.3));
+  let pw = fs * R / 0.93;
+  if (pw > avail) { pw = avail; fs = pw * 0.93 / R; }
+  return { fs, pw, pad: pw * 0.035, row: fs * k };
+}
+// one item per word: the word's spans plus any stop sign after it
+function ayahWords(text, spans, tajweed) {
+  const html = ayahHTML(text, spans, tajweed);
+  const out = []; let pre = '';
+  const t = document.createElement('template'); t.innerHTML = html;
+  for (const n of t.content.childNodes) {
+    if (n.nodeType === 1 && n.classList.contains('w')) out.push(pre + n.outerHTML);
+    else if (n.nodeType === 1) { if (out.length) out[out.length - 1] += ' ' + n.outerHTML; else pre += n.outerHTML + ' '; }
+  }
+  return out;
+}
+const endHTML = (a, lead) => '<span class="end' + (lead ? ' lead' : '') + '">' + (S.font === 'hafs' ? '' : '۝') + arNum(a) + '</span>';
+function nextLine(pi, li) { const p = MUSHAF[pi]; return li + 1 < p.length ? p[li + 1] : (MUSHAF[pi + 1] || [])[0]; }
+function surahPagesHTML(d) {
+  const m = INDEX.surahs[d.n - 1];
+  const W = d.a.map((row) => ayahWords(row[0], row[1], S.tajweed));
+  let h = '<section class="surah mview" data-s="' + d.n + '">';
+  const refs = MBYS[d.n] || [];
+  let i = 0;
+  while (i < refs.length) {
+    const pi = refs[i][0]; const page = MUSHAF[pi];
+    let j = i; while (j + 1 < refs.length && refs[j + 1][0] === pi) j++;
+    const first = refs[i][1], last = refs[j][1];
+    const pstart = first === 0, pend = last === page.length - 1;
+    h += '<div class="mpage' + (pstart ? ' pstart' : '') + (pend ? ' pend' : '') + (pi < 2 ? ' mfirst' : '') + '" data-p="' + (pi + 1) + '">';
+    for (let k = i; k <= j; k++) {
+      const li = refs[k][1], l = page[li];
+      if (l[0] === 0) { h += '<div class="mline mhead"><span class="frame">سُورَةُ ' + esc(m.ar) + '</span></div>'; continue; }
+      if (l[0] === 1) { h += '<div class="mline basmala mc">' + (BASMALA ? ayahHTML(BASMALA[0], BASMALA[1], S.tajweed) : '') + '</div>'; continue; }
+      const [, s, a1, w1, a2, w2, lead] = l;
+      const nx = nextLine(pi, li); const nextLead = nx && nx[0] === 2 && nx[6];
+      let row = lead && a1 > 1 ? endHTML(a1 - 1, true) + ' ' : '';
+      for (let a = a1; a <= a2; a++) {
+        const ws = W[a - 1]; const from = a === a1 ? w1 : 0, to = a === a2 ? w2 : ws.length - 1;
+        const ends = to === ws.length - 1 && !(a === a2 && nextLead);
+        row += '<span class="ayah" data-s="' + s + '" data-a="' + a + '">' + ws.slice(from, to + 1).join(' ') + (ends ? ' ' + endHTML(a) : '') + '</span> ';
+      }
+      h += '<div class="mline' + (pi < 2 ? ' mc' : '') + '">' + row.trim() + '</div>';
+    }
+    if (pend) { const jz = JUZPAGE.get(pi + 1); h += '<div class="mfoot">' + (pi + 1) + (jz ? '<small>JUZʾ ' + jz + '</small>' : '') + '</div>'; }
+    h += '</div>';
+    i = j + 1;
+  }
+  return h + '</section>';
+}
+// lines wider than the page shrink a little; short lines (sūrah endings) are centred, not stretched
+const fitQueue = [];
+function fitPages() {
+  const secs = fitQueue.splice(0).filter((el) => el.isConnected); if (!secs.length) return;
+  const lines = []; secs.forEach((sec) => sec.querySelectorAll('.mline:not(.mhead)').forEach((l) => lines.push(l)));
+  lines.forEach((l) => { l.style.width = 'max-content'; l.style.fontSize = ''; });
+  const nat = lines.map((l) => l.getBoundingClientRect().width);
+  lines.forEach((l) => { l.style.width = ''; });
+  const inner = lines.length ? lines[0].parentElement.clientWidth - 2 * mushafMetrics().pad : 0;
+  lines.forEach((l, i) => {
+    const r = nat[i] / Math.max(1, inner);
+    if (r > 1) l.style.fontSize = (1 / r).toFixed(4) + 'em';
+    else if (r < 0.72 && !l.classList.contains('basmala')) l.classList.add('mc');
+  });
+  if (window.__qr) window.__qr.mstats = nat.map((n) => n / mushafMetrics().fs);
+}
+async function setView(v) {
+  if (v === 'page') { try { await loadMushaf(); } catch (e) { toast('Could not load the muṣḥaf pages. Check the connection.', 3000); return; } }
+  const anc = getAnchor();
+  S.view = v; saveSettings(); applyVars(); syncUI();
+  await rerender(anc);
+  toast(v === 'page' ? 'Muṣḥaf pages' : 'Flowing text');
 }
 
 /* ---------- position helpers ---------- */
@@ -489,6 +609,7 @@ function scrollToEl(el, flash) {
   if (flash) { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 900); }
 }
 function findAyah(s, a) { return reader.querySelector('.ayah[data-s="' + s + '"][data-a="' + a + '"]'); }
+function findWord(s, a, w) { return reader.querySelector('.ayah[data-s="' + s + '"][data-a="' + a + '"] .w[data-w="' + w + '"]'); }
 
 /* ---------- loading surahs into the page ---------- */
 let busy = false;
@@ -499,7 +620,7 @@ async function openAt(s, a, flash) {
     reader.innerHTML = '';
     loaded = [s];
     reader.appendChild(buildSection(d));
-    applyHidden();
+    applyHidden(); fitPages();
     addPrevButton();
     await afterLayout();
     const el = findAyah(s, clamp(a || 1, 1, d.a.length));
@@ -524,9 +645,9 @@ async function appendNext() {
     if (loaded[loaded.length - 1] !== last) return;
     reader.appendChild(buildSection(d));
     loaded.push(last + 1);
-    applyHidden();
+    applyHidden(); fitPages();
     // keep the page from growing without limit on very long sessions
-    while (loaded.length > 6) {
+    while (loaded.length > 6 && reader.querySelector('.surah').getBoundingClientRect().bottom < -innerHeight * 2) {
       const first = reader.querySelector('.surah');
       const before = document.documentElement.scrollHeight;
       first.remove(); loaded.shift();
@@ -549,7 +670,7 @@ async function prependPrev() {
     const btn = reader.querySelector('.nav-surah'); if (btn) btn.remove();
     reader.insertBefore(buildSection(d), reader.firstChild);
     loaded.unshift(first - 1);
-    applyHidden();
+    applyHidden(); fitPages();
     const added = document.documentElement.scrollHeight - before;
     window.scrollTo(0, scrollY + added); scrollPos = scrollY;
     addPrevButton(true);
@@ -603,14 +724,14 @@ function restoreAnchor(anc) {
   window.scrollTo(0, Math.max(0, Math.round(y))); scrollPos = scrollY;
   anchorLock = { s: anc.s, a: anc.a, ratio: anc.ratio, y: scrollY };
 }
-async function rerender() {
-  const anc = getAnchor();
+async function rerender(keep) {
+  const anc = keep !== undefined ? keep : getAnchor();
   const datas = await Promise.all(loaded.map(getSurah));
   const prev = reader.querySelector('.nav-surah');
   reader.innerHTML = '';
   if (prev) reader.appendChild(prev);
   datas.forEach((d) => reader.appendChild(buildSection(d)));
-  applyHidden();
+  applyHidden(); fitPages();
   restoreAnchor(anc);
   updateWhere();
   if (lastShown) { hlWord = hlAyah = null; showWord(lastShown[0], lastShown[1], lastShown[2], true); }
@@ -628,6 +749,12 @@ function applyVars() {
   root.style.setProperty('--qlh', S.lh);
   root.style.setProperty('--qwidth', S.width >= 100 ? '100%' : Math.round(S.width) + 'vw');
   root.style.setProperty('--qfont', S.font === 'sch' ? '"QR Scheherazade"' : '"QR Hafs"');
+  root.dataset.view = S.view;
+  if (S.view === 'page') {
+    const m = mushafMetrics();
+    root.style.setProperty('--mfs', m.fs.toFixed(2) + 'px'); root.style.setProperty('--mpw', m.pw.toFixed(1) + 'px');
+    root.style.setProperty('--mrow', m.row.toFixed(2) + 'px'); root.style.setProperty('--mpad', m.pad.toFixed(1) + 'px');
+  }
   root.dataset.theme = S.theme; root.dataset.layout = S.layout; root.dataset.align = S.align; root.dataset.font = S.font;
   root.dataset.numbers = S.numbers ? 'on' : 'off';
   root.dataset.pages = S.pages ? 'on' : 'off';
@@ -637,17 +764,23 @@ function applyVars() {
   if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#181818';
 }
 function syncUI() {
-  $('sizeLbl').textContent = S.size + ' px'; $('sizeRange').value = S.size;
+  $('sizeLbl').textContent = S.view === 'page' && !S.psize ? 'whole page' : curSize() + ' px'; $('sizeRange').value = curSize();
   $('speedVal').textContent = fmtSpeed(S.speed); $('speedLbl').textContent = fmtSpeed(S.speed) + ' lines / min'; $('speedRange').value = S.speed;
   $('tajweed').checked = S.tajweed; $('pagesTog').checked = S.pages;
   $('legend').style.display = S.tajweed ? '' : 'none';
-  for (const [seg, key] of [['themeSeg', 'theme'], ['fontSeg', 'font']])
+  for (const [seg, key] of [['themeSeg', 'theme'], ['fontSeg', 'font'], ['viewSeg', 'view']])
     for (const b of $(seg).children) b.setAttribute('aria-pressed', String(b.dataset.v === S[key]));
   for (const b of $('presets').children) b.setAttribute('aria-pressed', String(+b.dataset.v === S.speed));
 }
 const fmtSpeed = (v) => (Math.round(v * 2) / 2).toString();
 
+const curSize = () => (S.view === 'page' ? Math.round(mushafMetrics().fs) : S.size);
 function setSize(v) {
+  if (S.view === 'page') {
+    v = v ? clamp(Math.round(v), 14, 160) : 0; if (v === S.psize) return;
+    keepPlace(() => { S.psize = v; applyVars(); });
+    saveSettings(); syncUI(); return;
+  }
   v = clamp(Math.round(v), 20, 260); if (v === S.size) return;
   keepPlace(() => { S.size = v; applyVars(); });
   saveSettings(); syncUI();
@@ -663,7 +796,7 @@ async function setTajweed(on) {
 /* ---------- auto-scroll ---------- */
 let scrollPos = 0, lastT = 0, raf = 0, wakeLock = null;
 function pxPerSecond() {
-  const lineH = S.size * S.lh;
+  const lineH = S.view === 'page' ? mushafMetrics().row : S.size * S.lh;
   return (S.speed / 60) * lineH;
 }
 function tick(t) {
@@ -762,7 +895,7 @@ addEventListener('resize', () => {
   lastW = innerWidth; lastH = innerHeight;
   if (!resizeAnchor) resizeAnchor = lastAnchor;
   clearTimeout(resizeT);
-  resizeT = setTimeout(() => { const anc = resizeAnchor; resizeAnchor = null; if (anc) restoreAnchor(anc); updateWhere(); }, 160);
+  resizeT = setTimeout(() => { const anc = resizeAnchor; resizeAnchor = null; if (S.view === 'page') applyVars(); if (anc) restoreAnchor(anc); updateWhere(); }, 160);
 });
 
 /* ---------- sheets ---------- */
@@ -820,8 +953,9 @@ function go(s, a) { pause(); closeSheets(); openAt(s, a, true); }
 $('scrollBtn').addEventListener('click', () => { if (playing) pause(); else openSheet($('scrollSheet')); });
 $('startScroll').addEventListener('click', () => { closeSheets(); setTimeout(play, 250); });
 $('presets').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setSpeed(+b.dataset.v); });
-$('sizeUp').addEventListener('click', () => setSize(S.size + (S.size >= 100 ? 8 : 4)));
-$('sizeDown').addEventListener('click', () => setSize(S.size - (S.size > 100 ? 8 : 4)));
+$('sizeUp').addEventListener('click', () => { const v = curSize(); setSize(v + (v >= 100 ? 8 : S.view === 'page' ? 2 : 4)); });
+$('sizeDown').addEventListener('click', () => { const v = curSize(); setSize(v - (v > 100 ? 8 : S.view === 'page' ? 2 : 4)); });
+$('fitBtn').addEventListener('click', () => setSize(0));
 const faster = () => setSpeed(S.speed + (S.speed >= 10 ? 1 : 0.5));
 const slower = () => setSpeed(S.speed - (S.speed > 10 ? 1 : 0.5));
 $('speedUp').addEventListener('click', faster); $('speedUp2').addEventListener('click', faster);
@@ -838,6 +972,10 @@ $('pagesTog').addEventListener('change', async (e) => { S.pages = e.target.check
 $('themeSeg').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-v]'); if (!b) return;
   S.theme = b.dataset.v; applyVars(); saveSettings(); syncUI();
+});
+$('viewSeg').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === S.view) return;
+  await setView(b.dataset.v);
 });
 $('fontSeg').addEventListener('click', async (e) => {
   const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === S.font) return;
@@ -866,7 +1004,7 @@ reader.addEventListener('pointerdown', (e) => { downAt = { x: e.clientX, y: e.cl
 reader.addEventListener('click', (e) => {
   if (e.target.closest('button')) return;
   if (S.hide) {                                                  // memorisation: tap a hidden word to peek at it
-    const w = e.target.closest('.ayat .w');
+    const w = e.target.closest('.ayah .w');
     if (w && !w.classList.contains('shown')) { w.classList.toggle('peek'); const g = wordG(w); if (g != null) { if (w.classList.contains('peek')) PEEK.add(g); else PEEK.delete(g); } return; }
     showChrome(); return;
   }
@@ -888,8 +1026,8 @@ addEventListener('keydown', (e) => {
   if (anySheetOpen()) return;
   if (k === ' ' || k === 'Spacebar') { e.preventDefault(); toggle(); toast(playing ? '▶ Scrolling' : '❚❚ Paused', 700); }
   else if ((k === 'ArrowUp' || k === 'ArrowDown') && playing) { e.preventDefault(); (k === 'ArrowUp' ? $('speedUp') : $('speedDown')).click(); toast('Speed ' + fmtSpeed(S.speed)); }
-  else if (k === '+' || k === '=') { e.preventDefault(); $('sizeUp').click(); toast('Size ' + S.size); }
-  else if (k === '-' || k === '_') { e.preventDefault(); $('sizeDown').click(); toast('Size ' + S.size); }
+  else if (k === '+' || k === '=') { e.preventDefault(); $('sizeUp').click(); toast('Size ' + curSize()); }
+  else if (k === '-' || k === '_') { e.preventDefault(); $('sizeDown').click(); toast('Size ' + curSize()); }
   else if (k === 't' || k === 'T') setTajweed(!S.tajweed);
   else if ((k === 'f' || k === 'F') && canFS) toggleFS();
   else if (k === 'l' || k === 'L') toggleFollow();
@@ -1064,7 +1202,7 @@ function gPlace(g) {                   // global word index -> [s, a, w]
 }
 function markG(g, cls) {
   const [s, a, w] = gPlace(g);
-  const ay = findAyah(s, a); const el = ay && ay.querySelector('.w[data-w="' + w + '"]');
+  const el = findWord(s, a, w);
   if (el) el.classList.add(cls);
 }
 function reveal(s, a, w) {
@@ -1079,7 +1217,7 @@ function reveal(s, a, w) {
 }
 function applyHidden() {               // after the page is rebuilt
   if (!S.hide || !CUM) return;
-  reader.querySelectorAll('.ayat .w').forEach((el) => {
+  reader.querySelectorAll('.ayah .w').forEach((el) => {
     const g = wordG(el); if (g == null) return;
     if (REVEAL.some(([f, t]) => g >= f && g <= t)) el.classList.add('shown');
     if (PEEK.has(g)) el.classList.add('peek');
@@ -1135,8 +1273,7 @@ async function showWord(s, a, w, noScroll) {
     const sec = reader.querySelector('.surah[data-s="' + s + '"]');
     el = sec && (sec.querySelector('.basmala .w[data-w="' + w + '"]') || sec.querySelector('.basmala'));
   } else {
-    ay = findAyah(s, a);
-    el = ay && ay.querySelector('.w[data-w="' + w + '"]');
+    el = findWord(s, a, w); ay = el && el.closest('.ayah');
   }
   if (!el) return;
   lastShown = [s, a, w];
@@ -1232,6 +1369,7 @@ async function init() {
   let s = parseInt(q.get('s'), 10), a = parseInt(q.get('a'), 10);
   if (!(s >= 1 && s <= 114)) { const p = store.get('qr.pos.v1', null); s = p && p.s >= 1 && p.s <= 114 ? p.s : 1; a = p ? p.a : 1; }
   a = clamp(Number.isFinite(a) ? a : 1, 1, INDEX.surahs[s - 1].v);
+  if (S.view === 'page') { try { await loadMushaf(); } catch (e) { S.view = 'flow'; } applyVars(); syncUI(); }
   await openAt(s, a, false);
   $('loading').classList.add('gone');
   if (store.get('qr.recite.used', false)) {
