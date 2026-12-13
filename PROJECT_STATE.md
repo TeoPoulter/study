@@ -116,3 +116,9 @@ Branch `quran-reader-mushaf-view`. Aa → View: Flowing / Muṣḥaf pages (sett
 Checks: words, āyah markers and no overflowing lines for sūrahs 1, 2, 9, 15, 27, 36, 37, 55, 78, 103, 110, 112–114 at Mac (1440×900) and phone (393×852) sizes; Recite from mid-āyah in page view (70:4 locked at about 3 s of audio and 2:255 at about 2.8 s at 3x slowed processing; highlighted word scrolled to 30% of the screen); hidden text and tap-to-peek in page view; switching views and size keeps the place (Chromium and WebKit); auto-scroll speed in page view; flowing-view regression, khatm and hidden-text tests pass in Chromium. Not yet checked on Teo's iPhone/Mac Safari.
 
 Next step: Teo's feedback on the page view on his MacBook and iPhone (look of the pages, default size).
+
+## Smooth Recite highlight, 13 December 2026
+
+Branch `quran-reader-smooth-highlight`. The Recite highlight is now one rounded marker (#hlPill, absolutely positioned in #reader behind the text; text blocks are raised with z-index 1 so the marker shows above the muṣḥaf page background) that glides to the next word on the same line (0.22 s ease) and fades in when the word is on another line, as in Tarteel. Recognition results arrive a few words at a time, so when the place moves 2–6 words ahead the marker now steps through the words in between (130 ms for two, 90 ms each for more) instead of jumping. A ResizeObserver keeps the marker on its word when the page re-flows. `.w.cur` stays as a class (no styling of its own).
+Checks: simulated recitation of 70:1–10 in flowing and page view (Chromium): marker aligned on the word (8 px / 3 px either side, centred vertically), steps every ~130 ms when several words arrive, no errors; flowing-view regression, hidden-text and mid-āyah tests pass. Not yet seen on Teo's Mac.
+Next step: Teo's feedback on how the motion feels.
