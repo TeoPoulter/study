@@ -81,7 +81,13 @@ html:not([data-view="page"]) #fitBtn { display: none; }
 html[data-view="page"] #pagesRow { display: none; }
 html[data-font="hafs"] .end { color: var(--ink); }
 .w { border-radius: .2em; }
-.w.cur { background: var(--hl); box-shadow: 0 0 0 .08em var(--hl); }
+/* the Recite highlight: one rounded marker behind the text that glides from word to word */
+#reader { position: relative; }
+#reader .ayat, #reader .basmala, #reader .shead, #reader .mline { position: relative; z-index: 1; }
+#hlPill { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; background: var(--hl); opacity: 0; will-change: transform, width;
+  transition: transform .22s cubic-bezier(.25,.8,.25,1), width .22s cubic-bezier(.25,.8,.25,1), height .22s, opacity .2s; }
+#hlPill.on { opacity: 1; }
+#hlPill.jump { transition: opacity .2s; }
 .ayah.cur-ayah { background: var(--hl-soft); }
 html[data-follow="on"] .ayah { transition: background-color .4s; }
 #followBtn { position: relative; }
@@ -734,7 +740,7 @@ async function rerender(keep) {
   applyHidden(); fitPages();
   restoreAnchor(anc);
   updateWhere();
-  if (lastShown) { hlWord = hlAyah = null; showWord(lastShown[0], lastShown[1], lastShown[2], true); }
+  if (lastShown) { hlWord = hlAyah = null; shownG = null; showWord(lastShown[0], lastShown[1], lastShown[2], true); }
 }
 function keepPlace(fn) {
   const anc = getAnchor();
@@ -1237,6 +1243,34 @@ $('hideBtn').addEventListener('click', () => setHide(!S.hide));
 /* ---------- follow my recitation ---------- */
 let follower = null, followLoading = null, followState = 'off';
 let hlWord = null, hlAyah = null, lastShown = null;
+const pill = document.createElement('div'); pill.id = 'hlPill'; pill.setAttribute('aria-hidden', 'true');
+let pillY = null, shownG = null, stepT = 0;
+// put the marker behind a word; glide along a line, fade in when the word is on another line
+function placePill(el, glide) {
+  if (!el || !el.isConnected) { pill.classList.remove('on'); pillY = null; return; }
+  if (pill.parentNode !== reader) reader.appendChild(pill);
+  const r = el.getBoundingClientRect(), R = reader.getBoundingClientRect();
+  const fs = parseFloat(getComputedStyle(el).fontSize) || 40;
+  const h = Math.min(r.height, fs * 1.5), padX = fs * 0.14;
+  const x = r.left - R.left - padX, y = r.top - R.top + (r.height - h) / 2, w = r.width + 2 * padX;
+  const slide = glide && pillY != null && Math.abs(y - pillY) < h * 0.5 && pill.classList.contains('on');
+  pill.classList.toggle('jump', !slide);
+  if (!slide) { pill.style.transition = 'none'; pill.style.opacity = '0.25'; }
+  pill.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+  pill.style.width = w.toFixed(1) + 'px'; pill.style.height = h.toFixed(1) + 'px'; pill.style.borderRadius = (h * 0.24).toFixed(1) + 'px';
+  if (!slide) { void pill.offsetWidth; pill.style.transition = ''; pill.style.opacity = ''; }
+  pill.classList.add('on'); pillY = y;
+}
+function markCur(el, glide) {
+  const ay = el.closest('.ayah');
+  if (hlWord && hlWord !== el) hlWord.classList.remove('cur');
+  if (hlAyah && hlAyah !== ay) hlAyah.classList.remove('cur-ayah');
+  el.classList.add('cur'); hlWord = el;
+  if (ay) ay.classList.add('cur-ayah'); hlAyah = ay;
+  placePill(el, glide);
+}
+// keep the marker on its word when the page re-flows (sūrahs added above, size or window changes)
+try { new ResizeObserver(() => { if (hlWord && hlWord.isConnected) placePill(hlWord, false); }).observe(reader); } catch (e) {}
 let userScrollAt = 0, followTarget = null, followRaf = 0, followLastT = 0;
 ['wheel', 'touchmove'].forEach((ev) => addEventListener(ev, () => { userScrollAt = performance.now(); followTarget = null; }, { passive: true }));
 addEventListener('keydown', (e) => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key) && !playing) userScrollAt = performance.now(); });
@@ -1278,10 +1312,15 @@ async function showWord(s, a, w, noScroll) {
   if (!el) return;
   lastShown = [s, a, w];
   if (a > 0) noteRead(s, a, w);
-  if (hlWord && hlWord !== el) hlWord.classList.remove('cur');
-  if (hlAyah && hlAyah !== ay) hlAyah.classList.remove('cur-ayah');
-  el.classList.add('cur'); hlWord = el;
-  if (ay) ay.classList.add('cur-ayah'); hlAyah = ay;
+  // recognition arrives a few words at a time: walk through the words in between at reading pace
+  // instead of jumping, so the marker moves steadily like Tarteel's
+  const g = a > 0 && CUM ? CUM[s][a] + w : null, from = hlWord && hlWord.isConnected ? shownG : null;
+  clearTimeout(stepT);
+  if (g != null && from != null && g - from > 1 && g - from <= 6) {
+    const dt = g - from === 2 ? 130 : 90; let k = from;
+    const step = () => { k++; const [ks, ka, kw] = gPlace(k); const e2 = findWord(ks, ka, kw); if (e2) { markCur(e2, true); shownG = k; } if (k < g) stepT = setTimeout(step, dt); };
+    step();
+  } else { markCur(el, g != null && from != null && Math.abs(g - from) <= 1); shownG = g; }
   if (noScroll || performance.now() - userScrollAt < 2500) return;
   const top = el.getBoundingClientRect().top;
   const want = innerHeight * 0.3;
@@ -1296,6 +1335,7 @@ function clearWord() {
   if (hlWord) hlWord.classList.remove('cur');
   if (hlAyah) hlAyah.classList.remove('cur-ayah');
   hlWord = hlAyah = lastShown = null;
+  clearTimeout(stepT); shownG = null; placePill(null);
 }
 function setFollow(state, info) {
   const on = state !== 'off';
