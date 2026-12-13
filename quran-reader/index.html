@@ -684,7 +684,6 @@ let scrollArmed = false;
 function play() {
   if (playing) return;
   scrollArmed = true;
-  if (follower && follower.on) { follower.stop(); store.set('qr.follow.v1', false); toast('Stopped following your recitation'); }
   playing = true; scrollPos = scrollY; lastT = 0;
   root.dataset.playing = 'on'; $('scrollBtn').setAttribute('aria-pressed', 'true'); $('scrollLbl').textContent = 'Pause';
   raf = requestAnimationFrame(tick);
@@ -871,7 +870,7 @@ reader.addEventListener('click', (e) => {
     if (w && !w.classList.contains('shown')) { w.classList.toggle('peek'); const g = wordG(w); if (g != null) { if (w.classList.contains('peek')) PEEK.add(g); else PEEK.delete(g); } return; }
     showChrome(); return;
   }
-  if ((follower && follower.on) || !scrollArmed) { showChrome(); return; }   // a tap only pauses / resumes auto-scroll once it has been started
+  if (!scrollArmed) { showChrome(); return; }                     // a tap only pauses / resumes auto-scroll once it has been started
   if (!downAt || Math.abs(e.clientX - downAt.x) > 8 || Math.abs(e.clientY - downAt.y) > 8 || Date.now() - downAt.t > 600) return;
   const sel = window.getSelection && window.getSelection(); if (sel && String(sel).length) return;
   if (document.body.classList.contains('chrome-hidden') && !playing) { showChrome(); return; }
@@ -1149,6 +1148,11 @@ async function showWord(s, a, w, noScroll) {
   if (noScroll || performance.now() - userScrollAt < 2500) return;
   const top = el.getBoundingClientRect().top;
   const want = innerHeight * 0.3;
+  if (playing) {
+    // auto-scroll is moving the page: only step in if the reader has got well ahead of it or fallen behind
+    if (top > innerHeight * 0.72 || top < innerHeight * 0.1) followScrollTo(scrollY + top - want);
+    return;
+  }
   if (Math.abs(top - want) > 6) followScrollTo(scrollY + top - want);
 }
 function clearWord() {
@@ -1177,6 +1181,15 @@ const api = {
   modelReady: () => store.set('qr.recite.used', true),
   surahs: () => INDEX.surahs,
   currentPlace: () => (loaded.length ? { s: curS, a: curA } : null),
+  visibleRange: () => {
+    const els = ayahEls(); if (!els.length) return null;
+    const top = 60, bot = innerHeight;
+    let lo = 0, hi = els.length - 1, f = -1;
+    while (lo <= hi) { const m = (lo + hi) >> 1; if (els[m].getBoundingClientRect().bottom >= top) { f = m; hi = m - 1; } else lo = m + 1; }
+    if (f < 0) return null;
+    let l = f; while (l + 1 < els.length && els[l + 1].getBoundingClientRect().top < bot) l++;
+    return [[+els[f].dataset.s, +els[f].dataset.a], [+els[l].dataset.s, +els[l].dataset.a]];
+  },
   debug: null
 };
 let curMic = null;
@@ -1195,7 +1208,7 @@ async function toggleFollow() {
     try { await followLoading; } catch (e) { followLoading = null; toast('Could not start following. Check the connection.', 3000); return; }
   }
   if (follower.on) { follower.stop(); store.set('qr.follow.v1', false); }
-  else { if (playing) pause(); await follower.start(); store.set('qr.follow.v1', follower.on); }
+  else { await follower.start(); store.set('qr.follow.v1', follower.on); }
 }
 $('followBtn').addEventListener('click', toggleFollow);
 window.__qr = { api, follower: () => follower, toggleFollow,
