@@ -311,8 +311,17 @@ export function createFollower(api) {
     H = dropRepeat(H);
     if (!H.length) { misses++; status(); return; }
     let placed = false;
+    // confirmed = the place came from recognition a moment ago (not just the āyah on screen at the start).
+    // While confirmed, similar āyāt further on (83:7 / 83:18, ...) must clearly beat "still here, with a
+    // mistake" before the place moves there, and a jump has to be heard twice.
+    const confirmed = pos != null && lastGood > 0 && performance.now() - lastGood < 9000;
+    const nearR = pos != null ? align(ix, H, pos - 8, pos + Math.max(26, H.length * 2 + 10)) : null;
+    const nearOK = nearR && nearR.matched >= 2;
+    const farJump = (r) => pos != null && Math.abs(r.estimate - pos) > 12 && !(nearOK && Math.abs(r.estimate - nearR.estimate) <= 6);
+    const beatsNear = (r) => !nearOK || r.score >= nearR.score + 1.3;
     if (pos != null) {
-      const r = align(ix, H, pos - 30, pos + 160);
+      let r = align(ix, H, pos - 30, pos + 160);
+      if (r && farJump(r) && !beatsNear(r)) r = nearR;
       if (r) {
         const ahead = r.estimate - pos;
         // the further from the last place, the more of the heard words must agree
@@ -330,13 +339,20 @@ export function createFollower(api) {
         const lo = ix.at(vr[0][0], vr[0][1], 0), hi0 = ix.at(vr[1][0], vr[1][1], 0);
         if (lo != null && hi0 != null) {
           const r = align(ix, H, lo - 6, hi0 + 50);
-          if (r && r.matched >= 2 && r.score >= 1.5) { setPos(r.estimate, lead(r)); placed = true; pendingJump = null; }
+          if (r && r.matched >= 2 && r.score >= 1.5) {
+            if (!confirmed || !farJump(r)) { setPos(r.estimate, lead(r)); placed = true; pendingJump = null; }
+            else if (r.matched >= 3 && beatsNear(r)) {
+              const strong = r.matched >= 5 && r.score >= 5;
+              if (strong || (pendingJump != null && Math.abs(pendingJump - r.estimate) < 14)) { setPos(r.estimate, lead(r)); placed = true; pendingJump = null; }
+              else pendingJump = r.estimate;
+            }
+          }
         }
       }
     }
     if (!placed && H.length >= 3) {
       const g = search(ix, H, pos);
-      if (g && !g.ambiguous && g.matched >= 3 && g.score >= Math.max(2.4, 0.45 * H.length)) {
+      if (g && !g.ambiguous && g.matched >= 3 && g.score >= Math.max(2.4, 0.45 * H.length) && (!confirmed || !farJump(g) || beatsNear(g))) {
         const strong = g.matched >= 4 && g.score >= 4.5;
         if (pos == null || misses >= 3 || strong || (pendingJump != null && Math.abs(pendingJump - g.estimate) < 30)) {
           setPos(g.estimate, lead(g)); placed = true; pendingJump = null;
@@ -437,6 +453,7 @@ export function createFollower(api) {
     get on() { return on; },
     // for tests: feed audio instead of the microphone
     _feed(buf) { onChunk(buf); },
+    _hear(text) { busy = true; onResult({ text }); },
     _state() { return { pos, misses, ready, busy, written, place: pos == null ? null : [ix.S[pos], ix.A[pos], ix.W[pos]] }; }
   };
 }
