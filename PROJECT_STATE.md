@@ -92,3 +92,11 @@ Go to → Juzʾ shows the khatm (ajzāʾ read out of 30, share of the Qur'an), a
 ## Page dividers, 12 December 2026
 
 Tarteel-style full-width bands where each page of the Madinah muṣḥaf begins, carrying the number of the page just ended (as in the printed muṣḥaf and Tarteel) and the juzʾ when one starts there. Page starts (604) come from the Tanzil/alquran.cloud page numbers and live in data/index.json ("pages"). The top bar shows the page; Aa → Page dividers turns the bands off.
+
+## Hidden text, juzʾ view, tidy controls, accuracy, 13 December 2026
+
+- Accuracy: on 35 whole-āyah clips from six reciters the model gets about 97% of words (fuzzy, spelling-tolerant) once one failure is removed: at a pause it sometimes repeats what it heard ("ومزاجه من تسنيم ومزاجه من تسنيم"). follow.js now drops a repeated trailing block of two or more words (dropRepeat), and trailing extrapolation is at most one word. Encoder precision barely matters (fp16 ≈ q8 ≈ fp32 on this set). Test set and scripts are in the owner's workspace (build/acc_eval.py).
+- Hidden text (dock eye button or H): words show as blank bars and appear as Recite hears them (revealed from the recognised word, never the one-word lead); tap a blank to peek (brown, like Tarteel). Turning it on starts Recite. Reveals are global word ranges re-applied after re-renders.
+- Juzʾ view: starting or carrying on a juzʾ from Go to → Juzʾ opens a juzʾ card under the top bar (percentage, pages read, one segment per muṣḥaf page, current page outlined; × closes it). Tapping it opens the juzʾ sheet: big percentage, page grid (read, part-read, current), carry on / mark as read / close, and a completion card with "Start Juzʾ n+1". State in qr.khatm.v1 (active).
+- Tidier controls: top bar shows sūrah on one line and "s:a · Page · Juzʾ" under it with a chevron (tap for Go to); full-screen button only on devices with a pointer; recitation status lives in the Recite button (Loading n% / Listening… / Following); dock is Aa · Auto-scroll · Recite · Hide.
+Checks: regression, khatm and simulated-recitation tests in Chromium and WebKit at phone and desktop size; hidden mode with Chromium's fake microphone.

@@ -103,9 +103,26 @@ export function align(ix, H, lo, hi) {
     }
   }
   if (!bi) return null;
-  const trailing = Math.min(2, n - bi);
+  const trailing = Math.min(1, n - bi);
   const lastSim = sim(H[bi - 1], ix.Q[lo + bj - 1]);
   return { score: best, matched: bc, end: lo + bj - 1, estimate: Math.min(ix.N - 1, lo + bj - 1 + trailing), heard: n, endI: bi, lastSim };
+}
+
+// At a pause the model sometimes says what it heard twice ("ومزاجه من تسنيم ومزاجه من تسنيم"). A repeated
+// block of two or more words at the end (plus any fragment of a third copy) is removed.
+export function dropRepeat(H) {
+  for (let L = Math.floor(H.length / 2); L >= 2; L--) {
+    for (let cut = H.length; cut >= 2 * L && cut >= H.length - L; cut--) {
+      let same = true;
+      for (let i = 0; i < L && same; i++) if (H[cut - 1 - i] !== H[cut - 1 - L - i]) same = false;
+      if (same) {
+        const tail = H.slice(cut);                       // fragment after the second copy
+        const frag = tail.every((w, i) => w === H[cut - 2 * L + i] || (i === tail.length - 1 && H[cut - 2 * L + i].startsWith(w)));
+        if (frag) return H.slice(0, cut - L);
+      }
+    }
+  }
+  return H;
 }
 
 export function search(ix, H, near) {
@@ -247,6 +264,7 @@ export function createFollower(api) {
     let H = (m.text || '').split(/\s+/).map(norm).filter(Boolean);
     // the model sometimes gets stuck repeating a word on unclear audio: keep at most two in a row
     H = H.filter((w, i) => !(i >= 2 && w === H[i - 1] && w === H[i - 2]));
+    H = dropRepeat(H);
     if (!H.length) { misses++; status(); return; }
     let placed = false;
     if (pos != null) {
@@ -287,6 +305,7 @@ export function createFollower(api) {
     p = Math.max(0, Math.min(ix.N - 1, p));
     pos = p;
     const d = Math.min(ix.N - 1, p + (ahead || 0));
+    if (api.reveal) api.reveal(ix.S[p], ix.A[p], ix.W[p]);
     if (d === shown) return;
     shown = d;
     await api.showWord(ix.S[d], ix.A[d], ix.W[d]);

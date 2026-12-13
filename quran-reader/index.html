@@ -42,7 +42,7 @@ button { cursor: pointer; }
 button:focus:not(:focus-visible) { outline: none; }
 
 /* ---------- reading area ---------- */
-#reader { max-width: var(--qwidth); margin: 0 auto; padding: calc(64px + env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left)); min-height: 100vh; }
+#reader { max-width: var(--qwidth); margin: 0 auto; padding: calc(70px + env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left)); min-height: 100vh; }
 .surah { padding-bottom: .4em; }
 .shead { font-family: var(--qfont); text-align: center; margin: .6em 0 .35em; font-size: calc(var(--qsize) * .62); }
 .shead .frame { display: inline-block; min-width: min(100%, 9em); max-width: calc(100% - 1.4em); padding: .15em 1.2em .35em; border: 2px solid var(--gold); border-radius: .5em; position: relative; color: var(--ink); line-height: 1.8; }
@@ -65,8 +65,10 @@ html[data-follow="on"] .ayah { transition: background-color .4s; }
 #followBtn { position: relative; }
 #followBtn.on::after { content: ""; position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: #ff4d4f; box-shadow: 0 0 0 2px var(--accent); animation: qrpulse 1.6s infinite; }
 @keyframes qrpulse { 50% { opacity: .35; } }
-#followPill { flex: none; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); white-space: nowrap; }
-@media (max-width: 640px) { .dk { height: 46px; padding: 0 12px; font-size: 14px; } .dk.wide .lb { display: inline; } #followPill { font-size: 12px; padding: 5px 8px; } html[data-playing="on"] #scrollBtn .lb { display: none; } }
+#followBtn.on::after { content: ""; position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: #ff4d4f; box-shadow: 0 0 0 2px var(--accent); animation: qrpulse 1.6s infinite; }
+#hideBtn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.lb-short { display: none; }
+@media (max-width: 640px) { .dk { height: 46px; padding: 0 11px; font-size: 14px; gap: 6px; } .lb-long { display: none; } .lb-short { display: inline; } html[data-playing="on"] #scrollBtn .lb { display: none; } }
 html[data-numbers="off"] .end { display: none; }
 
 /* tajweed colours (only applied when tajweed is on; spans are not rendered when off) */
@@ -80,9 +82,40 @@ html[data-numbers="off"] .end { display: none; }
 #loading.gone { opacity: 0; pointer-events: none; }
 
 /* ---------- top bar ---------- */
-#topbar { position: fixed; z-index: 20; top: 0; left: 0; right: 0; height: calc(52px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); display: flex; align-items: center; gap: 10px; background: linear-gradient(var(--bg) 60%, transparent); transition: opacity .35s, transform .35s; }
-#where { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 15px; }
-#where small { color: var(--muted); font-weight: 500; margin-left: 6px; }
+#topbar { position: fixed; z-index: 20; top: 0; left: 0; right: 0; padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); background: color-mix(in srgb, var(--bg) 94%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); transition: opacity .35s, transform .35s; }
+.tb-row { height: 54px; display: flex; align-items: center; gap: 10px; }
+#where { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+#where .t { min-width: 0; }
+#where b { display: block; font-size: 16px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#where small { display: block; color: var(--muted); font-weight: 500; font-size: 12.5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#where svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
+@media (hover: none) { #fsBtn { display: none; } }
+/* juzʾ view */
+#juzCard { display: none; padding: 0 0 10px; cursor: pointer; }
+html[data-juz="on"] #juzCard { display: block; }
+html[data-juz="on"] #reader { padding-top: calc(118px + env(safe-area-inset-top)); }
+.jc-head { display: flex; align-items: baseline; gap: 8px; font-size: 13.5px; }
+.jc-head b { font-size: 14.5px; }
+.jc-head .pct { margin-left: auto; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.jc-head .x { border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; padding: 0 2px 0 8px; }
+.segs { display: flex; gap: 3px; margin-top: 7px; direction: ltr; }
+.segs i { flex: 1; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 12%, transparent); position: relative; overflow: hidden; }
+.segs i b { position: absolute; inset: 0; width: 0; background: var(--accent); }
+.segs i.cur { outline: 2px solid var(--ink); outline-offset: 1px; }
+.pgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+.pgrid button { position: relative; overflow: hidden; padding: 12px 0; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-weight: 700; font-variant-numeric: tabular-nums; }
+.pgrid button .fill { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 30%, transparent); z-index: 0; }
+.pgrid button span { position: relative; z-index: 1; }
+.pgrid button.read { background: color-mix(in srgb, var(--accent) 30%, var(--bg)); border-color: var(--accent); }
+.pgrid button.cur { outline: 2px solid var(--ink); outline-offset: 1px; }
+.bigpct { font-size: 40px; font-weight: 800; line-height: 1; color: var(--accent); }
+.donecard { text-align: center; padding: 8px 0 4px; }
+.donecard .tick { font-size: 44px; color: var(--accent); }
+/* hidden text (memorisation) */
+html[data-hide="on"] .ayat .w:not(.shown):not(.peek), html[data-hide="on"] .ayat .w:not(.shown):not(.peek) * { color: transparent !important; }
+html[data-hide="on"] .ayat .w:not(.shown):not(.peek) { background: linear-gradient(transparent 34%, color-mix(in srgb, var(--ink) 13%, transparent) 34% 70%, transparent 70%); box-shadow: none; border-radius: .3em; cursor: pointer; }
+html[data-hide="on"] .ayat .nw { color: transparent; }
+html[data-hide="on"] .ayat .w.peek, html[data-hide="on"] .ayat .w.peek * { color: #c9853c !important; }
 .icon-btn { width: 40px; height: 40px; flex: none; border-radius: 12px; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; }
 .icon-btn svg { width: 20px; height: 20px; }
 
@@ -212,11 +245,13 @@ body.chrome-hidden #jbar { opacity: .5; }
 <div id="loading">Loading…</div>
 
 <div id="topbar">
-  <div id="where" aria-live="polite">Qur'an</div>
-  <div id="followPill" class="hidden" aria-live="polite"></div>
-  <button class="icon-btn" id="fsBtn" title="Full screen (F)" aria-label="Full screen">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-  </button>
+  <div class="tb-row">
+    <div id="where" role="button" aria-label="Go to sūrah or juzʾ"><div class="t"><b>Qur'an</b><small></small></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+    <button class="icon-btn" id="fsBtn" title="Full screen (F)" aria-label="Full screen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+  </div>
+  <div id="juzCard" role="button" aria-label="Juzʾ progress"></div>
 </div>
 
 <div id="jbar"><i></i></div>
@@ -228,7 +263,7 @@ body.chrome-hidden #jbar { opacity: .5; }
   <button class="dk wide" id="scrollBtn" title="Auto-scroll (Space)" aria-pressed="false">
     <svg class="ico-scroll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l5 5 5-5M7 13l5 5 5-5"/></svg>
     <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>
-    <span class="lb" id="scrollLbl">Auto-scroll</span>
+    <span class="lb" id="scrollLbl"><span class="lb-long">Auto-scroll</span><span class="lb-short">Scroll</span></span>
   </button>
   <div class="grp spd" title="Scroll speed">
     <button id="speedDown" aria-label="Slower">−</button>
@@ -238,6 +273,9 @@ body.chrome-hidden #jbar { opacity: .5; }
   <button class="dk wide rec" id="followBtn" title="Recite (L)" aria-pressed="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
     <span class="lb" id="recLbl">Recite</span>
+  </button>
+  <button class="dk" id="hideBtn" title="Hide the text to recite from memory (H)" aria-label="Hide text" aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10.9 10.9 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
   </button>
 </nav>
 
@@ -284,7 +322,7 @@ body.chrome-hidden #jbar { opacity: .5; }
     <div class="row"><div class="lbl">Script</div><div class="seg" id="fontSeg"><button data-v="hafs">Muṣḥaf</button><button data-v="sch">Simple</button></div></div>
     <div class="row keys" id="keysRow">
       <div class="lbl" style="color:var(--ink)">Keyboard</div>
-      <kbd>Space</kbd> auto-scroll · <kbd>↑</kbd> <kbd>↓</kbd> speed · <kbd>L</kbd> recite<br>
+      <kbd>Space</kbd> auto-scroll · <kbd>↑</kbd> <kbd>↓</kbd> speed · <kbd>L</kbd> recite · <kbd>H</kbd> hide text<br>
       <kbd>+</kbd> <kbd>−</kbd> size · <kbd>T</kbd> tajweed · <kbd>S</kbd> go to sūrah · <kbd>F</kbd> full screen
     </div>
     <div class="row credits">
@@ -292,6 +330,11 @@ body.chrome-hidden #jbar { opacity: .5; }
       Text: KFGQPC Hafs edition via Quran.com. Tajweed data: Quran.com (from cpfair/quran-tajweed, CC BY 4.0), with tafkhīm added. Fonts: KFGQPC HAFS Uthmanic Script (King Fahd Glorious Qur'an Printing Complex) and Scheherazade New (SIL, OFL).
     </div>
   </div>
+</aside>
+
+<aside class="sheet" id="juzSheet" aria-label="Juzʾ">
+  <header><h2 id="jsTitle">Juzʾ</h2><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="body" id="jsBody"></div>
 </aside>
 
 <aside class="sheet" id="scrollSheet" aria-label="Auto-scroll">
@@ -326,7 +369,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-const DEFAULTS = { size: (Math.min(screen.width, innerWidth) < 600 ? 34 : 56), speed: 12, pages: true, tajweed: true, theme: 'dark', font: 'hafs', layout: 'flow', align: 'center', lh: 2.2, width: 100, numbers: true, continuous: true, autohide: true };
+const DEFAULTS = { size: (Math.min(screen.width, innerWidth) < 600 ? 34 : 56), speed: 12, pages: true, hide: false, tajweed: true, theme: 'dark', font: 'hafs', layout: 'flow', align: 'center', lh: 2.2, width: 100, numbers: true, continuous: true, autohide: true };
 const S = Object.assign({}, DEFAULTS, store.get('qr.settings.v2', {}));
 const saveSettings = () => store.set('qr.settings.v2', S);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -451,6 +494,7 @@ async function openAt(s, a, flash) {
     reader.innerHTML = '';
     loaded = [s];
     reader.appendChild(buildSection(d));
+    applyHidden();
     addPrevButton();
     await afterLayout();
     const el = findAyah(s, clamp(a || 1, 1, d.a.length));
@@ -475,6 +519,7 @@ async function appendNext() {
     if (loaded[loaded.length - 1] !== last) return;
     reader.appendChild(buildSection(d));
     loaded.push(last + 1);
+    applyHidden();
     // keep the page from growing without limit on very long sessions
     while (loaded.length > 6) {
       const first = reader.querySelector('.surah');
@@ -499,6 +544,7 @@ async function prependPrev() {
     const btn = reader.querySelector('.nav-surah'); if (btn) btn.remove();
     reader.insertBefore(buildSection(d), reader.firstChild);
     loaded.unshift(first - 1);
+    applyHidden();
     const added = document.documentElement.scrollHeight - before;
     window.scrollTo(0, scrollY + added); scrollPos = scrollY;
     addPrevButton(true);
@@ -559,6 +605,7 @@ async function rerender() {
   reader.innerHTML = '';
   if (prev) reader.appendChild(prev);
   datas.forEach((d) => reader.appendChild(buildSection(d)));
+  applyHidden();
   restoreAnchor(anc);
   updateWhere();
   if (lastShown) { hlWord = hlAyah = null; showWord(lastShown[0], lastShown[1], lastShown[2], true); }
@@ -579,6 +626,8 @@ function applyVars() {
   root.dataset.theme = S.theme; root.dataset.layout = S.layout; root.dataset.align = S.align; root.dataset.font = S.font;
   root.dataset.numbers = S.numbers ? 'on' : 'off';
   root.dataset.pages = S.pages ? 'on' : 'off';
+  root.dataset.hide = S.hide ? 'on' : 'off';
+  if ($('hideBtn')) $('hideBtn').setAttribute('aria-pressed', String(!!S.hide));
   const meta = document.querySelector('meta[name=theme-color]');
   if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#181818';
 }
@@ -677,7 +726,9 @@ function updateWhere(force) {
   const m = INDEX.surahs[s - 1];
   const juz = juzOf(s, a);
   const jp = juzPct(juz);
-  $('where').innerHTML = esc(m.n + '. ' + m.en) + '<small>Āyah ' + a + ' · Page ' + pageOf(s, a) + ' · Juzʾ ' + juz + (jp > 0 ? ' · ' + (jp >= 100 ? '✓' : jp + '%') : '') + '</small>';
+  $('where').querySelector('b').textContent = m.n + '. ' + m.en;
+  $('where').querySelector('small').textContent = s + ':' + a + '  ·  Page ' + pageOf(s, a) + '  ·  Juzʾ ' + juz + (jp > 0 ? '  ·  ' + (jp >= 100 ? '✓' : jp + '%') : '');
+  renderJuzCard();
   $('jbar').firstElementChild.style.width = (jp > 0 ? Math.min(100, jp) : 0) + '%';
   if (!(follower && follower.on)) noteScrollReading();
   const key = s + ':' + a;
@@ -711,7 +762,7 @@ addEventListener('resize', () => {
 });
 
 /* ---------- sheets ---------- */
-const sheets = [$('surahSheet'), $('settingsSheet'), $('scrollSheet')];
+const sheets = [$('surahSheet'), $('settingsSheet'), $('scrollSheet'), $('juzSheet')];
 function anySheetOpen() { return sheets.some((s) => s.classList.contains('open')); }
 function openSheet(sh) {
   sheets.forEach((s) => s.classList.toggle('open', s === sh));
@@ -808,6 +859,11 @@ let downAt = null;
 reader.addEventListener('pointerdown', (e) => { downAt = { x: e.clientX, y: e.clientY, t: Date.now(), sy: scrollY }; });
 reader.addEventListener('click', (e) => {
   if (e.target.closest('button')) return;
+  if (S.hide) {                                                  // memorisation: tap a hidden word to peek at it
+    const w = e.target.closest('.ayat .w');
+    if (w && !w.classList.contains('shown')) { w.classList.toggle('peek'); const g = wordG(w); if (g != null) { if (w.classList.contains('peek')) PEEK.add(g); else PEEK.delete(g); } return; }
+    showChrome(); return;
+  }
   if ((follower && follower.on) || !scrollArmed) { showChrome(); return; }   // a tap only pauses / resumes auto-scroll once it has been started
   if (!downAt || Math.abs(e.clientX - downAt.x) > 8 || Math.abs(e.clientY - downAt.y) > 8 || Date.now() - downAt.t > 600) return;
   const sel = window.getSelection && window.getSelection(); if (sel && String(sel).length) return;
@@ -831,6 +887,7 @@ addEventListener('keydown', (e) => {
   else if (k === 't' || k === 'T') setTajweed(!S.tajweed);
   else if ((k === 'f' || k === 'F') && canFS) toggleFS();
   else if (k === 'l' || k === 'L') toggleFollow();
+  else if (k === 'h' || k === 'H') setHide(!S.hide);
   else if (k === 's' || k === 'S') { e.preventDefault(); openSheet($('surahSheet')); setTimeout(() => $('search').focus(), 320); }
   else showChrome();
 });
@@ -867,6 +924,7 @@ function noteRead(s, a, words) {
   r.w = Math.min(juzLen(j), rel); K.juz[j] = r;
   if (r.w >= juzLen(j) - 1) { r.w = juzLen(j); r.done = Date.now(); juzDone(j); }
   saveK();
+  if (K.active === j) renderJuzCard();
 }
 function noteScrollReading() {
   // everything above the middle of the screen counts as read
@@ -880,6 +938,7 @@ function noteScrollReading() {
 }
 function juzDone(j) {
   const n = Object.values(K.juz).filter((r) => r.done).length;
+  if (K.active === j) setTimeout(() => { if (follower && follower.on) return; pause(); openJuzSheet(j, true); }, 600);
   toast('Juzʾ ' + j + ' complete ✓  ·  ' + n + ' of 30', 2600);
   reader.querySelectorAll('.juzmark[data-j="' + j + '"]').forEach((m) => { m.classList.add('done'); m.textContent = 'Juzʾ ' + j + ' ✓'; });
   const [js, ja] = INDEX.juz[j - 1], band = reader.querySelector('.pagemark[data-p="' + pageOf(js, ja) + '"] small');
@@ -917,8 +976,8 @@ function renderKhatm() {
 $('jDetail').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
   const j = selJuz, act = b.dataset.act;
-  if (act === 'cont') { const [s, a] = placeOf(j); go(s, a); }
-  else if (act === 'start') { if ((K.juz[j] || {}).done) { delete K.juz[j]; saveK(); } const [s, a] = INDEX.juz[j - 1]; go(s, a); }
+  if (act === 'cont') { setActiveJuz(j); const [s, a] = placeOf(j); go(s, a); }
+  else if (act === 'start') { setActiveJuz(j); if ((K.juz[j] || {}).done) { delete K.juz[j]; saveK(); } const [s, a] = INDEX.juz[j - 1]; go(s, a); }
   else if (act === 'mark') { K.juz[j] = { w: juzLen(j), done: Date.now() }; saveK(); renderKhatm(); rerender(); }
   else if (act === 'unmark') { delete K.juz[j]; saveK(); renderKhatm(); rerender(); }
 });
@@ -928,6 +987,108 @@ $('khReset').addEventListener('click', () => {
   K.juz = {}; K.started = Date.now(); saveK(); resetArmed = 0; $('khReset').textContent = 'Start a new khatm'; $('khReset').classList.remove('armed');
   renderKhatm(); rerender(); toast('New khatm started');
 });
+
+/* ---------- juzʾ view: reading a chosen juzʾ, with its pages ---------- */
+let PST = null;                                       // global word index where each page starts (1-based), plus the end
+function pagesOfJuz(j) {
+  if (!PST) { PST = [0]; INDEX.pages.forEach(([s, a]) => PST.push(CUM[s][a])); PST.push(JST[30]); }
+  const a = JST[j - 1], b = JST[j], out = [];
+  for (let p = 1; p <= 604; p++) {
+    const ps = PST[p], pe = PST[p + 1];
+    if (pe > a && ps < b) {
+      const lo = Math.max(ps, a), hi = Math.min(pe, b);
+      const r = K.juz[j] || { w: 0 }, readTo = r.done ? b : a + r.w;
+      out.push({ p, frac: Math.max(0, Math.min(1, (readTo - lo) / (hi - lo))), start: gPlace(Math.max(ps, a)) });
+    }
+  }
+  return out;
+}
+function setActiveJuz(j) { K.active = j || 0; saveK(); root.dataset.juz = K.active ? 'on' : 'off'; renderJuzCard(); }
+function renderJuzCard() {
+  const j = K.active; if (!j || !CUM) { root.dataset.juz = 'off'; return; }
+  root.dataset.juz = 'on';
+  const pages = pagesOfJuz(j), pc = juzPct(j), curP = pageOf(curS, curA);
+  const read = pages.filter((x) => x.frac >= 0.999).length;
+  $('juzCard').innerHTML = '<div class="jc-head"><b>Juzʾ ' + j + '</b><span style="color:var(--muted)">' + (pc >= 100 ? 'complete' : read + ' of ' + pages.length + ' pages') + '</span><span class="pct">' + (pc >= 100 ? '✓' : pc + '%') + '</span><button class="x" aria-label="Close juzʾ view" data-x>×</button></div>' +
+    '<div class="segs">' + pages.map((x) => '<i class="' + (x.p === curP ? 'cur' : '') + '"><b style="width:' + (100 * x.frac) + '%"></b></i>').join('') + '</div>';
+}
+$('juzCard').addEventListener('click', (e) => {
+  if (e.target.closest('[data-x]')) { e.stopPropagation(); setActiveJuz(0); return; }
+  openJuzSheet(K.active);
+});
+function openJuzSheet(j, justDone) {
+  if (!j) return;
+  const pages = pagesOfJuz(j), pc = juzPct(j), curP = pageOf(curS, curA);
+  const read = pages.filter((x) => x.frac >= 0.999).length, [cs, ca] = placeOf(j);
+  const done = Object.values(K.juz).filter((r) => r.done).length;
+  $('jsTitle').textContent = 'Juzʾ ' + j;
+  let h = '';
+  if (pc >= 100) h += '<div class="donecard"><div class="tick">✓</div><div style="font-weight:800;font-size:20px">' + (justDone ? 'Juzʾ ' + j + ' complete' : 'Read') + '</div><div class="sub" style="color:var(--muted);margin-top:4px">' + done + ' of 30 ajzāʾ read</div></div>';
+  else h += '<div style="display:flex;align-items:flex-end;justify-content:space-between"><div class="bigpct">' + pc + '%</div><div style="color:var(--muted);font-weight:600">' + read + ' of ' + pages.length + ' pages read</div></div><div class="kbar" style="height:10px"><i style="width:' + pc + '%"></i></div>';
+  h += '<div class="pgrid">' + pages.map((x) => '<button data-p="' + x.p + '" class="' + (x.frac >= 0.999 ? 'read ' : '') + (x.p === curP ? 'cur' : '') + '">' + (x.frac > 0 && x.frac < 0.999 ? '<i class="fill" style="width:' + (100 * x.frac) + '%"></i>' : '') + '<span>' + x.p + '</span></button>').join('') + '</div>';
+  h += '<div class="jdetail" style="border:0;padding:0"><div class="acts" style="margin-top:16px">';
+  if (pc >= 100) h += (j < 30 ? '<button class="primary" data-act="next">Start Juzʾ ' + (j + 1) + '</button>' : '') + '<button data-act="again">Read again</button><button data-act="leave">Close juzʾ view</button>';
+  else h += '<button class="primary" data-act="cont">' + (pc > 0 ? 'Carry on from ' + cs + ':' + ca : 'Start reading') + '</button><button data-act="mark">Mark as read</button><button data-act="leave">Close juzʾ view</button>';
+  h += '</div></div><p class="hint">Pages fill in as you read on, by scrolling, auto-scroll or reciting. Tap a page to go there; jumping ahead does not count as reading.</p>';
+  $('jsBody').innerHTML = h;
+  openSheet($('juzSheet'));
+}
+$('jsBody').addEventListener('click', (e) => {
+  const pb = e.target.closest('button[data-p]');
+  if (pb) { const [s, a] = INDEX.pages[+pb.dataset.p - 1]; const j = K.active; const st = INDEX.juz[j - 1]; const before = s < st[0] || (s === st[0] && a < st[1]); go(...(before ? st : [s, a])); return; }
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const j = K.active, act = b.dataset.act;
+  if (act === 'cont') { const [s, a] = placeOf(j); go(s, a); }
+  else if (act === 'mark') { K.juz[j] = { w: juzLen(j), done: Date.now() }; saveK(); rerender(); openJuzSheet(j); renderKhatm(); }
+  else if (act === 'leave') { setActiveJuz(0); closeSheets(); }
+  else if (act === 'again') { delete K.juz[j]; saveK(); const [s, a] = INDEX.juz[j - 1]; go(s, a); rerender(); }
+  else if (act === 'next') { setActiveJuz(j + 1); const [s, a] = placeOf(j + 1); go(s, a); }
+});
+
+/* ---------- hide the text (recite from memory) ----------
+   Words stay hidden until Recite hears them; tap a hidden word to peek (shown in brown). */
+const REVEAL = [];                     // revealed global word ranges [from, to]
+const PEEK = new Set();
+function wordG(el) { const ay = el.closest('.ayah'); return ay && CUM ? CUM[+ay.dataset.s][+ay.dataset.a] + (+el.dataset.w) : null; }
+function gPlace(g) {                   // global word index -> [s, a, w]
+  let lo = 1, hi = 114;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (CUM[m][1] <= g) lo = m; else hi = m - 1; }
+  const c = CUM[lo]; let a = c.length - 1; while (a > 1 && c[a] > g) a--;
+  return [lo, a, g - c[a]];
+}
+function markG(g, cls) {
+  const [s, a, w] = gPlace(g);
+  const ay = findAyah(s, a); const el = ay && ay.querySelector('.w[data-w="' + w + '"]');
+  if (el) el.classList.add(cls);
+}
+function reveal(s, a, w) {
+  if (!S.hide || !CUM || !a) return;
+  const g = CUM[s][a] + w;
+  const last = REVEAL[REVEAL.length - 1];
+  let from;
+  if (last && g >= last[0] && g <= last[1]) return;
+  if (last && g > last[1] && g - last[1] <= 40) { from = last[1] + 1; last[1] = g; }
+  else { from = CUM[s][a]; REVEAL.push([from, g]); }            // a new place: show this āyah up to here
+  for (let k = from; k <= g; k++) markG(k, 'shown');
+}
+function applyHidden() {               // after the page is rebuilt
+  if (!S.hide || !CUM) return;
+  reader.querySelectorAll('.ayat .w').forEach((el) => {
+    const g = wordG(el); if (g == null) return;
+    if (REVEAL.some(([f, t]) => g >= f && g <= t)) el.classList.add('shown');
+    if (PEEK.has(g)) el.classList.add('peek');
+  });
+}
+function setHide(on) {
+  S.hide = !!on; saveSettings();
+  REVEAL.length = 0; PEEK.clear();
+  reader.querySelectorAll('.w.shown, .w.peek').forEach((el) => el.classList.remove('shown', 'peek'));
+  root.dataset.hide = S.hide ? 'on' : 'off';
+  $('hideBtn').setAttribute('aria-pressed', String(S.hide));
+  toast(S.hide ? 'Text hidden · recite and it appears · tap a word to peek' : 'Text shown', S.hide ? 2600 : 1000);
+  if (S.hide && !(follower && follower.on)) toggleFollow();
+}
+$('hideBtn').addEventListener('click', () => setHide(!S.hide));
 
 /* ---------- follow my recitation ---------- */
 let follower = null, followLoading = null, followState = 'off';
@@ -993,20 +1154,17 @@ function setFollow(state, info) {
   followState = state;
   root.dataset.follow = on ? 'on' : 'off';
   $('followBtn').classList.toggle('on', on);
-  $('recLbl').textContent = on ? 'Stop' : 'Recite';
   $('followBtn').setAttribute('aria-pressed', String(on));
-  const pill = $('followPill');
-  let txt = '';
-  if (state === 'starting') txt = 'Starting microphone…';
-  else if (state === 'loading') txt = info && info.total ? 'Getting the recitation model ' + Math.min(99, Math.round(100 * info.loaded / info.total)) + '%' : 'Getting the recitation model…';
-  else if (state === 'searching') txt = 'Listening · start reciting';
-  else if (state === 'following') txt = 'Following' + (info ? ' · ' + info.s + ':' + (info.a || 1) : '');
-  else if (state === 'paused') txt = pill.textContent || 'Listening';
-  pill.textContent = txt;
-  pill.classList.toggle('hidden', !on);
+  let txt = 'Recite';
+  if (state === 'starting') txt = 'Starting…';
+  else if (state === 'loading') txt = info && info.total ? 'Loading ' + Math.min(99, Math.round(100 * info.loaded / info.total)) + '%' : 'Loading…';
+  else if (state === 'searching') txt = 'Listening…';
+  else if (state === 'following' || state === 'paused') txt = 'Following';
+  $('recLbl').textContent = txt;
+  $('followBtn').title = on ? 'Stop reciting (L)' : 'Recite (L)';
 }
 const api = {
-  base: BASE, toast, showWord, clearWord, setFollow,
+  base: BASE, toast, showWord, clearWord, setFollow, reveal,
   surahs: () => INDEX.surahs,
   currentPlace: () => (loaded.length ? { s: curS, a: curA } : null),
   debug: null
@@ -1034,6 +1192,7 @@ async function init() {
     INDEX = idx;
   } catch (e) { $('loading').textContent = 'Could not load. Please check the connection and refresh.'; return; }
   buildCum();
+  root.dataset.juz = K.active ? 'on' : 'off';
   $('juzGrid').addEventListener('click', (e) => { const b = e.target.closest('button[data-j]'); if (b) { selJuz = +b.dataset.j; renderKhatm(); } });
   try { const f = await getSurah(1); BASMALA = [f.a[0][0], f.a[0][1]]; } catch (e) {}
   const q = new URLSearchParams(location.search);
