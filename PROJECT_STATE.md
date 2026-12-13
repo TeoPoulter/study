@@ -104,3 +104,7 @@ Checks: regression, khatm and simulated-recitation tests in Chromium and WebKit 
 ## Microphone choice and instant Recite, 13 December 2026
 
 Teo's Mac offered his iPhone (Continuity) as the default input, and Recite hung on "Starting…" when the phone was away. Recite now picks the microphone itself: the one chosen in Aa → Microphone, else the computer's own (labels matching built-in/MacBook, avoiding iPhone/iPad/virtual devices), else the default; each attempt gives up after 3.5 s and tries the next; a disconnected mic switches automatically. The model and word list load while the mic opens, and once Recite has been used on a device (qr.recite.used) the cached model is prepared in the background when the page opens, so Recite starts at once (0.06 s in tests after a reload).
+
+## Auto-scroll with Recite; quicker lock-on mid-āyah, 13 December 2026
+
+Auto-scroll and Recite now run together: auto-scroll moves the page and Recite highlights; Recite only scrolls if the reader gets well ahead of (below 72%) or behind (above 10%) the auto-scroll. Tapping the text pauses/resumes auto-scroll while reciting. Matching now tries the āyāt visible on screen before the whole-Qur'an search, with the normal local threshold, so starting part-way into an āyah or elsewhere on the page locks on from the first two or three words (simulated: 70:4 from its fifth word and 2:255 from "lā taʾkhudhuhu" both located in about 2.5 s of audio at 3x slowed processing; on the Mac this is roughly 1–1.5 s).

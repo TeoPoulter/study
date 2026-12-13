@@ -322,6 +322,18 @@ export function createFollower(api) {
         else if (r.matched >= 1 && r.score >= 0.75 && ahead >= -2 && ahead <= 8) { setPos(r.estimate, lead(r)); placed = true; }   // one clear word right where expected
       }
     }
+    // not where we were: look at the words on screen first (that is where the reader is looking), which
+    // finds a start part-way into an āyah, or a new place on the page, from the first few words
+    if (!placed && api.visibleRange) {
+      const vr = api.visibleRange();
+      if (vr) {
+        const lo = ix.at(vr[0][0], vr[0][1], 0), hi0 = ix.at(vr[1][0], vr[1][1], 0);
+        if (lo != null && hi0 != null) {
+          const r = align(ix, H, lo - 6, hi0 + 50);
+          if (r && r.matched >= 2 && r.score >= 1.5) { setPos(r.estimate, lead(r)); placed = true; pendingJump = null; }
+        }
+      }
+    }
     if (!placed && H.length >= 3) {
       const g = search(ix, H, pos);
       if (g && !g.ambiguous && g.matched >= 3 && g.score >= Math.max(2.4, 0.45 * H.length)) {
