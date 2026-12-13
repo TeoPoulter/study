@@ -206,6 +206,7 @@ kbd { font: 600 12px ui-monospace, Menlo, monospace; border: 1px solid var(--lin
 .presets button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .bigstart { width: 100%; margin-top: 14px; padding: 16px; border: 0; border-radius: 16px; background: var(--accent); color: var(--accent-ink); font-size: 17px; font-weight: 750; }
 @media (hover: none) { #keysRow { display: none; } }
+.sel { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 16px; -webkit-appearance: none; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
 .hint { color: var(--muted); font-size: 13px; margin: 12px 2px 0; }
 .stick { position: sticky; top: -4px; z-index: 2; background: var(--card); padding: 4px 0 6px; }
 .pagemark { display: block; direction: ltr; margin: .45em calc(50% - 50vw) .55em; border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--ink) 22%, transparent); background: color-mix(in srgb, var(--ink) 2.5%, transparent); text-align: center; font: 500 max(15px, calc(var(--qsize) * .3))/1 -apple-system, system-ui, sans-serif; color: var(--ink); padding: .55em 0; letter-spacing: .02em; }
@@ -318,6 +319,10 @@ body.chrome-hidden #jbar { opacity: .5; }
       <div class="legend" id="legend"></div>
     </div>
     <div class="row"><div class="switch"><div>Page dividers<small>Where each muṣḥaf page starts</small></div><input type="checkbox" id="pagesTog"></div></div>
+    <div class="row"><div class="lbl">Microphone</div>
+      <select id="micSel" class="sel" aria-label="Microphone"><option value="">Automatic (this device's own)</option></select>
+      <div class="hint" id="micNote" style="margin-top:8px">Used by Recite. Automatic avoids an iPhone microphone offered over Continuity.</div>
+    </div>
     <div class="row"><div class="lbl">Theme</div><div class="seg" id="themeSeg"><button data-v="dark">Dark</button><button data-v="light">Light</button><button data-v="sepia">Sepia</button></div></div>
     <div class="row"><div class="lbl">Script</div><div class="seg" id="fontSeg"><button data-v="hafs">Muṣḥaf</button><button data-v="sch">Simple</button></div></div>
     <div class="row keys" id="keysRow">
@@ -369,7 +374,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-const DEFAULTS = { size: (Math.min(screen.width, innerWidth) < 600 ? 34 : 56), speed: 12, pages: true, hide: false, tajweed: true, theme: 'dark', font: 'hafs', layout: 'flow', align: 'center', lh: 2.2, width: 100, numbers: true, continuous: true, autohide: true };
+const DEFAULTS = { size: (Math.min(screen.width, innerWidth) < 600 ? 34 : 56), speed: 12, pages: true, hide: false, mic: '', tajweed: true, theme: 'dark', font: 'hafs', layout: 'flow', align: 'center', lh: 2.2, width: 100, numbers: true, continuous: true, autohide: true };
 const S = Object.assign({}, DEFAULTS, store.get('qr.settings.v2', {}));
 const saveSettings = () => store.set('qr.settings.v2', S);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -824,7 +829,9 @@ $('speedUp').addEventListener('click', faster); $('speedUp2').addEventListener('
 $('speedDown').addEventListener('click', slower); $('speedDown2').addEventListener('click', slower);
 $('where').addEventListener('click', () => openSheet($('surahSheet')));
 $('where').style.cursor = 'pointer';
-$('textBtn').addEventListener('click', () => openSheet($('settingsSheet')));
+$('textBtn').addEventListener('click', () => { openSheet($('settingsSheet')); fillMics(); });
+$('micSel').addEventListener('change', (e) => { S.mic = e.target.value; saveSettings(); if (follower && follower.on) follower.switchMic(); });
+try { navigator.mediaDevices && navigator.mediaDevices.addEventListener('devicechange', () => { if ($('settingsSheet').classList.contains('open')) fillMics(); }); } catch (e) {}
 $('sizeRange').addEventListener('input', (e) => setSize(+e.target.value));
 $('speedRange').addEventListener('input', (e) => setSpeed(+e.target.value));
 $('tajweed').addEventListener('change', (e) => setTajweed(e.target.checked));
@@ -1165,10 +1172,23 @@ function setFollow(state, info) {
 }
 const api = {
   base: BASE, toast, showWord, clearWord, setFollow, reveal,
+  micId: () => S.mic || '',
+  micChanged: (label, id) => { curMic = { label, id }; fillMics(); },
+  modelReady: () => store.set('qr.recite.used', true),
   surahs: () => INDEX.surahs,
   currentPlace: () => (loaded.length ? { s: curS, a: curA } : null),
   debug: null
 };
+let curMic = null;
+async function fillMics() {
+  const sel = $('micSel'); if (!sel) return;
+  let mics = [];
+  try { mics = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default' && d.deviceId !== 'communications'); } catch (e) {}
+  const named = mics.filter((m) => m.label);
+  sel.innerHTML = '<option value="">Automatic (this device\u2019s own)</option>' + named.map((m) => '<option value="' + esc(m.deviceId) + '">' + esc(m.label) + '</option>').join('');
+  sel.value = S.mic && named.some((m) => m.deviceId === S.mic) ? S.mic : '';
+  $('micNote').textContent = !named.length ? 'Start Recite once to see your microphones here.' : curMic && follower && follower.on ? 'In use: ' + curMic.label : 'Used by Recite. Automatic avoids an iPhone microphone offered over Continuity.';
+}
 async function toggleFollow() {
   if (!follower) {
     if (!followLoading) followLoading = import(BASE + 'follow.js').then((m) => { follower = m.createFollower(api); });
@@ -1201,6 +1221,10 @@ async function init() {
   a = clamp(Number.isFinite(a) ? a : 1, 1, INDEX.surahs[s - 1].v);
   await openAt(s, a, false);
   $('loading').classList.add('gone');
+  if (store.get('qr.recite.used', false)) {
+    const warm = () => { if (!follower) { followLoading = followLoading || import(BASE + 'follow.js').then((m) => { follower = m.createFollower(api); }); followLoading.then(() => follower.prewarm()).catch(() => {}); } else follower.prewarm(); };
+    (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(warm, { timeout: 2500 });
+  }
   if (store.get('qr.follow.v1', false) && navigator.permissions && navigator.permissions.query) {
     navigator.permissions.query({ name: 'microphone' }).then((st) => { if (st.state === 'granted') toggleFollow(); }).catch(() => {});
   }
