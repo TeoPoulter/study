@@ -162,3 +162,7 @@ Branch `quran-reader-polish`.
 ## Full re-test and Listen seek fix, 14 December 2026
 
 Branch `quran-reader-listen-seek`. Listen no longer updates the highlight while a sūrah is loading or seeking (it flashed 2:1 before 2:255). Full re-test of the live site this morning (build/all_tests.sh): e2e Chromium+WebKit, UI sweep 32 runs (Mac, MacBook Air, iPad, iPhone × flowing/page × dark/light × both engines) 0 problems, Listen live 30/30 in sync, planner, page-view overflow, mid-āyah Recite, jump replay, mistakes (real caught, 0 false on 3 recordings), hidden text, khatm, highlight motion — all pass. Real Safari still not seen: Teo's Mac has Safari open but browsers are view-only for Claude and the reader is not saved as a web app there.
+
+## Lām-alif kept joined, 14 December 2026
+
+Branch `quran-reader-lam-alif`. Teo's screenshot: أَلَآ (2:12, 2:13) drew as a separate lām and alif, because the madd colour starts on the alif and the Safari joiner fix put a zero-width joiner inside the لا ligature. ayahHTML now gives a lām and the alif after it one colour (the alif's tajweed colour if it has one, else the lām's), so لا is never split. Checks: 2:12 shows the joined لآ in the madd colour; tajweed DOM check, e2e Chromium + WebKit, page-view overflow (2, 55, 112).
