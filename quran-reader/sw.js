@@ -3,10 +3,10 @@
 // when the network takes too long. Fonts, icons and the Recite engine: the saved copy first. Sūrah text:
 // the saved copy at once, refreshed in the background. The recitation model is saved by listen-worker.js
 // in its own cache, so its requests are left alone here.
-const V = 'qr-app-v1';
+const V = 'qr-app-v2';
 const SHELL = ['./', 'follow.js', 'listen-worker.js', 'manifest.webmanifest',
   'fonts/kfgqpc-hafs.woff2', 'fonts/scheherazade-new.woff2',
-  'data/index.json', 'data/words.json', 'data/mushaf.json',
+  'data/index.json', 'data/words.json', 'data/mushaf.json', 'data/mushaf-fit.json',
   'icon-48.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const ROOT = new URL('./', self.location).pathname;          // /quran-reader/
 
