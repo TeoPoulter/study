@@ -158,3 +158,7 @@ Branch `quran-reader-polish`.
 - Long real-recitation checks (build/long_test.py, hidden text on, 2x processing): as-Sudays An-Nabaʾ (3.5 min): 173/173 words revealed, ended on 78:40, 0 false; al-Ḥuṣarī Al-Mulk (11 min): 333/333, ended on 67:30, 0 false (1 before this change); al-ʿAfasy Ar-Raḥmān (11.5 min, 31 refrains): 350/351, ended on 55:78, never off the sūrah, 1 false before this change (on the refrain). With two words cut out of An-Nabaʾ: the cut ٱلَّيۡلَ (78:10) was marked, the 0.3 s لا (78:27) was missed, nothing else marked. Recordings in the owner's workspace (harness/long).
 - P switches between flowing text and muṣḥaf pages; keyboard help updated.
 - All nine Listen reciters have word timings for every āyah checked (sūrahs 1, 2, 18, 36, 67, 114).
+
+## Full re-test and Listen seek fix, 14 December 2026
+
+Branch `quran-reader-listen-seek`. Listen no longer updates the highlight while a sūrah is loading or seeking (it flashed 2:1 before 2:255). Full re-test of the live site this morning (build/all_tests.sh): e2e Chromium+WebKit, UI sweep 32 runs (Mac, MacBook Air, iPad, iPhone × flowing/page × dark/light × both engines) 0 problems, Listen live 30/30 in sync, planner, page-view overflow, mid-āyah Recite, jump replay, mistakes (real caught, 0 false on 3 recordings), hidden text, khatm, highlight motion — all pass. Real Safari still not seen: Teo's Mac has Safari open but browsers are view-only for Claude and the reader is not saved as a web app there.

@@ -62,7 +62,7 @@ export function createListener(api, el) {
 
   // follow the audio: called on every frame while visible, and on timeupdate when the screen is off
   function step() {
-    if (!on || !info) return;
+    if (!on || !info || switching) return;          // not while a sūrah is loading or seeking: it would flash āyah 1
     const t = audio.currentTime * 1000;
     const vt = verseAt(t);
     if (vt.a !== curA) {                                   // a new āyah began: repeat the last one first?
