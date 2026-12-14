@@ -437,8 +437,8 @@ body.chrome-hidden #jbar { opacity: .5; }
     <div class="row"><div class="lbl">Script</div><div class="seg" id="fontSeg"><button data-v="hafs">Muṣḥaf</button><button data-v="sch">Simple</button></div></div>
     <div class="row keys" id="keysRow">
       <div class="lbl" style="color:var(--ink)">Keyboard</div>
-      <kbd>Space</kbd> auto-scroll · <kbd>↑</kbd> <kbd>↓</kbd> speed · <kbd>L</kbd> recite · <kbd>H</kbd> hide text<br>
-      <kbd>+</kbd> <kbd>−</kbd> size · <kbd>T</kbd> tajweed · <kbd>S</kbd> go to sūrah · <kbd>F</kbd> full screen
+      <kbd>Space</kbd> auto-scroll, or pause listening · <kbd>↑</kbd> <kbd>↓</kbd> speed · <kbd>L</kbd> recite · <kbd>H</kbd> hide text<br>
+      <kbd>+</kbd> <kbd>−</kbd> size · <kbd>T</kbd> tajweed · <kbd>P</kbd> muṣḥaf pages · <kbd>S</kbd> go to sūrah · <kbd>F</kbd> full screen
     </div>
     <div class="row credits">
       Recite: tap it once and just read. Your recitation is recognised on this device with Tarteel's open-source Qur'an model (whisper-base-ar-quran, Apache 2.0); no audio leaves your device. The model (about 95 MB) downloads the first time.<br><br>
@@ -1173,6 +1173,7 @@ addEventListener('keydown', (e) => {
   else if ((k === 'f' || k === 'F') && canFS) toggleFS();
   else if (k === 'l' || k === 'L') toggleFollow();
   else if (k === 'h' || k === 'H') setHide(!S.hide);
+  else if (k === 'p' || k === 'P') setView(S.view === 'page' ? 'flow' : 'page');
   else if (k === 's' || k === 'S') { e.preventDefault(); openSheet($('surahSheet')); setTimeout(() => $('search').focus(), 320); }
   else showChrome();
 });
