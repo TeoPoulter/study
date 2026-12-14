@@ -13,7 +13,7 @@ export function createListener(api, el) {
   audio.preload = 'auto';
   audio.setAttribute('playsinline', '');
   let s = 0, info = null, on = false, paused = false, raf = 0, floorA = 0;   // floorA: the āyah playback was started on
-  let rep = 1, repLeft = 1, curA = 0, shownKey = '', rate = 1, gen = 0;
+  let rep = 1, repLeft = 1, curA = 0, shownKey = '', rate = 1, gen = 0, onlyA = 0;   // onlyA: play just this āyah, then stop
   const cache = new Map();
 
   function load(sura) {
@@ -53,13 +53,22 @@ export function createListener(api, el) {
   function step() {
     if (!on || !info || switching) return;          // not while a sūrah is loading or seeking: it would flash āyah 1
     const t = audio.currentTime * 1000;
+    if (onlyA && curA === onlyA) {                    // one āyah only: repeat it if asked, then stop just after its last word
+      const cv = info.v.find((x) => x.a === onlyA);
+      const end = cv ? (cv.seg.length ? cv.seg[cv.seg.length - 1][2] : cv.to) + 120 : 0;
+      if (cv && t > end) {
+        if (repLeft > 1) { repLeft--; floorA = onlyA; shownKey = ''; audio.currentTime = Math.max(0, (cv.from - 150) / 1000); return; }
+        stop(); return;
+      }
+      if (verseAt(t).a !== onlyA && t >= cv.from) return;   // the next āyah's first moment: keep this one lit until the stop
+    }
     const last = info.v[info.v.length - 1];
     if (t > last.to + 250 && !(rep > 1 && repLeft > 1)) { nextSurah(); return; }   // the sūrah is over: skip the rest of the prayer
     if (t > last.to + 250) { repLeft--; audio.currentTime = last.from / 1000; return; }
     let vt = verseAt(t);
     if (floorA) { if (vt.a < floorA) vt = info.v.find((x) => x.a === floorA) || vt; else floorA = 0; }   // the lead-in before the chosen āyah
     if (vt.a !== curA) {                                   // a new āyah began: repeat the last one first?
-      if (curA && vt.a === curA + 1 && repLeft > 1) {
+      if (curA && vt.a === curA + 1 && repLeft > 1 && !onlyA) {
         const prev = info.v.find((x) => x.a === curA);
         if (prev) { repLeft--; audio.currentTime = prev.from / 1000; return; }
       }
@@ -83,6 +92,7 @@ export function createListener(api, el) {
   }
   audio.addEventListener('ended', () => {
     if (!on) return;
+    if (onlyA) { stop(); return; }
     if (rep > 1 && repLeft > 1 && info) { const last = info.v[info.v.length - 1]; repLeft--; audio.currentTime = last.from / 1000; audio.play().catch(() => {}); return; }
     nextSurah();
   });
@@ -127,13 +137,14 @@ export function createListener(api, el) {
   }
 
   // start from s:a. Call from the tap itself: the phone only allows sound that a tap starts.
-  function start(sura, a) {
-    gen++; on = true; paused = false;
+  function start(sura, a, opts) {
+    gen++; on = true; paused = false; onlyA = opts && opts.only ? a : 0;
     if (audio.paused && !audio.src) { audio.src = SILENT; audio.play().catch(() => {}); }   // unlock the element in the tap
     api.state('loading');
     const g = gen;
     return load(sura).then(async (d) => {
       if (d) return open(sura, a, g);
+      if (onlyA) { stop(); api.toast('No al-Nufais recording of ' + api.surahName(sura), 2600); return; }
       const [n] = await findFrom(sura + 1);
       if (!n) throw new Error('none');
       api.toast('No recording of ' + api.surahName(sura) + ' · starting ' + api.surahName(n), 2600);
@@ -149,6 +160,7 @@ export function createListener(api, el) {
   }
   function skip(d) {
     if (!on || !info) return;
+    onlyA = 0;
     const i = info.v.findIndex((x) => x.a === curA);
     const nx = info.v[i + d];
     if (nx) { repLeft = rep; curA = 0; audio.currentTime = nx.from / 1000; }
@@ -157,6 +169,7 @@ export function createListener(api, el) {
 
   return {
     RECITER, start, pause, resume, stop, skip,
+    get only() { return onlyA; },
     prepare(sura) { load(sura).catch(() => {}); },
     get on() { return on; }, get paused() { return paused; },
     setRepeat(n) { rep = Math.max(1, n | 0); repLeft = rep; },
