@@ -523,6 +523,7 @@ const LETTER_RE = /[\u0621-\u063A\u0641-\u064A\u0671\u06A9\u06CC]/;
 const ZWJ = '\u200D';
 const MARK_RE = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED\u08F0-\u08FF]/;
 const DUAL_RE = /[\u0626\u0628\u062A-\u062E\u0633-\u063A\u0640-\u0647\u0649\u064A\u066E\u066F\u06A1\u06A9\u06AF\u06BA\u06CC\u06D0]/;
+const ALIF_RE = /[\u0622\u0623\u0625\u0627\u0671-\u0673\u0675]/;
 const RIGHT_RE = /[\u0622-\u0625\u0627\u0629\u062F-\u0632\u0648\u0671-\u0673\u0675-\u0677]/;
 // does the last letter of text[i..j) join on to the letter that starts text[j..]?
 function joinsAcross(text, i, j) {
@@ -537,6 +538,16 @@ function ayahHTML(text, spans, tajweed) {
   if (tajweed && spans.length) {
     cls = new Array(n).fill(null); const len = new Array(n).fill(Infinity);
     for (const sp of spans) { const L = sp[1] - sp[0]; for (let i = sp[0]; i < sp[1]; i++) if (L < len[i]) { len[i] = L; cls[i] = sp[2]; } }
+    // lām + alif is one joined shape (لا): give the whole shape one colour (the alif's madd colour if it has
+    // one) so it is never split, which would break it into a separate lām and alif
+    for (let i = 0; i < n; i++) {
+      if (text[i] !== '\u0644') continue;
+      let j = i + 1; while (j < n && MARK_RE.test(text[j])) j++;
+      if (j >= n || !ALIF_RE.test(text[j])) continue;
+      let k = j + 1; while (k < n && MARK_RE.test(text[k])) k++;
+      const c = cls[j] || cls[i];
+      for (let t = i; t < k; t++) cls[t] = c;
+    }
   }
   // Safari shapes each coloured run on its own, so a letter at the edge of a colour lost its joined form
   // (عليين drew as علي ىن). A zero-width joiner on both sides of such an edge keeps the letters joined.
