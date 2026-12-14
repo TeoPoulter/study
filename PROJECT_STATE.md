@@ -192,3 +192,13 @@ Branch `quran-reader-ayah-menu`. Teo expected Tarteel's behaviour: hold an āyah
 - listen.js: start(s, a, {only: true}) plays one āyah and stops 0.12 s after its last word (the next āyah's first moment keeps this one lit), repeating it if Repeat is above once; skipping from the lock screen ends single-āyah mode. index.html: listenFrom(s, a, only) is shared by the Play sheet and the menu.
 - Checks (build/aymenu_test.py): Chromium phone with real touch events: hold opens after 0.45 s, not before; a drag does not open it; tap outside closes; Copy gives "قُلۡ هُوَ ٱللَّهُ أَحَدٌ ﴿١﴾ / Al-Ikhlas 112:1"; Play āyah 112:2 lights only 112:2 and stops at 43.87 s (last word ends 43.74 s); Play from here 112:3 carries into 113. Mac: right-click, Escape, tap on the number, page view (all 3 fragments tinted), 97 shows no recording. WebKit phone dark + light: opens inside the screen. Repeat 3×: loops back twice then stops. Regression: e2e_v2 Chromium + WebKit, hidden text, Listen carry-on and 2:255 start.
 Next step: Teo to try the hold on his iPhone; then his choice between the hifẓ listen-then-recite loop and sharper timings for 91, 98, 104, 105, 111.
+
+## Listen gets its own button in the dock, 14 December 2026
+
+Branch `quran-reader-listen-button`. Teo could not find Listen (it was a tab inside the Auto-scroll sheet). Now:
+- Dock: Aa · Auto-scroll · **Listen** (play icon) · Recite · hide. Listen opens its own sheet (#listenSheet): Ahmed al-Nufais, Repeat each āyah, Speed, a big "Play from <sūrah> s:a" button, and a tip box ("Just one āyah? Hold it on your phone, right-click it on a Mac, or tap its number"). While playing the Listen button turns teal and reads Pause / Carry on, with the stop button beside it.
+- The Auto-scroll sheet is back to auto-scroll only (no tabs); S.playMode is no longer used. The Auto-scroll button's short label ("Scroll") now comes back after a pause on phones.
+- Phones (≤640 px): while Listen runs, Auto-scroll and Recite show only their icons; while auto-scroll runs, Listen is hidden until it pauses and Recite shows only its icon. Checked with build/dock_test.py at 375, 390, 430 and 1440 px in Chromium and WebKit: no button clipped and nothing past the dock edge in idle, listening and scrolling states.
+- Tests updated for the new button: listen_live.py, listen_test2.py, nufais_test.py, sweep.py (now also opens the Listen sheet).
+Regression: e2e_v2 Chromium + WebKit, aymenu_test, UI sweep.
+Next step: Teo to try Listen and the āyah hold on his iPhone.
