@@ -117,7 +117,7 @@ export function createListener(api, el) {
   function meta() {
     if (!('mediaSession' in navigator)) return;
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: api.surahName(s), artist: RECITER, album: "Qur'an Reader",
+      navigator.mediaSession.metadata = new MediaMetadata({ title: api.surahName(s), artist: RECITER, album: "مراجعة",
         artwork: [{ src: api.base + 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
       navigator.mediaSession.setActionHandler('play', () => resume());
       navigator.mediaSession.setActionHandler('pause', () => pause());
