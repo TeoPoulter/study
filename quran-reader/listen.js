@@ -12,7 +12,7 @@ export function createListener(api, el) {
   const audio = el || new Audio();
   audio.preload = 'auto';
   audio.setAttribute('playsinline', '');
-  let s = 0, info = null, on = false, paused = false, raf = 0;
+  let s = 0, info = null, on = false, paused = false, raf = 0, floorA = 0;   // floorA: the āyah playback was started on
   let rep = 1, repLeft = 1, curA = 0, shownKey = '', rate = 1, gen = 0;
   const cache = new Map();
 
@@ -56,7 +56,8 @@ export function createListener(api, el) {
     const last = info.v[info.v.length - 1];
     if (t > last.to + 250 && !(rep > 1 && repLeft > 1)) { nextSurah(); return; }   // the sūrah is over: skip the rest of the prayer
     if (t > last.to + 250) { repLeft--; audio.currentTime = last.from / 1000; return; }
-    const vt = verseAt(t);
+    let vt = verseAt(t);
+    if (floorA) { if (vt.a < floorA) vt = info.v.find((x) => x.a === floorA) || vt; else floorA = 0; }   // the lead-in before the chosen āyah
     if (vt.a !== curA) {                                   // a new āyah began: repeat the last one first?
       if (curA && vt.a === curA + 1 && repLeft > 1) {
         const prev = info.v.find((x) => x.a === curA);
@@ -97,6 +98,7 @@ export function createListener(api, el) {
       if (!d) throw new Error('no recording');
       s = sura; info = d; curA = 0; shownKey = '';
       const vt = d.v.find((x) => x.a === a) || d.v[0];
+      floorA = vt.a;
       if (audio.src !== d.url) { audio.src = d.url; await once('loadedmetadata'); if (g !== gen || !on) return; }
       audio.currentTime = Math.max(0, (vt.from - 150) / 1000);   // straight to the āyah: no takbīr or al-Fātiḥah first
       audio.playbackRate = rate;
