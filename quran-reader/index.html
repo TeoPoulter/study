@@ -280,6 +280,16 @@ kbd { font: 600 12px ui-monospace, Menlo, monospace; border: 1px solid var(--lin
 .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
 .presets button { padding: 11px 0; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-weight: 650; }
 .presets button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.reciters { display: grid; gap: 6px; }
+.reciters button { text-align: left; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-weight: 600; font-size: 15px; }
+.reciters button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }
+#scrollBtn .ico-play, #listenStop { display: none; }
+html[data-listen="playing"] #scrollBtn, html[data-listen="loading"] #scrollBtn { background: color-mix(in srgb, var(--accent) 82%, transparent); color: var(--accent-ink); }
+html[data-listen="playing"] #scrollBtn .ico-scroll, html[data-listen="loading"] #scrollBtn .ico-scroll { display: none; }
+html[data-listen="playing"] #scrollBtn .ico-pause { display: block; }
+html[data-listen="paused"] #scrollBtn .ico-scroll { display: none; }
+html[data-listen="paused"] #scrollBtn .ico-play { display: block; }
+html[data-listen="playing"] #listenStop, html[data-listen="paused"] #listenStop, html[data-listen="loading"] #listenStop { display: flex; }
 .bigstart { width: 100%; margin-top: 14px; padding: 16px; border: 0; border-radius: 16px; background: var(--accent); color: var(--accent-ink); font-size: 17px; font-weight: 750; }
 @media (hover: none) { #keysRow { display: none; } }
 .sel { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 16px; -webkit-appearance: none; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
@@ -360,8 +370,10 @@ body.chrome-hidden #jbar { opacity: .5; }
   <button class="dk wide" id="scrollBtn" title="Auto-scroll (Space)" aria-pressed="false">
     <svg class="ico-scroll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l5 5 5-5M7 13l5 5 5-5"/></svg>
     <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>
+    <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
     <span class="lb" id="scrollLbl"><span class="lb-long">Auto-scroll</span><span class="lb-short">Scroll</span></span>
   </button>
+  <button class="dk" id="listenStop" title="Stop listening" aria-label="Stop listening"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg></button>
   <div class="grp spd" title="Scroll speed">
     <button id="speedDown" aria-label="Slower">−</button>
     <div class="val"><b id="speedVal">12</b></div>
@@ -440,9 +452,11 @@ body.chrome-hidden #jbar { opacity: .5; }
   <div class="body" id="jsBody"></div>
 </aside>
 
-<aside class="sheet" id="scrollSheet" aria-label="Auto-scroll">
-  <header><h2>Auto-scroll</h2><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+<aside class="sheet" id="scrollSheet" aria-label="Play">
+  <header><h2>Play</h2><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <div class="body">
+    <div class="seg" id="playSeg" style="margin:2px 0 6px"><button data-m="scroll">Auto-scroll</button><button data-m="listen">Listen</button></div>
+    <div id="paneScroll">
     <div class="row">
       <div class="lbl">Speed <span id="speedLbl"></span></div>
       <div class="presets" id="presets"><button data-v="6">Slow</button><button data-v="12">Steady</button><button data-v="20">Brisk</button><button data-v="32">Fast</button></div>
@@ -450,6 +464,14 @@ body.chrome-hidden #jbar { opacity: .5; }
     </div>
     <button class="bigstart" id="startScroll">Start</button>
     <p class="hint">Tap the text, or press Space, to pause and carry on. Speed is in lines per minute, so it stays the same pace at any text size.</p>
+    </div>
+    <div id="paneListen" class="hidden">
+      <div class="row"><div class="lbl">Reciter</div><div class="reciters" id="reciterList"></div></div>
+      <div class="row"><div class="lbl">Repeat each āyah</div><div class="seg" id="repSeg"><button data-v="1">Once</button><button data-v="3">3×</button><button data-v="5">5×</button><button data-v="10">10×</button></div></div>
+      <div class="row"><div class="lbl">Speed</div><div class="seg" id="rateSeg"><button data-v="0.75">0.75×</button><button data-v="1">1×</button><button data-v="1.25">1.25×</button><button data-v="1.5">1.5×</button></div></div>
+      <button class="bigstart" id="startListen">Play</button>
+      <p class="hint">Plays from the āyah at the top of the screen and carries on into the next sūrah, with each word lit up as it is recited. Tap the text or press Space to pause. Recitations and word timings from Quran.com; needs a connection.</p>
+    </div>
   </div>
 </aside>
 
@@ -472,7 +494,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-const DEFAULTS = { size: (Math.min(screen.width, innerWidth) < 600 ? 34 : 56), speed: 12, pages: true, hide: false, mic: '', tajweed: true, theme: 'dark', font: 'hafs', layout: 'flow', view: 'flow', psize: 0, align: 'center', lh: 2.2, width: 100, numbers: true, continuous: true, autohide: true };
+const DEFAULTS = { size: (Math.min(screen.width, innerWidth) < 600 ? 34 : 56), speed: 12, pages: true, hide: false, mic: '', tajweed: true, theme: 'dark', font: 'hafs', layout: 'flow', view: 'flow', psize: 0, reciter: 7, rep: 1, rate: 1, playMode: 'scroll', align: 'center', lh: 2.2, width: 100, numbers: true, continuous: true, autohide: true };
 const S = Object.assign({}, DEFAULTS, store.get('qr.settings.v2', {}));
 const saveSettings = () => store.set('qr.settings.v2', S);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -588,11 +610,17 @@ function buildSection(d) {
    Line: [0,s] sūrah header · [1,s] basmalah · [2,s,a,w,a2,w2,lead] words a:w … a2:w2, lead = the line
    opens with the end marker of the āyah before. Words keep the same spans as the flowing view, so
    Recite, hidden text and the khatm all work unchanged; an āyah that runs over lines has one .ayah per line. */
-let MUSHAF = null, MBYS = null, mushafLoading = null, JUZPAGE = null;
+let MUSHAF = null, MBYS = null, mushafLoading = null, JUZPAGE = null, MFIT = null;
 const MR = { hafs: 17, sch: 19 };                // line width / font size: 85% of lines fit (measured in Chromium); wider ones shrink a little
 function loadMushaf() {
   if (MUSHAF) return Promise.resolve();
-  if (!mushafLoading) mushafLoading = fetch(BASE + 'data/mushaf.json').then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then((d) => {
+  // each line's natural width (in em, for both scripts) was measured once ahead of time, so pages are fitted
+  // without measuring anything here; without that file the lines are measured as they are shown
+  if (!mushafLoading) mushafLoading = Promise.all([
+    fetch(BASE + 'data/mushaf.json').then((r) => { if (!r.ok) throw new Error(); return r.json(); }),
+    fetch(BASE + 'data/mushaf-fit.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)
+  ]).then(([d, f]) => {
+    MFIT = f;
     MBYS = [];
     d.forEach((lines, pi) => lines.forEach((l, li) => { (MBYS[l[1]] = MBYS[l[1]] || []).push([pi, li]); }));
     JUZPAGE = new Map(INDEX.juz.map(([s, a], i) => [pageOf(s, a), i + 1]));
@@ -637,7 +665,7 @@ function surahPagesHTML(d) {
     for (let k = i; k <= j; k++) {
       const li = refs[k][1], l = page[li];
       if (l[0] === 0) { h += '<div class="mline mhead"><span class="frame">سُورَةُ ' + esc(m.ar) + '</span></div>'; continue; }
-      if (l[0] === 1) { h += '<div class="mline basmala mc">' + (BASMALA ? ayahHTML(BASMALA[0], BASMALA[1], S.tajweed) : '') + '</div>'; continue; }
+      if (l[0] === 1) { h += '<div class="mline basmala mc" data-l="' + li + '">' + (BASMALA ? ayahHTML(BASMALA[0], BASMALA[1], S.tajweed) : '') + '</div>'; continue; }
       const [, s, a1, w1, a2, w2, lead] = l;
       const nx = nextLine(pi, li); const nextLead = nx && nx[0] === 2 && nx[6];
       let row = lead && a1 > 1 ? endHTML(a1 - 1, true) + ' ' : '';
@@ -646,7 +674,7 @@ function surahPagesHTML(d) {
         const ends = to === ws.length - 1 && !(a === a2 && nextLead);
         row += '<span class="ayah" data-s="' + s + '" data-a="' + a + '">' + ws.slice(from, to + 1).join(' ') + (ends ? ' ' + endHTML(a) : '') + '</span> ';
       }
-      h += '<div class="mline' + (pi < 2 ? ' mc' : '') + '">' + row.trim() + '</div>';
+      h += '<div class="mline' + (pi < 2 ? ' mc' : '') + '" data-l="' + li + '">' + row.trim() + '</div>';
     }
     if (pend) { const jz = JUZPAGE.get(pi + 1); h += '<div class="mfoot">' + (pi + 1) + (jz ? '<small>JUZʾ ' + jz + '</small>' : '') + '</div>'; }
     h += '</div>';
@@ -659,6 +687,18 @@ const fitQueue = [];
 function fitPages() {
   const secs = fitQueue.splice(0).filter((el) => el.isConnected); if (!secs.length) return;
   const lines = []; secs.forEach((sec) => sec.querySelectorAll('.mline:not(.mhead)').forEach((l) => lines.push(l)));
+  const fit = MFIT && MFIT[S.font === 'sch' ? 'sch' : 'hafs'];
+  if (fit) {
+    const R = MR[S.font] || MR.hafs;
+    lines.forEach((l) => {
+      const nat = (fit[+l.parentElement.dataset.p - 1] || [])[+l.dataset.l];
+      if (!nat) return;
+      const r = nat / R;
+      l.style.fontSize = r > 1 ? (1 / r).toFixed(4) + 'em' : '';
+      if (r < 0.72 && !l.classList.contains('basmala')) l.classList.add('mc');
+    });
+    return;
+  }
   lines.forEach((l) => { l.style.width = 'max-content'; l.style.fontSize = ''; });
   const nat = lines.map((l) => l.getBoundingClientRect().width);
   lines.forEach((l) => { l.style.width = ''; });
@@ -910,6 +950,7 @@ function tick(t) {
 let scrollArmed = false;
 function play() {
   if (playing) return;
+  if (listener && listener.on) listener.stop();
   scrollArmed = true;
   playing = true; scrollPos = scrollY; lastT = 0;
   root.dataset.playing = 'on'; $('scrollBtn').setAttribute('aria-pressed', 'true'); $('scrollLbl').textContent = 'Pause';
@@ -999,6 +1040,7 @@ function openSheet(sh) {
   sheets.forEach((s) => s.classList.toggle('open', s === sh));
   $('scrim').classList.add('open'); document.body.classList.remove('chrome-hidden'); clearTimeout(hideTimer);
   if (sh === $('surahSheet')) prepareSurahSheet();
+  if (sh === $('scrollSheet')) preparePlaySheet();
 }
 function closeSheets() { sheets.forEach((s) => s.classList.remove('open')); $('scrim').classList.remove('open'); scheduleHide(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
 $('scrim').addEventListener('click', closeSheets);
@@ -1044,7 +1086,10 @@ $('tabJuz').onclick = () => { $('tabJuz').setAttribute('aria-pressed', 'true'); 
 function go(s, a) { pause(); closeSheets(); openAt(s, a, true); }
 
 /* ---------- wire controls ---------- */
-$('scrollBtn').addEventListener('click', () => { if (playing) pause(); else openSheet($('scrollSheet')); });
+$('scrollBtn').addEventListener('click', () => {
+  if (listener && listener.on) { if (listener.paused) listener.resume(); else listener.pause(); return; }
+  if (playing) pause(); else openSheet($('scrollSheet'));
+});
 $('startScroll').addEventListener('click', () => { closeSheets(); setTimeout(play, 250); });
 $('presets').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setSpeed(+b.dataset.v); });
 $('sizeUp').addEventListener('click', () => { const v = curSize(); setSize(v + (v >= 100 ? 8 : S.view === 'page' ? 2 : 4)); });
@@ -1102,6 +1147,7 @@ reader.addEventListener('click', (e) => {
     if (w && !w.classList.contains('shown')) { w.classList.toggle('peek'); const g = wordG(w); if (g != null) { if (w.classList.contains('peek')) PEEK.add(g); else PEEK.delete(g); } return; }
     showChrome(); return;
   }
+  if (listener && listener.on) { if (listener.paused) listener.resume(); else listener.pause(); toast(listener.paused ? '❚❚ Paused' : '▶ Listening', 700); return; }
   if (!scrollArmed) { showChrome(); return; }                     // a tap only pauses / resumes auto-scroll once it has been started
   if (!downAt || Math.abs(e.clientX - downAt.x) > 8 || Math.abs(e.clientY - downAt.y) > 8 || Date.now() - downAt.t > 600) return;
   const sel = window.getSelection && window.getSelection(); if (sel && String(sel).length) return;
@@ -1118,7 +1164,8 @@ addEventListener('keydown', (e) => {
   const k = e.key;
   if (k === 'Escape') { closeSheets(); return; }
   if (anySheetOpen()) return;
-  if (k === ' ' || k === 'Spacebar') { e.preventDefault(); toggle(); toast(playing ? '▶ Scrolling' : '❚❚ Paused', 700); }
+  if ((k === ' ' || k === 'Spacebar') && listener && listener.on) { e.preventDefault(); if (listener.paused) listener.resume(); else listener.pause(); toast(listener.paused ? '❚❚ Paused' : '▶ Listening', 700); }
+  else if (k === ' ' || k === 'Spacebar') { e.preventDefault(); toggle(); toast(playing ? '▶ Scrolling' : '❚❚ Paused', 700); }
   else if ((k === 'ArrowUp' || k === 'ArrowDown') && playing) { e.preventDefault(); (k === 'ArrowUp' ? $('speedUp') : $('speedDown')).click(); toast('Speed ' + fmtSpeed(S.speed)); }
   else if (k === '+' || k === '=') { e.preventDefault(); $('sizeUp').click(); toast('Size ' + curSize()); }
   else if (k === '-' || k === '_') { e.preventDefault(); $('sizeDown').click(); toast('Size ' + curSize()); }
@@ -1518,7 +1565,7 @@ async function showWord(s, a, w, noScroll) {
   }
   if (!el) return;
   lastShown = [s, a, w];
-  if (a > 0) noteRead(s, a, w);
+  if (a > 0 && !(listener && listener.on)) noteRead(s, a, w);
   // recognition arrives a few words at a time: walk through the words in between at reading pace
   // instead of jumping, so the marker moves steadily like Tarteel's
   const g = a > 0 && CUM ? CUM[s][a] + w : null, from = hlWord && hlWord.isConnected ? shownG : null;
@@ -1592,10 +1639,60 @@ async function toggleFollow() {
     try { await followLoading; } catch (e) { followLoading = null; toast('Could not start following. Check the connection.', 3000); return; }
   }
   if (follower.on) { follower.stop(); store.set('qr.follow.v1', false); }
-  else { await follower.start(); store.set('qr.follow.v1', follower.on); }
+  else { if (listener && listener.on) listener.stop(); await follower.start(); store.set('qr.follow.v1', follower.on); }
 }
 $('followBtn').addEventListener('click', toggleFollow);
-window.__qr = { api, follower: () => follower, toggleFollow,
+
+/* ---------- Listen: a reciter plays and each word lights up (listen.js) ---------- */
+const RECITERS = [[7, 'Mishary al-ʿAfasy'], [2, 'ʿAbd al-Bāsiṭ ʿAbd aṣ-Ṣamad'], [6, 'Maḥmūd Khalīl al-Ḥuṣarī'], [9, 'Muḥammad Ṣiddīq al-Minshāwī'],
+  [3, 'ʿAbd ar-Raḥmān as-Sudays'], [10, 'Saʿūd ash-Shuraym'], [4, 'Abū Bakr ash-Shāṭirī'], [5, 'Hānī ar-Rifāʿī'], [97, 'Yāsir ad-Dawsarī']];
+const SILENT = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAACAAAA/oAR0dHR0dHR0dHR0dHYmJiYmJiYmJiYmJifHx8fHx8fHx8fHx8fJaWlpaWlpaWlpaWlrGxsbGxsbGxsbGxsbHLy8vLy8vLy8vLy8vl5eXl5eXl5eXl5eXl////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQC1AAAAAAAAAP6yysejgAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==';
+let listener = null, listenLoading = null, listenAudio = null;
+const lapi = {
+  base: BASE, toast,
+  word: (s, a, w) => { reveal(s, a, w); showWord(s, a, w); },
+  state: (st) => {
+    root.dataset.listen = st;
+    if (st === 'off') { $('scrollLbl').textContent = 'Auto-scroll'; releaseWake(); if (!(follower && follower.on)) clearWord(); scheduleHide(); return; }
+    $('scrollLbl').textContent = st === 'loading' ? 'Loading…' : st === 'paused' ? 'Carry on' : 'Pause';
+    if (st === 'playing') { requestWake(); scheduleHide(); } else { releaseWake(); showChrome(); }
+  },
+  surahName: (s) => s + '. ' + INDEX.surahs[s - 1].en,
+  debug: null
+};
+function getListener() {
+  if (!listenLoading) listenLoading = import(BASE + 'listen.js').then((m) => { listener = m.createListener(lapi, listenAudio || (listenAudio = new Audio())); applyListenSettings(); return listener; })
+    .catch((e) => { listenLoading = null; throw e; });
+  return listenLoading;
+}
+function applyListenSettings() { if (!listener) return; listener.setRepeat(S.rep); listener.setRate(S.rate); listener.setReciter(S.reciter); }
+function preparePlaySheet() {
+  const listen = S.playMode === 'listen';
+  $('paneScroll').classList.toggle('hidden', listen); $('paneListen').classList.toggle('hidden', !listen);
+  $('playSeg').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === S.playMode)));
+  $('reciterList').innerHTML = RECITERS.map(([id, n]) => '<button data-id="' + id + '" aria-pressed="' + (id === S.reciter) + '">' + esc(n) + '</button>').join('');
+  $('repSeg').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === S.rep)));
+  $('rateSeg').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === S.rate)));
+  const m = INDEX && INDEX.surahs[curS - 1];
+  $('startListen').textContent = m ? 'Play from ' + m.en + ' ' + curS + ':' + curA : 'Play';
+  if (listen) getListener().then((L) => L.prepare(curS)).catch(() => {});
+}
+$('playSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-m]'); if (!b) return; S.playMode = b.dataset.m; saveSettings(); preparePlaySheet(); });
+$('reciterList').addEventListener('click', (e) => { const b = e.target.closest('button[data-id]'); if (!b) return; S.reciter = +b.dataset.id; saveSettings(); preparePlaySheet(); applyListenSettings(); });
+$('repSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; S.rep = +b.dataset.v; saveSettings(); preparePlaySheet(); applyListenSettings(); });
+$('rateSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; S.rate = +b.dataset.v; saveSettings(); preparePlaySheet(); applyListenSettings(); });
+$('startListen').addEventListener('click', () => {
+  // the phone only allows sound started by a tap: wake the audio element now, before anything is awaited
+  if (!listenAudio) { listenAudio = new Audio(); listenAudio.setAttribute('playsinline', ''); listenAudio.src = SILENT; listenAudio.play().catch(() => {}); }
+  const s = curS, a = curA;
+  pause(); if (follower && follower.on) { follower.stop(); store.set('qr.follow.v1', false); }
+  closeSheets();
+  if (listener) { applyListenSettings(); listener.start(s, a); return; }
+  lapi.state('loading');
+  getListener().then((L) => L.start(s, a)).catch(() => { lapi.state('off'); toast('Could not start listening. Check the connection.', 3000); });
+});
+$('listenStop').addEventListener('click', () => { if (listener) listener.stop(); });
+window.__qr = { api, follower: () => follower, toggleFollow, listener: () => listener,
   async startTest() { if (!follower) { followLoading = followLoading || import(BASE + 'follow.js').then((m) => { follower = m.createFollower(api); }); await followLoading; } await follower.start({ noMic: true }); } };
 
 /* ---------- start ---------- */
