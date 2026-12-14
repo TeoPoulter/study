@@ -1,13 +1,13 @@
-// Qur'an Reader: works without a connection once it has been opened.
+// مراجعة (Murājaʿah): works without a connection once it has been opened.
 // Pages and code: the network first, so a new release shows straight away; the saved copy when offline or
 // when the network takes too long. Fonts, icons and the Recite engine: the saved copy first. Sūrah text:
 // the saved copy at once, refreshed in the background. The recitation model is saved by listen-worker.js
 // in its own cache, so its requests are left alone here.
-const V = 'qr-app-v2';
+const V = 'qr-app-v3';
 const SHELL = ['./', 'follow.js', 'listen-worker.js', 'manifest.webmanifest',
   'fonts/kfgqpc-hafs.woff2', 'fonts/scheherazade-new.woff2',
   'data/index.json', 'data/words.json', 'data/mushaf.json', 'data/mushaf-fit.json',
-  'icon-48.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+  'icon-48.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'mark.png', 'mark-dots.png'];
 const ROOT = new URL('./', self.location).pathname;          // /quran-reader/
 
 self.addEventListener('install', (e) => {

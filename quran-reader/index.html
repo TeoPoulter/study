@@ -6,28 +6,29 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#fbf7ee">
-<title>Qur'an Reader</title>
-<meta name="description" content="Muṣḥaf script with tajweed colours, the real 15-line pages, auto-scroll, and hands-free Recite that follows your recitation word by word.">
+<title>مراجعة · Murājaʿah</title>
+<meta name="description" content="Read, recite and revise the Qur&#39;an: muṣḥaf pages with tajweed colours, hands-free Recite that follows you word by word, and Ahmed al-Nufais to listen along.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Study in Madinah">
 <meta property="og:locale" content="en_GB">
 <meta property="og:url" content="https://studyinmadinah.uk/quran-reader/">
-<meta property="og:title" content="Qur'an Reader">
-<meta property="og:description" content="Muṣḥaf script with tajweed colours, the real 15-line pages, auto-scroll, and hands-free Recite that follows your recitation word by word.">
-<meta property="og:image" content="https://studyinmadinah.uk/quran-reader/og.jpg?v=1">
-<meta property="og:image:secure_url" content="https://studyinmadinah.uk/quran-reader/og.jpg?v=1">
+<meta property="og:title" content="مراجعة · Murājaʿah">
+<meta property="og:description" content="Read, recite and revise the Qur&#39;an: muṣḥaf pages with tajweed colours, hands-free Recite that follows you word by word, and Ahmed al-Nufais to listen along.">
+<meta property="og:image" content="https://studyinmadinah.uk/quran-reader/og.jpg?v=2">
+<meta property="og:image:secure_url" content="https://studyinmadinah.uk/quran-reader/og.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Qur'an Reader: Al-Muzzammil 73:4 in muṣḥaf script with tajweed colours">
+<meta property="og:image:alt" content="مراجعة, Murājaʿah: Read. Recite. Revise.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Qur'an Reader">
-<meta name="twitter:description" content="Muṣḥaf script with tajweed colours, the real 15-line pages, auto-scroll, and hands-free Recite that follows your recitation word by word.">
-<meta name="twitter:image" content="https://studyinmadinah.uk/quran-reader/og.jpg?v=1">
-<meta name="apple-mobile-web-app-title" content="Qur'an Reader">
-<link rel="icon" href="/quran-reader/icon-48.png" type="image/png" sizes="48x48">
-<link rel="icon" href="/quran-reader/icon-512.png" type="image/png" sizes="512x512">
-<link rel="apple-touch-icon" href="/quran-reader/apple-touch-icon.png">
+<meta name="twitter:title" content="مراجعة · Murājaʿah">
+<meta name="twitter:description" content="Read, recite and revise the Qur&#39;an: muṣḥaf pages with tajweed colours, hands-free Recite that follows you word by word, and Ahmed al-Nufais to listen along.">
+<meta name="twitter:image" content="https://studyinmadinah.uk/quran-reader/og.jpg?v=2">
+<meta name="apple-mobile-web-app-title" content="مراجعة">
+<meta name="application-name" content="مراجعة">
+<link rel="icon" href="/quran-reader/icon-48.png?v=2" type="image/png" sizes="48x48">
+<link rel="icon" href="/quran-reader/icon-512.png?v=2" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="/quran-reader/apple-touch-icon.png?v=2">
 <link rel="manifest" href="/quran-reader/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -132,6 +133,17 @@ html[data-numbers="off"] .end { display: none; }
 #tail { height: 80vh; display: flex; align-items: flex-start; justify-content: center; color: var(--muted); padding-top: 30px; }
 #loading { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); background: var(--bg); z-index: 50; transition: opacity .3s; }
 #loading.gone { opacity: 0; pointer-events: none; }
+/* the مراجعة wordmark: letters in the text colour, dots in the accent (two alpha masks) */
+.brand { position: relative; flex: none; display: inline-block; height: 22px; aspect-ratio: 195 / 96; }
+.brand i { position: absolute; inset: 0; background: var(--accent); -webkit-mask: url(mark-dots.png) center / contain no-repeat; mask: url(mark-dots.png) center / contain no-repeat; }
+.brand i + i { background: var(--ink); -webkit-mask-image: url(mark.png); mask-image: url(mark.png); }
+#topbar .tb-sep { width: 1px; height: 24px; background: var(--line); flex: none; }
+#loading .splash { display: grid; justify-items: center; gap: 14px; }
+#loading .brand { height: 64px; }
+#loading .tag { font-weight: 600; letter-spacing: .02em; font-size: 14px; }
+.about { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.about .brand { height: 40px; }
+.about b { display: block; color: var(--ink); font-size: 15px; }
 
 /* ---------- top bar ---------- */
 #topbar { position: fixed; z-index: 20; top: 0; left: 0; right: 0; padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); background: color-mix(in srgb, var(--bg) 94%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); transition: opacity .35s, transform .35s; }
@@ -352,10 +364,11 @@ body.chrome-hidden #jbar { opacity: .5; }
 </style>
 </head>
 <body>
-<div id="loading">Loading…</div>
+<div id="loading"><div class="splash"><span class="brand" role="img" aria-label="مراجعة"><i></i><i></i></span><div class="tag">Read. Recite. Revise.</div></div></div>
 
 <div id="topbar">
   <div class="tb-row">
+    <span class="brand" role="img" aria-label="مراجعة, Murājaʿah"><i></i><i></i></span><span class="tb-sep"></span>
     <div id="where" role="button" aria-label="Go to sūrah or juzʾ"><div class="t"><b>Qur'an</b><small></small></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
     <button class="icon-btn" id="fsBtn" title="Full screen (F)" aria-label="Full screen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -444,6 +457,7 @@ body.chrome-hidden #jbar { opacity: .5; }
       <kbd>+</kbd> <kbd>−</kbd> size · <kbd>T</kbd> tajweed · <kbd>P</kbd> muṣḥaf pages · <kbd>S</kbd> go to sūrah · <kbd>F</kbd> full screen
     </div>
     <div class="row credits">
+      <div class="about"><span class="brand" role="img" aria-label="مراجعة"><i></i><i></i></span><div><b>Murājaʿah · Read. Recite. Revise.</b>Read, recite and revise the Qur&#39;an. Muṣḥaf pages with tajweed colours, hands-free Recite that follows you word by word, and Ahmed al-Nufais to listen along.</div></div>
       Recite: tap it once and just read. Your recitation is recognised on this device with Tarteel's open-source Qur'an model (whisper-base-ar-quran, Apache 2.0); no audio leaves your device. The model (about 95 MB) downloads the first time.<br><br>
       Text: KFGQPC Hafs edition via Quran.com. Tajweed data: Quran.com (from cpfair/quran-tajweed, CC BY 4.0), with tafkhīm added. Fonts: KFGQPC HAFS Uthmanic Script (King Fahd Glorious Qur'an Printing Complex) and Scheherazade New (SIL, OFL). Muṣḥaf pages: the 15-line Madinah muṣḥaf layout (1405H print) from Quran.com, via zonetecde/mushaf-layout.
     </div>
