@@ -273,10 +273,16 @@ export function createFollower(api) {
   // past a short run (1–3 words) that was never matched, with heard words on both sides, those words were
   // skipped or said wrongly. Longer runs are a deliberate move on, not a mistake.
   const HIT = new Set(); let judged = -1, maxHit = -1;
+  // how many results went over a word without hearing it (heard words on both sides in the same result).
+  // A word cut off at the edge of the listening window never gets here; a word the model once blended into
+  // its neighbour (فبأي آلاء heard as بالاء) gets here once. A real slip is gone over in several results.
+  const OVER = new Map();
   const LETTERS_RE = /^(الم|المص|الر|المر|كهيعص|طه|طسم|طس|يس|ص|حم|عسق|ق|ن)$/;   // disjoined letters are read as names
   function noteHits(r) {
     if (!r || !r.hits || !r.hits.length) return;
     for (const k of r.hits) { HIT.add(k); if (k > maxHit) maxHit = k; }
+    const lo = Math.min(...r.hits), hi = Math.max(...r.hits), got = new Set(r.hits);
+    for (let k = lo + 1; k < hi; k++) if (!got.has(k)) OVER.set(k, (OVER.get(k) || 0) + 1);
     if (judged < 0) judged = Math.min(...r.hits);
     judge();
   }
@@ -288,15 +294,16 @@ export function createFollower(api) {
       let e = k; while (e < limit && !HIT.has(e)) e++;
       if (e >= limit) break;                                // not closed yet: wait for more
       let after = 0; for (let t = e; t < e + 4; t++) if (HIT.has(t)) after++;
-      if (e - k <= 3 && after >= 2 && HIT.has(k - 1)) {
+      let over = true; for (let t = k; t < e; t++) if (!((OVER.get(t) || 0) >= 2)) over = false;
+      if (e - k <= 3 && after >= 2 && HIT.has(k - 1) && over) {
         for (let t = k; t < e; t++) if (!(ix.W[t] === 0 && ix.A[t] <= 2 && LETTERS_RE.test(ix.Q[t]))) api.mistake && api.mistake(ix.S[t], ix.A[t], ix.W[t]);
       }
       k = e;
     }
     judged = k;
-    if (HIT.size > 600) for (const h of HIT) if (h < judged - 40) HIT.delete(h);
+    if (HIT.size > 600) { for (const h of HIT) if (h < judged - 40) HIT.delete(h); for (const h of OVER.keys()) if (h < judged - 40) OVER.delete(h); }
   }
-  function resetHits() { HIT.clear(); judged = -1; maxHit = -1; }
+  function resetHits() { HIT.clear(); OVER.clear(); judged = -1; maxHit = -1; }
 
   function onChunk(buf) {
     // simple voice detector: compare loudness with a slowly learned noise floor
