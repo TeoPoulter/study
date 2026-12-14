@@ -1,45 +1,35 @@
-// Listen: a reciter plays from where you are and each word lights up as it is recited.
-// Audio and word timings come from Quran.com (the same recordings its site uses); they stream, so this
-// needs a connection. One <audio> element is used throughout, so after the first tap the phone lets it
-// carry on into the next sūrah and keep playing with the screen locked.
+// Listen: Ahmed al-Nufais (the prayer recordings on the WMC Hifdh page) plays from where you are and
+// each word lights up as he recites it. The recordings stream from the WMC audio store; the time of every
+// word was worked out ahead of time (data/nufais/NNN.json), so the highlight needs no listening on the
+// device. Prayer recordings begin with the takbīr and al-Fātiḥah: playback starts at the sūrah itself and
+// moves on to the next sūrah when its last āyah ends. One <audio> element is used throughout, so after the
+// first tap the phone lets it carry on into the next sūrah and keep playing with the screen locked.
 
-const API = 'https://api.qurancdn.com/api/qdc/audio/reciters/';
-export const RECITERS = [
-  [7, 'Mishary al-ʿAfasy'], [2, 'ʿAbd al-Bāsiṭ ʿAbd aṣ-Ṣamad'], [6, 'Maḥmūd Khalīl al-Ḥuṣarī'],
-  [9, 'Muḥammad Ṣiddīq al-Minshāwī'], [3, 'ʿAbd ar-Raḥmān as-Sudays'], [10, 'Saʿūd ash-Shuraym'],
-  [4, 'Abū Bakr ash-Shāṭirī'], [5, 'Hānī ar-Rifāʿī'], [97, 'Yāsir ad-Dawsarī']
-];
-// Quran.com splits a few words differently from this reader (لوما, ما لي, بعد ما …): its word n → our word
-const QMAP = { '2:181': [0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], '8:6': [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11],
-  '13:37': [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], '15:7': [0, 0, 1, 2, 3, 4, 5, 6],
-  '27:20': [0, 1, 2, 3, 3, 4, 5, 6, 7, 8, 9, 10], '36:22': [0, 0, 1, 2, 3, 4, 5, 6], '37:130': [0, 1, 2] };
+export const RECITER = 'Ahmed al-Nufais';
 const SILENT = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAACAAAA/oAR0dHR0dHR0dHR0dHYmJiYmJiYmJiYmJifHx8fHx8fHx8fHx8fJaWlpaWlpaWlpaWlrGxsbGxsbGxsbGxsbHLy8vLy8vLy8vLy8vl5eXl5eXl5eXl5eXl////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQC1AAAAAAAAAP6yysejgAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==';
 
 export function createListener(api, el) {
   const audio = el || new Audio();
   audio.preload = 'auto';
   audio.setAttribute('playsinline', '');
-  let rid = 7, s = 0, info = null, on = false, paused = false, raf = 0;
+  let s = 0, info = null, on = false, paused = false, raf = 0;
   let rep = 1, repLeft = 1, curA = 0, shownKey = '', rate = 1, gen = 0;
   const cache = new Map();
 
-  function load(sura, r = rid) {
-    const key = r + ':' + sura;
-    if (!cache.has(key)) {
-      const p = fetch(API + r + '/audio_files?chapter=' + sura + '&segments=true')
-        .then((res) => { if (!res.ok) throw new Error('http ' + res.status); return res.json(); })
-        .then((d) => {
-          const f = d.audio_files && d.audio_files[0]; if (!f) throw new Error('no audio');
-          const v = (f.verse_timings || []).map((t) => ({
-            a: +t.verse_key.split(':')[1], from: +t.timestamp_from, to: +t.timestamp_to,
-            seg: (t.segments || []).filter((x) => x.length >= 3).map((x) => [+x[0], +x[1], +x[2]])
-          })).sort((x, y) => x.a - y.a);
-          return { url: f.audio_url, v };
-        });
-      p.catch(() => cache.delete(key));
-      cache.set(key, p);
+  function load(sura) {
+    if (!cache.has(sura)) {
+      const p = fetch(api.base + 'data/nufais/' + String(sura).padStart(3, '0') + '.json')
+        .then((res) => { if (res.status === 404) return null; if (!res.ok) throw new Error('http ' + res.status); return res.json(); })
+        .then((d) => d && { url: d.url, v: d.v.map(([a, from, to, seg]) => ({ a, from, to, seg })) });
+      p.catch(() => cache.delete(sura));
+      cache.set(sura, p);
     }
-    return cache.get(key);
+    return cache.get(sura);
+  }
+  // the first sūrah from `sura` on that has a recording
+  async function findFrom(sura) {
+    for (let n = sura; n <= 114; n++) { const d = await load(n); if (d) return [n, d]; }
+    return [0, null];
   }
 
   const once = (ev) => new Promise((res, rej) => {
@@ -54,16 +44,18 @@ export function createListener(api, el) {
     return v[f];
   }
   function wordAt(vt, t) {
-    let w = 0;
+    let w = vt.seg.length ? vt.seg[0][0] : 0;
     for (const sg of vt.seg) { if (sg[1] <= t) w = sg[0]; else break; }
-    return Math.max(1, w);
+    return w;
   }
-  function mapWord(a, n) { const m = QMAP[s + ':' + a]; return m ? m[Math.min(n, m.length) - 1] : n - 1; }
 
   // follow the audio: called on every frame while visible, and on timeupdate when the screen is off
   function step() {
     if (!on || !info || switching) return;          // not while a sūrah is loading or seeking: it would flash āyah 1
     const t = audio.currentTime * 1000;
+    const last = info.v[info.v.length - 1];
+    if (t > last.to + 250 && !(rep > 1 && repLeft > 1)) { nextSurah(); return; }   // the sūrah is over: skip the rest of the prayer
+    if (t > last.to + 250) { repLeft--; audio.currentTime = last.from / 1000; return; }
     const vt = verseAt(t);
     if (vt.a !== curA) {                                   // a new āyah began: repeat the last one first?
       if (curA && vt.a === curA + 1 && repLeft > 1) {
@@ -72,20 +64,26 @@ export function createListener(api, el) {
       }
       curA = vt.a; repLeft = rep; api.ayah && api.ayah(s, curA);
     }
-    const w = mapWord(vt.a, wordAt(vt, t));
+    const w = wordAt(vt, t);
     const key = vt.a + ':' + w;
     if (key !== shownKey) { shownKey = key; api.word(s, vt.a, w); }
   }
   function loop() { cancelAnimationFrame(raf); const f = () => { step(); if (on && !paused) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
   audio.addEventListener('timeupdate', step);
 
-  audio.addEventListener('ended', async () => {
+  let moving = false;
+  async function nextSurah() {
+    if (moving || !on) return; moving = true;
+    try {
+      const [n] = await findFrom(s + 1);
+      if (!n) { stop(); api.toast('Ṣadaqa Allāhu al-ʿAẓīm'); return; }
+      await open(n, 1, gen);
+    } catch (e) { fail(e); } finally { moving = false; }
+  }
+  audio.addEventListener('ended', () => {
     if (!on) return;
-    if (rep > 1 && repLeft > 1 && info) {                  // the last āyah of the sūrah, repeated
-      const last = info.v[info.v.length - 1]; repLeft--; audio.currentTime = last.from / 1000; audio.play().catch(() => {}); return;
-    }
-    if (s >= 114) { stop(); api.toast('Ṣadaqa Allāhu al-ʿAẓīm'); return; }
-    try { await open(s + 1, 1, gen); } catch (e) { fail(e); }
+    if (rep > 1 && repLeft > 1 && info) { const last = info.v[info.v.length - 1]; repLeft--; audio.currentTime = last.from / 1000; audio.play().catch(() => {}); return; }
+    nextSurah();
   });
   audio.addEventListener('pause', () => { if (on && !audio.ended && !paused && !switching) { paused = true; api.state('paused'); } });
   audio.addEventListener('play', () => { if (on && paused) { paused = false; api.state('playing'); loop(); } });
@@ -96,28 +94,28 @@ export function createListener(api, el) {
     try {
       const d = await load(sura);
       if (g !== gen || !on) return;
+      if (!d) throw new Error('no recording');
       s = sura; info = d; curA = 0; shownKey = '';
       const vt = d.v.find((x) => x.a === a) || d.v[0];
       if (audio.src !== d.url) { audio.src = d.url; await once('loadedmetadata'); if (g !== gen || !on) return; }
-      audio.currentTime = Math.max(0, (a > 1 ? vt.from : 0) / 1000);
+      audio.currentTime = Math.max(0, (vt.from - 150) / 1000);   // straight to the āyah: no takbīr or al-Fātiḥah first
       audio.playbackRate = rate;
       await audio.play();
       paused = false; api.state('playing'); meta(); loop();
-      load(sura + 1 <= 114 ? sura + 1 : sura).catch(() => {});     // the next sūrah's timings, ready in time
+      if (sura < 114) load(sura + 1).catch(() => {});     // the next sūrah's timings, ready in time
     } finally { switching = false; }
   }
 
   function fail(e) {
     stop();
-    api.toast(navigator.onLine === false ? 'Listening needs a connection' : 'Could not play that reciter. Try again or choose another.', 3200);
+    api.toast(navigator.onLine === false ? 'Listening needs a connection' : 'Could not play the recording. Try again.', 3200);
     api.debug && api.debug('listen', String(e));
   }
 
   function meta() {
     if (!('mediaSession' in navigator)) return;
     try {
-      const r = RECITERS.find((x) => x[0] === rid);
-      navigator.mediaSession.metadata = new MediaMetadata({ title: api.surahName(s), artist: r ? r[1] : '', album: "Qur'an Reader",
+      navigator.mediaSession.metadata = new MediaMetadata({ title: api.surahName(s), artist: RECITER, album: "Qur'an Reader",
         artwork: [{ src: api.base + 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
       navigator.mediaSession.setActionHandler('play', () => resume());
       navigator.mediaSession.setActionHandler('pause', () => pause());
@@ -131,7 +129,14 @@ export function createListener(api, el) {
     gen++; on = true; paused = false;
     if (audio.paused && !audio.src) { audio.src = SILENT; audio.play().catch(() => {}); }   // unlock the element in the tap
     api.state('loading');
-    return open(sura, a, gen).catch((e) => { if (on) fail(e); });
+    const g = gen;
+    return load(sura).then(async (d) => {
+      if (d) return open(sura, a, g);
+      const [n] = await findFrom(sura + 1);
+      if (!n) throw new Error('none');
+      api.toast('No recording of ' + api.surahName(sura) + ' · starting ' + api.surahName(n), 2600);
+      return open(n, 1, g);
+    }).catch((e) => { if (on) fail(e); });
   }
   function pause() { if (!on) return; paused = true; audio.pause(); cancelAnimationFrame(raf); api.state('paused'); }
   function resume() { if (!on) return; paused = false; audio.play().then(() => { api.state('playing'); loop(); }).catch((e) => fail(e)); }
@@ -145,17 +150,15 @@ export function createListener(api, el) {
     const i = info.v.findIndex((x) => x.a === curA);
     const nx = info.v[i + d];
     if (nx) { repLeft = rep; curA = 0; audio.currentTime = nx.from / 1000; }
-    else if (d > 0 && s < 114) open(s + 1, 1, gen).catch(fail);
+    else if (d > 0) nextSurah();
   }
 
   return {
-    RECITERS, start, pause, resume, stop, skip,
+    RECITER, start, pause, resume, stop, skip,
     prepare(sura) { load(sura).catch(() => {}); },
     get on() { return on; }, get paused() { return paused; },
-    setReciter(id) { if (id === rid) return; rid = id; if (on) { const a = curA || 1; start(s, a); } },
     setRepeat(n) { rep = Math.max(1, n | 0); repLeft = rep; },
     setRate(r) { rate = r; audio.playbackRate = r; },
-    get reciter() { return rid; },
     _audio: audio
   };
 }

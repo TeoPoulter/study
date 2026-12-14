@@ -280,6 +280,9 @@ kbd { font: 600 12px ui-monospace, Menlo, monospace; border: 1px solid var(--lin
 .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
 .presets button { padding: 11px 0; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-weight: 650; }
 .presets button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.reciter-one { display: flex; flex-direction: column; gap: 3px; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); margin: 6px 0 4px; }
+.reciter-one b { font-size: 16px; color: var(--accent); }
+.reciter-one span { font-size: 13px; color: var(--muted); }
 .reciters { display: grid; gap: 6px; }
 .reciters button { text-align: left; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-weight: 600; font-size: 15px; }
 .reciters button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }
@@ -466,11 +469,11 @@ body.chrome-hidden #jbar { opacity: .5; }
     <p class="hint">Tap the text, or press Space, to pause and carry on. Speed is in lines per minute, so it stays the same pace at any text size.</p>
     </div>
     <div id="paneListen" class="hidden">
-      <div class="row"><div class="lbl">Reciter</div><div class="reciters" id="reciterList"></div></div>
+      <div class="reciter-one"><b>Ahmed al-Nufais</b><span>Prayer recordings from the WMC Hifdh page</span></div>
       <div class="row"><div class="lbl">Repeat each āyah</div><div class="seg" id="repSeg"><button data-v="1">Once</button><button data-v="3">3×</button><button data-v="5">5×</button><button data-v="10">10×</button></div></div>
       <div class="row"><div class="lbl">Speed</div><div class="seg" id="rateSeg"><button data-v="0.75">0.75×</button><button data-v="1">1×</button><button data-v="1.25">1.25×</button><button data-v="1.5">1.5×</button></div></div>
       <button class="bigstart" id="startListen">Play</button>
-      <p class="hint">Plays from the āyah at the top of the screen and carries on into the next sūrah, with each word lit up as it is recited. Tap the text or press Space to pause. Recitations and word timings from Quran.com; needs a connection.</p>
+      <p class="hint">Plays from the āyah at the top of the screen and carries on into the next sūrah, with each word lit up as he recites it. Tap the text or press Space to pause. Needs a connection.</p>
     </div>
   </div>
 </aside>
@@ -1656,8 +1659,6 @@ async function toggleFollow() {
 $('followBtn').addEventListener('click', toggleFollow);
 
 /* ---------- Listen: a reciter plays and each word lights up (listen.js) ---------- */
-const RECITERS = [[7, 'Mishary al-ʿAfasy'], [2, 'ʿAbd al-Bāsiṭ ʿAbd aṣ-Ṣamad'], [6, 'Maḥmūd Khalīl al-Ḥuṣarī'], [9, 'Muḥammad Ṣiddīq al-Minshāwī'],
-  [3, 'ʿAbd ar-Raḥmān as-Sudays'], [10, 'Saʿūd ash-Shuraym'], [4, 'Abū Bakr ash-Shāṭirī'], [5, 'Hānī ar-Rifāʿī'], [97, 'Yāsir ad-Dawsarī']];
 const SILENT = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAACAAAA/oAR0dHR0dHR0dHR0dHYmJiYmJiYmJiYmJifHx8fHx8fHx8fHx8fJaWlpaWlpaWlpaWlrGxsbGxsbGxsbGxsbHLy8vLy8vLy8vLy8vl5eXl5eXl5eXl5eXl////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQC1AAAAAAAAAP6yysejgAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==';
 let listener = null, listenLoading = null, listenAudio = null;
 const lapi = {
@@ -1677,12 +1678,11 @@ function getListener() {
     .catch((e) => { listenLoading = null; throw e; });
   return listenLoading;
 }
-function applyListenSettings() { if (!listener) return; listener.setRepeat(S.rep); listener.setRate(S.rate); listener.setReciter(S.reciter); }
+function applyListenSettings() { if (!listener) return; listener.setRepeat(S.rep); listener.setRate(S.rate); }
 function preparePlaySheet() {
   const listen = S.playMode === 'listen';
   $('paneScroll').classList.toggle('hidden', listen); $('paneListen').classList.toggle('hidden', !listen);
   $('playSeg').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === S.playMode)));
-  $('reciterList').innerHTML = RECITERS.map(([id, n]) => '<button data-id="' + id + '" aria-pressed="' + (id === S.reciter) + '">' + esc(n) + '</button>').join('');
   $('repSeg').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === S.rep)));
   $('rateSeg').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === S.rate)));
   const m = INDEX && INDEX.surahs[curS - 1];
@@ -1690,7 +1690,6 @@ function preparePlaySheet() {
   if (listen) getListener().then((L) => L.prepare(curS)).catch(() => {});
 }
 $('playSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-m]'); if (!b) return; S.playMode = b.dataset.m; saveSettings(); preparePlaySheet(); });
-$('reciterList').addEventListener('click', (e) => { const b = e.target.closest('button[data-id]'); if (!b) return; S.reciter = +b.dataset.id; saveSettings(); preparePlaySheet(); applyListenSettings(); });
 $('repSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; S.rep = +b.dataset.v; saveSettings(); preparePlaySheet(); applyListenSettings(); });
 $('rateSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; S.rate = +b.dataset.v; saveSettings(); preparePlaySheet(); applyListenSettings(); });
 $('startListen').addEventListener('click', () => {
