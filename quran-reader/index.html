@@ -369,6 +369,18 @@ body.chrome-hidden #jbar { opacity: .5; }
 .linkbtn { display: block; margin: 18px auto 4px; border: 0; background: none; color: var(--muted); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .linkbtn.armed { color: #e5484d; }
 .hidden { display: none !important; }
+/* hints while the text is hidden: ‹ next word, « rest of the āyah (Tarteel-style) */
+#hintGrp { display: none; }
+html[data-hide="on"] #hintGrp { display: flex; }
+#hintGrp button { width: 44px; height: 46px; color: var(--ink); cursor: pointer; }
+#hintGrp svg { width: 21px; height: 21px; }
+html[data-hide="on"] #hideBtn { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent); }
+@media (max-width: 640px) {
+  html[data-hide="on"] #scrollBtn { display: none; }                    /* room for the hint buttons */
+  html[data-hide="on"] #listenBtn .lb, html[data-hide="on"] #followBtn .lb { display: none; }
+  #hintGrp button { width: 40px; height: 42px; }
+}
+@media (max-width: 400px) { html[data-hide="on"] .dk { padding: 0 9px; } html[data-hide="on"] #hintGrp button { width: 36px; } }
 .tipbox { margin-top: 14px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 12%, transparent); font-size: 13.5px; line-height: 1.45; }
 .tipbox b { color: var(--ink); }
 /* hold an āyah (or right-click it, or tap its number): play it, play from it, copy it */
@@ -430,6 +442,10 @@ body.chrome-hidden #jbar { opacity: .5; }
   <button class="dk" id="hideBtn" title="Hide the text to recite from memory (H)" aria-label="Hide text" aria-pressed="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10.9 10.9 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
   <span id="missN" aria-label="mistakes"></span></button>
+  <span class="grp" id="hintGrp" role="group" aria-label="Hints">
+    <button id="hintWord" title="Show the next word (N)" aria-label="Show the next word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+    <button id="hintAyah" title="Show the rest of the āyah (Shift+N)" aria-label="Show the rest of the āyah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6l-6 6 6 6M18.5 6l-6 6 6 6"/></svg></button>
+  </span>
 </nav>
 
 <div id="ayMenu" role="menu" aria-label="Āyah"></div>
@@ -473,6 +489,7 @@ body.chrome-hidden #jbar { opacity: .5; }
       <div class="switch"><div>Tajweed colours</div><input type="checkbox" id="tajweed"></div>
       <div class="legend" id="legend"></div>
     </div>
+    <div class="row"><div class="switch"><div>Mark mistakes<small>With the text hidden, words Recite hears skipped or said wrongly turn red</small></div><input type="checkbox" id="marksTog"></div></div>
     <div class="row" id="pagesRow"><div class="switch"><div>Page dividers<small>Where each muṣḥaf page starts</small></div><input type="checkbox" id="pagesTog"></div></div>
     <div class="row"><div class="lbl">Microphone</div>
       <select id="micSel" class="sel" aria-label="Microphone"><option value="">Automatic (this device's own)</option></select>
@@ -547,7 +564,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-const DEFAULTS = { size: (Math.min(screen.width, innerWidth) < 600 ? 34 : 56), speed: 12, pages: true, hide: false, mic: '', tajweed: true, theme: 'dark', font: 'hafs', layout: 'flow', view: 'flow', psize: 0, reciter: 7, rep: 1, rate: 1, playMode: 'scroll', align: 'center', lh: 2.2, width: 100, numbers: true, continuous: true, autohide: true };
+const DEFAULTS = { size: (Math.min(screen.width, innerWidth) < 600 ? 34 : 56), speed: 12, pages: true, hide: false, mic: '', tajweed: true, marks: true, theme: 'dark', font: 'hafs', layout: 'flow', view: 'flow', psize: 0, reciter: 7, rep: 1, rate: 1, playMode: 'scroll', align: 'center', lh: 2.2, width: 100, numbers: true, continuous: true, autohide: true };
 const S = Object.assign({}, DEFAULTS, store.get('qr.settings.v2', {}));
 const saveSettings = () => store.set('qr.settings.v2', S);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -1173,6 +1190,12 @@ try { navigator.mediaDevices && navigator.mediaDevices.addEventListener('devicec
 $('sizeRange').addEventListener('input', (e) => setSize(+e.target.value));
 $('speedRange').addEventListener('input', (e) => setSpeed(+e.target.value));
 $('tajweed').addEventListener('change', (e) => setTajweed(e.target.checked));
+$('marksTog').checked = S.marks;
+$('marksTog').addEventListener('change', (e) => {
+  S.marks = e.target.checked; saveSettings();
+  if (!S.marks) { MISS.clear(); reader.querySelectorAll('.w.miss').forEach((el) => el.classList.remove('miss')); showMissCount(); }
+  toast(S.marks ? 'Mistakes will be marked in red' : 'Mistakes will not be marked', 1400);
+});
 $('pagesTog').addEventListener('change', async (e) => { S.pages = e.target.checked; saveSettings(); applyVars(); await rerender(); });
 $('themeSeg').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-v]'); if (!b) return;
@@ -1242,6 +1265,7 @@ addEventListener('keydown', (e) => {
   else if ((k === 'f' || k === 'F') && canFS) toggleFS();
   else if (k === 'l' || k === 'L') toggleFollow();
   else if (k === 'h' || k === 'H') setHide(!S.hide);
+  else if ((k === 'n' || k === 'N') && S.hide) { if (e.shiftKey) hintAyah(); else hintWord(); }
   else if (k === 'p' || k === 'P') setView(S.view === 'page' ? 'flow' : 'page');
   else if (k === 's' || k === 'S') { e.preventDefault(); openSheet($('surahSheet')); setTimeout(() => $('search').focus(), 320); }
   else showChrome();
@@ -1518,7 +1542,7 @@ const PEEK = new Set();
 const MISS = new Set();                // words Recite heard skipped or said wrongly (shown in red)
 function showMissCount() { $('missN').textContent = MISS.size ? String(MISS.size) : ''; $('hideBtn').title = MISS.size ? MISS.size + (MISS.size === 1 ? ' mistake' : ' mistakes') + ' · hidden text (H)' : 'Hide the text to recite from memory (H)'; }
 function mistake(s, a, w) {
-  if (!S.hide || !CUM || !a) return;
+  if (!S.hide || !S.marks || !CUM || !a) return;
   const g = CUM[s][a] + w; if (MISS.has(g)) return;
   MISS.add(g); markG(g, 'miss'); markG(g, 'shown'); showMissCount();
 }
@@ -1555,14 +1579,46 @@ function applyHidden() {               // after the page is rebuilt
 }
 function setHide(on) {
   S.hide = !!on; saveSettings();
-  REVEAL.length = 0; PEEK.clear(); MISS.clear(); showMissCount();
+  REVEAL.length = 0; PEEK.clear(); MISS.clear(); showMissCount(); lastHint = -1;
   reader.querySelectorAll('.w.shown, .w.peek, .w.miss').forEach((el) => el.classList.remove('shown', 'peek', 'miss'));
   root.dataset.hide = S.hide ? 'on' : 'off';
   $('hideBtn').setAttribute('aria-pressed', String(S.hide));
-  toast(S.hide ? 'Text hidden · recite and it appears · mistakes show in red' : 'Text shown', S.hide ? 2600 : 1000);
+  toast(S.hide ? 'Text hidden · recite and it appears' + (S.marks ? ' · mistakes show in red' : '') + ' · ‹ next word, « next āyah' : 'Text shown', S.hide ? 3000 : 1000);
   if (S.hide && !(follower && follower.on)) toggleFollow();
 }
 $('hideBtn').addEventListener('click', () => setHide(!S.hide));
+// hints: the next hidden word after where you are (Recite's place, else the last word shown, else the āyah at the top)
+let lastHint = -1;
+function isOpen(g) { return PEEK.has(g) || MISS.has(g) || REVEAL.some(([f, t]) => g >= f && g <= t); }
+function nextHidden() {
+  if (!CUM) return null;
+  const total = JST[30];
+  let base = -1;
+  const fp = follower && follower.on && follower._state().place;
+  if (fp) base = CUM[fp[0]][fp[1]] + fp[2] - 1;          // Recite's place is the word being said (maybe not shown yet)
+  else {
+    const lastR = REVEAL.length ? REVEAL[REVEAL.length - 1][1] : -1;
+    base = Math.max(lastR, lastHint);
+    const vr = api.visibleRange();                     // not near what is on screen: start at the āyah at the top
+    if (vr) { const lo = CUM[vr[0][0]][vr[0][1]], hi = CUM[vr[1][0]][vr[1][1]] + INDEX.wc[vr[1][0] - 1][vr[1][1] - 1]; if (base < lo - 1 || base > hi) base = lo - 1; }
+  }
+  for (let g = Math.max(0, base + 1); g < Math.min(total, base + 4000); g++) if (!isOpen(g)) return g;
+  return null;
+}
+function hintUpTo(g0, g1) {
+  for (let g = g0; g <= g1; g++) if (!isOpen(g)) { PEEK.add(g); markG(g, 'peek'); }
+  lastHint = g1;
+  const [s, a, w] = gPlace(g1); const el = findWord(s, a, w);
+  if (el) { const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 110) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+}
+function hintWord() { const g = nextHidden(); if (g == null) return; hintUpTo(g, g); }
+function hintAyah() {
+  const g = nextHidden(); if (g == null) return;
+  const [s, a] = gPlace(g);
+  hintUpTo(g, CUM[s][a] + INDEX.wc[s - 1][a - 1] - 1);
+}
+$('hintWord').addEventListener('click', hintWord);
+$('hintAyah').addEventListener('click', hintAyah);
 
 /* ---------- follow my recitation ---------- */
 let follower = null, followLoading = null, followState = 'off';
@@ -1817,10 +1873,10 @@ function finishAyah() {
   if (D.a >= n) {
     const sm = D.sMiss;
     endDrill();
-    toast(nm + ' done · ' + (sm ? sm + (sm === 1 ? ' mistake' : ' mistakes') : 'no mistakes'), 3500);
+    toast(nm + ' done' + (S.marks ? ' · ' + (sm ? sm + (sm === 1 ? ' mistake' : ' mistakes') : 'no mistakes') : ''), 3500);
     return;
   }
-  toast(m ? m + (m === 1 ? ' mistake' : ' mistakes') + ' in ' + D.s + ':' + D.a : '\u2713 ' + D.s + ':' + D.a, 1100);
+  toast(m && S.marks ? m + (m === 1 ? ' mistake' : ' mistakes') + ' in ' + D.s + ':' + D.a : '\u2713 ' + D.s + ':' + D.a, 1100);
   setTimeout(() => {
     if (!D.on || D.phase !== 'done') return;
     D.a++; D.phase = 'listen'; root.dataset.drill = 'listen';
