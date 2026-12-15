@@ -13,14 +13,15 @@ export function createListener(api, el) {
   audio.preload = 'auto';
   audio.setAttribute('playsinline', '');
   let s = 0, info = null, on = false, paused = false, raf = 0, floorA = 0;   // floorA: the āyah playback was started on
-  let rep = 1, repLeft = 1, curA = 0, shownKey = '', rate = 1, gen = 0, onlyA = 0;   // onlyA: play just this āyah, then stop
+  let rep = 1, repLeft = 1, curA = 0, shownKey = '', rate = 1, gen = 0, onlyA = 0;
+  let seekTo = null;   // where playback must be: a phone can ignore the first seek and start at 0 (al-Fātiḥah), so check and stay muted until it is there
   const cache = new Map();
 
   function load(sura) {
     if (!cache.has(sura)) {
       const p = fetch(api.base + 'data/nufais/' + String(sura).padStart(3, '0') + '.json')
         .then((res) => { if (res.status === 404) return null; if (!res.ok) throw new Error('http ' + res.status); return res.json(); })
-        .then((d) => d && { url: d.url, v: d.v.map(([a, from, to, seg]) => ({ a, from, to, seg })) });
+        .then((d) => d && { url: d.url, v: d.v.map(([a, from, to, seg]) => ({ a, from, to, seg })), end: d.end || 0, skip: d.skip || [] });   // end: where the sūrah stops (before the takbīr); skip: prayer audio inside it
       p.catch(() => cache.delete(sura));
       cache.set(sura, p);
     }
@@ -53,6 +54,11 @@ export function createListener(api, el) {
   function step() {
     if (!on || !info || switching) return;          // not while a sūrah is loading or seeking: it would flash āyah 1
     const t = audio.currentTime * 1000;
+    if (seekTo != null) {
+      if (t >= seekTo - 300 && t < seekTo + 4000) { seekTo = null; audio.muted = false; }
+      else { audio.currentTime = seekTo / 1000; return; }
+    }
+    for (const [a, b] of info.skip) if (t >= a && t < b) { audio.currentTime = b / 1000; return; }   // prayer audio between āyāt
     if (onlyA && curA === onlyA) {                    // one āyah only: repeat it if asked, then stop just after its last word
       const cv = info.v.find((x) => x.a === onlyA);
       const end = cv ? (cv.seg.length ? cv.seg[cv.seg.length - 1][2] : cv.to) + 120 : 0;
@@ -62,9 +68,9 @@ export function createListener(api, el) {
       }
       if (verseAt(t).a !== onlyA && t >= cv.from) return;   // the next āyah's first moment: keep this one lit until the stop
     }
-    const last = info.v[info.v.length - 1];
-    if (t > last.to + 250 && !(rep > 1 && repLeft > 1)) { nextSurah(); return; }   // the sūrah is over: skip the rest of the prayer
-    if (t > last.to + 250) { repLeft--; audio.currentTime = last.from / 1000; return; }
+    const last = info.v[info.v.length - 1], endT = info.end || last.to + 250;
+    if (t > endT && !(rep > 1 && repLeft > 1)) { nextSurah(); return; }   // the sūrah is over: none of the prayer after it
+    if (t > endT) { repLeft--; audio.currentTime = last.from / 1000; return; }
     let vt = verseAt(t);
     if (floorA) { if (vt.a < floorA) vt = info.v.find((x) => x.a === floorA) || vt; else floorA = 0; }   // the lead-in before the chosen āyah
     if (vt.a !== curA) {                                   // a new āyah began: repeat the last one first?
@@ -109,8 +115,13 @@ export function createListener(api, el) {
       s = sura; info = d; curA = 0; shownKey = '';
       const vt = d.v.find((x) => x.a === a) || d.v[0];
       floorA = vt.a;
-      if (audio.src !== d.url) { audio.src = d.url; await once('loadedmetadata'); if (g !== gen || !on) return; }
-      audio.currentTime = Math.max(0, (vt.from - 150) / 1000);   // straight to the āyah: no takbīr or al-Fātiḥah first
+      const target = Math.max(0, vt.from - 150);              // straight to the āyah: nothing of the prayer before it
+      if (audio.src !== d.url) {
+        audio.muted = true;                                    // silent until we are really at the āyah
+        audio.src = d.url; await once('loadedmetadata'); if (g !== gen || !on) return;
+      }
+      seekTo = target;
+      audio.currentTime = target / 1000;
       audio.playbackRate = rate;
       await audio.play();
       paused = false; api.state('playing'); meta(); loop();
@@ -156,6 +167,7 @@ export function createListener(api, el) {
   function stop() {
     gen++; on = false; paused = false; cancelAnimationFrame(raf);
     try { audio.pause(); } catch (e) {}
+    seekTo = null; audio.muted = false;
     curA = 0; shownKey = ''; api.state('off');
   }
   function skip(d) {
