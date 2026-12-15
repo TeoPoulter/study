@@ -220,3 +220,11 @@ Branch `quran-reader-nufais-sharper`. Words the base Qur'an Whisper model (tarte
 - How it was chosen (owner's workspace, fa/): the large model alone times words less precisely than the base model (median 0.10–0.33 s vs 0.04 s on Quran.com references), so it is used only for gaps. Check on al-Nufais's own audio (hide 30% of the base model's words, 4 seeds, fill them, compare with the base times): letter count median 0.28 s / 80% 1.08 s / 220 words over 1 s; large model median 0.16 s / 0.66 s / 131 over 1 s, better on 14 of 17 sūrahs. 99, 106 and 111 were worse and stay as they were.
 - Tried and not used: CTC forced alignment with HamzaSidhu786/wav2vec2-base-word-by-word-quran-asr (own Viterbi in fa/fa.py, no torchaudio). Very good on studio murattal (gap median ~0.12 s) but no better than letter count on al-Nufais's masjid recordings, so not shipped.
 - Checks: every file keeps the same āyāt and word counts and strictly ordered times; Listen on 105 and 91 locally moves forward only.
+
+## Mistake marking switch; ‹ next word and « next āyah hints, 15 December 2026
+
+Branch `quran-reader-hints`. From Teo's Tarteel screenshot.
+- Aa sheet: "Mark mistakes" switch (S.marks, default on, saved). Off clears the red marks and stops new ones; the hidden-text toast and the Listen-then-recite summaries leave out mistakes when it is off.
+- With the text hidden, two buttons beside the eye (#hintGrp): ‹ shows the next hidden word, « shows the rest of that āyah (or the whole next āyah when the current one is complete). Keys: N and Shift+N. Hinted words use the brown "peek" style, so help stands out from what was recited. The next word is counted from Recite's place when Recite is on, otherwise from the last word shown or hinted, and from the āyah at the top of the screen when those are not on screen. The eye gets a teal ring while the text is hidden.
+- Phones: with the text hidden, Auto-scroll is hidden and Listen and Recite show only icons; at 400 px and below the dock buttons are a little narrower. Checked fit at 375, 390 and 1440 px in hidden, hidden + Recite and hidden + Listen (with ■) states, Chromium and WebKit.
+- Checks: build/hint_test.py (‹ twice, « twice, N, Shift+N on 67:1–4; with Recite having heard four words of 67:5, ‹ shows the fifth; switch off clears and blocks marks and is saved), e2e_v2 Chromium + WebKit, drill_test, miss_test.
