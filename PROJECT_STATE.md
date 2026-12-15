@@ -202,3 +202,14 @@ Branch `quran-reader-listen-button`. Teo could not find Listen (it was a tab ins
 - Tests updated for the new button: listen_live.py, listen_test2.py, nufais_test.py, sweep.py (now also opens the Listen sheet).
 Regression: e2e_v2 Chromium + WebKit, aymenu_test, UI sweep.
 Next step: Teo to try Listen and the āyah hold on his iPhone.
+
+## Listen, then recite (hifẓ loop), 15 December 2026
+
+Branch `quran-reader-hifz-loop`. al-Nufais recites an āyah (words light up as he says them), the āyah hides again, Recite listens while Teo recites it from memory (words appear as heard, mistakes in red), then the next āyah. At the end of the sūrah: a toast with the number of mistakes.
+- Start: Listen sheet → "Listen, then recite" (from the āyah at the top), or the āyah menu → "Listen, then recite".
+- Turns hidden text on without starting Recite; the dock shows Pause during his turn and "Again" (hear it once more) during yours; ■ ends the test; the Recite button or L also ends it. On phones the Auto-scroll button is hidden during a test.
+- An āyah counts as done when Recite reaches its last word, or after 2.2 s of quiet once the second-to-last word was heard, or when Recite is already in the next āyah. The microphone is closed while he recites (so the phone plays through the speaker) and opened again for your turn.
+- follow.js: start({at: {s, a}}) starts from a given āyah; a stop while the microphone is still opening no longer shows "Could not start the microphone".
+- Known limit: a mistake on the last one or two words of an āyah may not be marked, because Recite stops at the end of the āyah before it can confirm them.
+- Checks: build/drill_test.py (Chromium phone, fake microphone, recognised text fed in): 112:1 listen → hidden → recited → ✓ → 112:2 → Again → listen again → recite → 112:3, 112:4 → "Al-Ikhlas done · no mistakes"; dock fits at 375/390/1440 in both test states (Chromium + WebKit); e2e_v2 Chromium + WebKit; aymenu_test.
+Not yet tried on Teo's iPhone with his voice.
