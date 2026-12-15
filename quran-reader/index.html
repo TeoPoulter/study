@@ -123,7 +123,8 @@ html[data-follow="on"] .ayah { transition: background-color .4s; }
 .lb-short { display: none; }
 @media (max-width: 640px) { .dk { height: 46px; padding: 0 10px; font-size: 14px; gap: 5px; } .dk svg { width: 19px; height: 19px; } .lb-long { display: none; } .lb-short { display: inline; } html[data-playing="on"] #scrollBtn .lb { display: none; }
   /* while one of them runs, the others show only their icon so the bar fits */
-  html[data-playing="on"] #listenBtn { display: none; }                 /* back as soon as auto-scroll pauses */
+  html[data-playing="on"] #listenBtn { display: none; }
+  html[data-drill] #scrollBtn { display: none; }                         /* not needed while testing yourself */                 /* back as soon as auto-scroll pauses */
   html[data-playing="on"] #followBtn .lb,
   html[data-listen="playing"] #scrollBtn .lb, html[data-listen="paused"] #scrollBtn .lb, html[data-listen="loading"] #scrollBtn .lb,
   html[data-listen="playing"] #followBtn .lb, html[data-listen="paused"] #followBtn .lb, html[data-listen="loading"] #followBtn .lb { display: none; } }
@@ -304,6 +305,10 @@ kbd { font: 600 12px ui-monospace, Menlo, monospace; border: 1px solid var(--lin
 .reciters button { text-align: left; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-weight: 600; font-size: 15px; }
 .reciters button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }
 #listenStop, #listenBtn .ico-pause { display: none; }
+html[data-drill] #listenStop { display: flex; }
+html[data-drill="recite"] #listenBtn { box-shadow: inset 0 0 0 2px var(--accent); }
+.bigstart.alt { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 30%, transparent); margin-top: 10px; }
+.bigstart.alt small { display: block; font-weight: 500; font-size: 12.5px; color: var(--muted); margin-top: 3px; }
 html[data-listen="playing"] #listenBtn, html[data-listen="loading"] #listenBtn { background: color-mix(in srgb, var(--accent) 82%, transparent); color: var(--accent-ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 16px color-mix(in srgb, var(--accent) 35%, transparent); }
 html[data-listen="playing"] #listenBtn .ico-play, html[data-listen="loading"] #listenBtn .ico-play { display: none; }
 html[data-listen="playing"] #listenBtn .ico-pause, html[data-listen="loading"] #listenBtn .ico-pause { display: block; }
@@ -516,6 +521,7 @@ body.chrome-hidden #jbar { opacity: .5; }
       <div class="row"><div class="lbl">Repeat each āyah</div><div class="seg" id="repSeg"><button data-v="1">Once</button><button data-v="3">3×</button><button data-v="5">5×</button><button data-v="10">10×</button></div></div>
       <div class="row"><div class="lbl">Speed</div><div class="seg" id="rateSeg"><button data-v="0.75">0.75×</button><button data-v="1">1×</button><button data-v="1.25">1.25×</button><button data-v="1.5">1.5×</button></div></div>
       <button class="bigstart" id="startListen"><svg viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px;vertical-align:-3px;margin-right:8px"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span id="startListenLbl">Play</span></button>
+      <button class="bigstart alt" id="startDrill">Listen, then recite<small>He recites an āyah, the text hides, you recite it back. Mistakes show in red.</small></button>
       <div class="tipbox"><b>Just one āyah?</b> Hold it on your phone, right-click it on a Mac, or tap its number.</div>
       <p class="hint">Plays from the āyah at the top of the screen and carries on into the next sūrah, with each word lit up as he recites it. Tap the text or press Space to pause. Needs a connection.</p>
     </div>
@@ -1146,6 +1152,7 @@ function go(s, a) { pause(); closeSheets(); openAt(s, a, true); }
 /* ---------- wire controls ---------- */
 $('scrollBtn').addEventListener('click', () => { if (playing) pause(); else openSheet($('scrollSheet')); });
 $('listenBtn').addEventListener('click', () => {
+  if (D.on && D.phase === 'recite') { hearAgain(); return; }
   if (listener && listener.on) { if (listener.paused) listener.resume(); else listener.pause(); return; }
   openSheet($('listenSheet'));
 });
@@ -1669,7 +1676,8 @@ function setFollow(state, info) {
   $('followBtn').title = on ? 'Stop reciting (L)' : 'Recite (L)';
 }
 const api = {
-  base: BASE, toast, showWord, clearWord, setFollow, reveal, mistake,
+  base: BASE, toast, showWord, clearWord, setFollow, mistake,
+  reveal: (s, a, w) => { reveal(s, a, w); drillHeard(s, a, w); },
   micId: () => S.mic || '',
   micChanged: (label, id) => { curMic = { label, id }; fillMics(); },
   modelReady: () => store.set('qr.recite.used', true),
@@ -1697,6 +1705,7 @@ async function fillMics() {
   $('micNote').textContent = !named.length ? 'Start Recite once to see your microphones here.' : curMic && follower && follower.on ? 'In use: ' + curMic.label : 'Used by Recite. Automatic avoids an iPhone microphone offered over Continuity.';
 }
 async function toggleFollow() {
+  if (D.on) { endDrill(); if (listener && listener.on) listener.stop(); return; }
   if (!follower) {
     if (!followLoading) followLoading = import(BASE + 'follow.js').then((m) => { follower = m.createFollower(api); });
     try { await followLoading; } catch (e) { followLoading = null; toast('Could not start following. Check the connection.', 3000); return; }
@@ -1714,7 +1723,7 @@ const lapi = {
   word: (s, a, w) => { reveal(s, a, w); showWord(s, a, w); },
   state: (st) => {
     root.dataset.listen = st;
-    if (st === 'off') { $('listenLbl').textContent = 'Listen'; releaseWake(); if (!(follower && follower.on)) clearWord(); scheduleHide(); return; }
+    if (st === 'off') { $('listenLbl').textContent = 'Listen'; releaseWake(); if (!(follower && follower.on)) clearWord(); scheduleHide(); if (D.on && D.phase === 'listen') setTimeout(beginRecite, 250); return; }
     $('listenLbl').textContent = st === 'loading' ? 'Loading' : st === 'paused' ? 'Carry on' : 'Pause';
     if (st === 'playing') { requestWake(); scheduleHide(); } else { releaseWake(); showChrome(); }
   },
@@ -1747,12 +1756,99 @@ function listenFrom(s, a, only) {
   getListener().then((L) => L.start(s, a, opts)).catch(() => { lapi.state('off'); toast('Could not start listening. Check the connection.', 3000); });
 }
 $('startListen').addEventListener('click', () => listenFrom(curS, curA, false));
+$('startDrill').addEventListener('click', () => startDrill(curS, curA));
+
+/* ---------- listen, then recite (hifẓ): al-Nufais recites an āyah, the text hides, you recite it back ---------- */
+const D = { on: false, s: 0, a: 0, phase: '', maxW: -1, lastProg: 0, timer: 0, miss0: 0, sMiss: 0 };
+function ayahRange(s, a) { const g0 = CUM[s][a]; return [g0, g0 + INDEX.wc[s - 1][a - 1] - 1]; }
+function missIn(s, a) { const [g0, g1] = ayahRange(s, a); let n = 0; MISS.forEach((g) => { if (g >= g0 && g <= g1) n++; }); return n; }
+function hideAyah(s, a) {                // hide an āyah again so it can be recited from memory
+  const [g0, g1] = ayahRange(s, a);
+  const keep = [];
+  for (const [f, t] of REVEAL) { if (t < g0 || f > g1) keep.push([f, t]); else { if (f < g0) keep.push([f, g0 - 1]); if (t > g1) keep.push([g1 + 1, t]); } }
+  REVEAL.length = 0; keep.forEach((r) => REVEAL.push(r));
+  for (let g = g0; g <= g1; g++) { MISS.delete(g); PEEK.delete(g); }
+  reader.querySelectorAll('.ayah[data-s="' + s + '"][data-a="' + a + '"] .w').forEach((el) => el.classList.remove('shown', 'miss', 'peek'));
+  showMissCount(); clearWord();
+}
+function showAyah(s, a) { const [g0, g1] = ayahRange(s, a); REVEAL.push([g0, g1]); for (let g = g0; g <= g1; g++) markG(g, 'shown'); }
+function drillLabel() { $('listenLbl').textContent = D.phase === 'recite' ? 'Again' : $('listenLbl').textContent; }
+function startDrill(s, a) {              // runs inside the tap, so the sound may start
+  if (NO_NUFAIS.has(s)) { toast('No al-Nufais recording of ' + INDEX.surahs[s - 1].en, 2400); return; }
+  if (D.on) endDrill(true);
+  if (!S.hide) {                         // hidden text without starting Recite yet
+    S.hide = true; saveSettings(); REVEAL.length = 0; PEEK.clear(); MISS.clear(); showMissCount();
+    root.dataset.hide = 'on'; $('hideBtn').setAttribute('aria-pressed', 'true');
+  }
+  Object.assign(D, { on: true, s, a, phase: 'listen', sMiss: 0 });
+  root.dataset.drill = 'listen';
+  hideAyah(s, a);
+  listenFrom(s, a, true);
+}
+async function beginRecite() {
+  if (!D.on || D.phase !== 'listen') return;
+  D.phase = 'recite'; root.dataset.drill = 'recite'; D.maxW = -1; D.lastProg = Date.now();
+  hideAyah(D.s, D.a);
+  $('listenLbl').textContent = 'Again';
+  toast('Your turn · ' + INDEX.surahs[D.s - 1].en + ' ' + D.s + ':' + D.a, 1600);
+  if (!follower) { followLoading = followLoading || import(BASE + 'follow.js').then((m) => { follower = m.createFollower(api); }); await followLoading; }
+  if (!D.on || D.phase !== 'recite') return;
+  if (!follower.on) await follower.start({ at: { s: D.s, a: D.a } });
+  if (!follower.on) { endDrill(); return; }                   // microphone refused: follower already said why
+  clearInterval(D.timer);
+  D.timer = setInterval(() => {          // said the last word but the model missed it: finish after a quiet moment
+    if (D.phase === 'recite' && D.maxW >= INDEX.wc[D.s - 1][D.a - 1] - 2 && Date.now() - D.lastProg > 2200) finishAyah();
+  }, 300);
+}
+function drillHeard(s, a, w) {
+  if (!D.on || D.phase !== 'recite') return;
+  if (s === D.s && a === D.a) {
+    if (w > D.maxW) { D.maxW = w; D.lastProg = Date.now(); }
+    if (w >= INDEX.wc[s - 1][a - 1] - 1) finishAyah();
+  } else if (s > D.s || (s === D.s && a > D.a)) finishAyah();   // already on to the next one
+}
+function finishAyah() {
+  if (D.phase !== 'recite') return;
+  D.phase = 'done'; clearInterval(D.timer);
+  if (follower && follower.on) follower.stop();
+  const m = missIn(D.s, D.a); D.sMiss += m;
+  showAyah(D.s, D.a);
+  const n = INDEX.wc[D.s - 1].length, nm = INDEX.surahs[D.s - 1].en;
+  if (D.a >= n) {
+    const sm = D.sMiss;
+    endDrill();
+    toast(nm + ' done · ' + (sm ? sm + (sm === 1 ? ' mistake' : ' mistakes') : 'no mistakes'), 3500);
+    return;
+  }
+  toast(m ? m + (m === 1 ? ' mistake' : ' mistakes') + ' in ' + D.s + ':' + D.a : '\u2713 ' + D.s + ':' + D.a, 1100);
+  setTimeout(() => {
+    if (!D.on || D.phase !== 'done') return;
+    D.a++; D.phase = 'listen'; root.dataset.drill = 'listen';
+    hideAyah(D.s, D.a);
+    listenFrom(D.s, D.a, true);
+  }, 1200);
+}
+function hearAgain() {                   // in your turn: hear the āyah once more
+  clearInterval(D.timer);
+  if (follower && follower.on) follower.stop();
+  D.phase = 'listen'; root.dataset.drill = 'listen';
+  hideAyah(D.s, D.a);
+  listenFrom(D.s, D.a, true);
+}
+function endDrill(quiet) {
+  if (!D.on) return;
+  D.on = false; D.phase = ''; clearInterval(D.timer);
+  delete root.dataset.drill;
+  if (follower && follower.on) follower.stop();
+  $('listenLbl').textContent = 'Listen';
+}
 
 /* ---------- āyah menu: hold an āyah (right-click on a Mac, or tap its number) ---------- */
 const NO_NUFAIS = new Set([96, 97]);                   // sūrahs with no recording on the WMC Hifdh page
 const IC = {
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
   on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h12M13 6l6 6-6 6"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
   copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>'
 };
 let ayPick = null, ayOpenedAt = 0, heldAt = 0, holdTimer = 0, holdAt = null;
@@ -1769,7 +1865,8 @@ function openAyMenu(s, a, x, y) {
   menu.innerHTML = '<h4>' + esc(m.en) + ' · ' + s + ':' + a + '</h4>' +
     (NO_NUFAIS.has(s) ? '<div class="none">No al-Nufais recording of this sūrah</div>' :
       '<button class="primary" data-act="one" role="menuitem"><span class="ic">' + IC.play + '</span><span>Play āyah<small>Ahmed al-Nufais' + reps + '</small></span></button>' +
-      '<button data-act="from" role="menuitem"><span class="ic">' + IC.on + '</span><span>Play from here<small>Carries on to the end</small></span></button>') +
+      '<button data-act="from" role="menuitem"><span class="ic">' + IC.on + '</span><span>Play from here<small>Carries on to the end</small></span></button>' +
+      '<button data-act="drill" role="menuitem"><span class="ic">' + IC.mic + '</span><span>Listen, then recite<small>Test yourself from this āyah</small></span></button>') +
     '<button data-act="copy" role="menuitem"><span class="ic">' + IC.copy + '</span><span>Copy āyah</span></button>';
   menu.classList.remove('show');
   menu.style.left = '0px'; menu.style.top = '0px';
@@ -1792,6 +1889,7 @@ $('ayMenu').addEventListener('click', async (e) => {
   const { s, a } = ayPick, act = b.dataset.act;
   closeAyMenu();
   if (act === 'one' || act === 'from') { listenFrom(s, a, act === 'one'); return; }
+  if (act === 'drill') { startDrill(s, a); return; }
   try {
     const d = await getSurah(s);
     const text = d.a[a - 1][0] + ' \uFD3F' + arNum(a) + '\uFD3E\n' + INDEX.surahs[s - 1].en + ' ' + s + ':' + a;
@@ -1823,7 +1921,7 @@ document.addEventListener('pointerdown', (e) => { if (ayPick && !e.target.closes
 addEventListener('wheel', () => { if (ayPick && Date.now() - ayOpenedAt > 250) closeAyMenu(); }, { passive: true });
 addEventListener('touchmove', (e) => { if (ayPick && !e.target.closest('#ayMenu')) closeAyMenu(); }, { passive: true });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && ayPick) { closeAyMenu(); e.stopPropagation(); } }, true);
-$('listenStop').addEventListener('click', () => { if (listener) listener.stop(); });
+$('listenStop').addEventListener('click', () => { if (D.on) endDrill(); if (listener) listener.stop(); });
 window.__qr = { api, follower: () => follower, toggleFollow, listener: () => listener,
   async startTest() { if (!follower) { followLoading = followLoading || import(BASE + 'follow.js').then((m) => { follower = m.createFollower(api); }); await followLoading; } await follower.start({ noMic: true }); } };
 

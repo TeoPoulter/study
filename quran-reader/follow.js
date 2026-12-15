@@ -449,9 +449,11 @@ export function createFollower(api) {
   let ixP = null;
 
   async function openMic() {
-    mic = new Mic(onChunk, micLost);
-    await mic.start(api.micId && api.micId());
-    api.micChanged && api.micChanged(mic.label, mic.deviceId);
+    const m = new Mic(onChunk, micLost);
+    mic = m;
+    await m.start(api.micId && api.micId());
+    if (mic !== m) { m.stop(); return; }                  // stopped while the microphone was opening
+    api.micChanged && api.micChanged(m.label, m.deviceId);
   }
   async function micLost() {
     if (!on) return;
@@ -468,13 +470,14 @@ export function createFollower(api) {
     try {
       if (!(opts && opts.noMic)) await openMic();           // noMic: tests feed audio themselves
     } catch (e) {
+      if (!on) return;                                     // stopped meanwhile: nothing to report
       on = false; mic = null;
       api.setFollow('off');
       api.toast(e && e.name === 'NotAllowedError' ? 'Microphone access was not allowed' : e && e.name === 'TimeoutError' ? 'The microphone did not respond. Choose another in Aa → Microphone.' : 'Could not start the microphone', 3500);
       return;
     }
     if (!ready) api.setFollow('loading', null);
-    const here = api.currentPlace();
+    const here = opts && opts.at ? opts.at : api.currentPlace();   // at: start from a given āyah (listen-then-recite)
     try { await modelP; } catch (e) { api.toast('Could not load the word list. Check the connection.', 3000); stop(); return; }
     if (!on) return;
     if (here) { const p = ix.at(here.s, here.a, 0); if (p != null) pos = p; }
