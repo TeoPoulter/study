@@ -369,6 +369,17 @@ body.chrome-hidden #jbar { opacity: .5; }
 .linkbtn { display: block; margin: 18px auto 4px; border: 0; background: none; color: var(--muted); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .linkbtn.armed { color: #e5484d; }
 .hidden { display: none !important; }
+/* Saved: bookmarks and weak spots */
+.svh { margin: 14px 4px 4px; font-size: 15px; }
+.svh small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.svl li { display: flex; align-items: center; gap: 4px; }
+.svl li > button.go { flex: 1; min-width: 0; }
+.svl .nm small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.svl .snip { font-family: "QR Hafs", serif; direction: rtl; font-size: 19px; line-height: 1.6; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.svl .act { width: 40px; height: 40px; flex: none; border: 0; border-radius: 12px; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.svl .act:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
+.svl .act svg { width: 18px; height: 18px; }
+.svl .empty { color: var(--muted); font-size: 13px; padding: 8px 6px 4px; }
 /* hints while the text is hidden: ‹ next word, « rest of the āyah (Tarteel-style) */
 #hintGrp { display: none; }
 html[data-hide="on"] #hintGrp { display: flex; }
@@ -454,7 +465,7 @@ html[data-hide="on"] #hideBtn { box-shadow: inset 0 0 0 1.5px color-mix(in srgb,
 
 <aside class="sheet" id="surahSheet" aria-label="Choose sūrah">
   <header><h2>Go to</h2><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-  <div class="tabs seg" style="margin:0 16px 8px"><button id="tabSurah" aria-pressed="true">Sūrah</button><button id="tabJuz" aria-pressed="false">Juzʾ</button></div>
+  <div class="tabs seg" style="margin:0 16px 8px"><button id="tabSurah" aria-pressed="true">Sūrah</button><button id="tabJuz" aria-pressed="false">Juzʾ</button><button id="tabSaved" aria-pressed="false">Saved</button></div>
   <div class="body">
     <div id="paneSurah">
       <div class="stick">
@@ -473,6 +484,12 @@ html[data-hide="on"] #hideBtn { box-shadow: inset 0 0 0 1.5px color-mix(in srgb,
       <div class="jdetail" id="jDetail"></div>
       <div class="juzgrid" id="juzGrid"></div>
       <button class="linkbtn" id="khReset">Start a new khatm</button>
+    </div>
+    <div id="paneSaved" class="hidden">
+      <h3 class="svh">Bookmarks</h3>
+      <ul class="list svl" id="bmList"></ul>
+      <h3 class="svh">Weak spots<small>Words you got wrong or needed shown while reciting from memory</small></h3>
+      <ul class="list svl" id="weakList"></ul>
     </div>
   </div>
 </aside>
@@ -1162,8 +1179,65 @@ function gotoTyped() {
 }
 $('gotoBtn').addEventListener('click', gotoTyped);
 $('gotoAyah').addEventListener('keydown', (e) => { if (e.key === 'Enter') gotoTyped(); });
-$('tabSurah').onclick = () => { $('tabSurah').setAttribute('aria-pressed', 'true'); $('tabJuz').setAttribute('aria-pressed', 'false'); $('paneSurah').classList.remove('hidden'); $('paneJuz').classList.add('hidden'); };
-$('tabJuz').onclick = () => { $('tabJuz').setAttribute('aria-pressed', 'true'); $('tabSurah').setAttribute('aria-pressed', 'false'); $('paneJuz').classList.remove('hidden'); $('paneSurah').classList.add('hidden'); $('surahSheet').querySelector('.body').scrollTop = 0; };
+function showTab(t) {
+  [['Surah', 'paneSurah'], ['Juz', 'paneJuz'], ['Saved', 'paneSaved']].forEach(([k, pane]) => {
+    $('tab' + k).setAttribute('aria-pressed', String(k === t)); $(pane).classList.toggle('hidden', k !== t);
+  });
+  if (t !== 'Surah') $('surahSheet').querySelector('.body').scrollTop = 0;
+  if (t === 'Saved') renderSaved();
+}
+$('tabSurah').onclick = () => showTab('Surah');
+$('tabJuz').onclick = () => showTab('Juz');
+$('tabSaved').onclick = () => showTab('Saved');
+
+/* ---------- bookmarks and weak spots (kept on this device) ---------- */
+let BM = store.get('qr.bm.v1', []);                 // [{s, a, t}]
+let WEAK = store.get('qr.weak.v1', {});             // {"s:a": {w: {index: [mistakes, hints]}, t}}
+function isBm(s, a) { return BM.some((b) => b.s === s && b.a === a); }
+function bmStyle() {                                // tint the number of each bookmarked āyah
+  let el = $('bmStyle'); if (!el) { el = document.createElement('style'); el.id = 'bmStyle'; document.head.appendChild(el); }
+  el.textContent = BM.map((b) => '.ayah[data-s="' + b.s + '"][data-a="' + b.a + '"] .end').join(',') + (BM.length ? '{color:var(--accent)!important;font-weight:700}' : '');
+}
+function toggleBm(s, a) {
+  if (isBm(s, a)) BM = BM.filter((b) => !(b.s === s && b.a === a)); else BM.unshift({ s, a, t: Date.now() });
+  store.set('qr.bm.v1', BM); bmStyle();
+  toast(isBm(s, a) ? 'Bookmarked ' + INDEX.surahs[s - 1].en + ' ' + s + ':' + a : 'Bookmark removed', 1300);
+}
+bmStyle();
+function weakAdd(s, a, w, kind) {                   // kind 0 = mistake, 1 = shown with a hint
+  const k = s + ':' + a, e = WEAK[k] || (WEAK[k] = { w: {}, t: 0 });
+  const c = e.w[w] || (e.w[w] = [0, 0]); c[kind]++; e.t = Date.now();
+  store.set('qr.weak.v1', WEAK);
+}
+function ago(t) { const d = Math.floor((Date.now() - t) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; }
+async function renderSaved() {
+  const name = (s) => INDEX.surahs[s - 1].en;
+  $('bmList').innerHTML = BM.length ? BM.map((b, i) =>
+    '<li><button class="go" data-s="' + b.s + '" data-a="' + b.a + '"><span class="num">' + b.a + '</span><span class="nm"><b>' + esc(name(b.s)) + ' ' + b.s + ':' + b.a + '</b><small>Saved ' + ago(b.t) + '</small></span></button>' +
+    '<button class="act" data-bmdel="' + i + '" aria-label="Remove bookmark" title="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>').join('')
+    : '<li class="empty">Hold an āyah (right-click on a Mac) and choose Bookmark.</li>';
+  const ks = Object.keys(WEAK).map((k) => {
+    const e = WEAK[k]; let m = 0, h = 0; Object.values(e.w).forEach((c) => { m += c[0]; h += c[1]; });
+    const [s, a] = k.split(':').map(Number); return { k, s, a, m, h, t: e.t, score: m * 2 + h };
+  }).sort((x, y) => y.score - x.score || y.t - x.t);
+  if (!ks.length) { $('weakList').innerHTML = '<li class="empty">None yet. Hide the text (👁) and recite: words marked wrong, and words you show with ‹ or «, collect here.</li>'; return; }
+  const rows = [];
+  for (const x of ks.slice(0, 60)) {
+    let snip = '';
+    try { const d = await getSurah(x.s); const ws = d.a[x.a - 1][0].split(/\s+/); const ix = Object.keys(WEAK[x.k].w).map(Number).sort((p, q) => p - q); snip = ix.map((i, j) => (j && i > ix[j - 1] + 1 ? '… ' : '') + (ws[i] || '')).join(' '); } catch (e) {}   // … only where words are skipped
+    rows.push('<li><button class="go" data-s="' + x.s + '" data-a="' + x.a + '"><span class="num">' + x.a + '</span><span class="nm"><b>' + esc(name(x.s)) + ' ' + x.s + ':' + x.a + '</b><span class="snip">' + esc(snip) + '</span><small>' +
+      [x.m ? x.m + (x.m === 1 ? ' mistake' : ' mistakes') : '', x.h ? x.h + (x.h === 1 ? ' hint' : ' hints') : ''].filter(Boolean).join(' · ') + ' · ' + ago(x.t) + '</small></span></button>' +
+      '<button class="act" data-drill="' + x.k + '" aria-label="Test yourself on this āyah" title="Listen, then recite">' + IC.mic + '</button>' +
+      '<button class="act" data-weakok="' + x.k + '" aria-label="I have it now" title="I have it now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>');
+  }
+  $('weakList').innerHTML = rows.join('');
+}
+$('paneSaved').addEventListener('click', (e) => {
+  const del = e.target.closest('[data-bmdel]'); if (del) { BM.splice(+del.dataset.bmdel, 1); store.set('qr.bm.v1', BM); bmStyle(); renderSaved(); return; }
+  const ok = e.target.closest('[data-weakok]'); if (ok) { delete WEAK[ok.dataset.weakok]; store.set('qr.weak.v1', WEAK); renderSaved(); return; }
+  const dr = e.target.closest('[data-drill]'); if (dr) { const [s, a] = dr.dataset.drill.split(':').map(Number); closeSheets(); openAt(s, a, true); startDrill(s, a); return; }
+  const g = e.target.closest('button.go'); if (g) go(+g.dataset.s, +g.dataset.a);
+});
 function go(s, a) { pause(); closeSheets(); openAt(s, a, true); }
 
 /* ---------- wire controls ---------- */
@@ -1236,7 +1310,7 @@ reader.addEventListener('click', (e) => {
   if (num) { const ay = num.closest('.ayah'); openAyMenu(+ay.dataset.s, +ay.dataset.a, e.clientX, e.clientY); return; }
   if (S.hide) {                                                  // memorisation: tap a hidden word to peek at it
     const w = e.target.closest('.ayah .w');
-    if (w && !w.classList.contains('shown')) { w.classList.toggle('peek'); const g = wordG(w); if (g != null) { if (w.classList.contains('peek')) PEEK.add(g); else PEEK.delete(g); } return; }
+    if (w && !w.classList.contains('shown')) { w.classList.toggle('peek'); const g = wordG(w); if (g != null) { if (w.classList.contains('peek')) { PEEK.add(g); const [s, a, ww] = gPlace(g); weakAdd(s, a, ww, 1); } else PEEK.delete(g); } return; }
     showChrome(); return;
   }
   if (listener && listener.on) { if (listener.paused) listener.resume(); else listener.pause(); toast(listener.paused ? '❚❚ Paused' : '▶ Listening', 700); return; }
@@ -1545,6 +1619,7 @@ function mistake(s, a, w) {
   if (!S.hide || !S.marks || !CUM || !a) return;
   const g = CUM[s][a] + w; if (MISS.has(g)) return;
   MISS.add(g); markG(g, 'miss'); markG(g, 'shown'); showMissCount();
+  weakAdd(s, a, w, 0);
 }
 function wordG(el) { const ay = el.closest('.ayah'); return ay && CUM ? CUM[+ay.dataset.s][+ay.dataset.a] + (+el.dataset.w) : null; }
 function gPlace(g) {                   // global word index -> [s, a, w]
@@ -1606,7 +1681,7 @@ function nextHidden() {
   return null;
 }
 function hintUpTo(g0, g1) {
-  for (let g = g0; g <= g1; g++) if (!isOpen(g)) { PEEK.add(g); markG(g, 'peek'); }
+  for (let g = g0; g <= g1; g++) if (!isOpen(g)) { PEEK.add(g); markG(g, 'peek'); const [s, a, w] = gPlace(g); weakAdd(s, a, w, 1); }
   lastHint = g1;
   const [s, a, w] = gPlace(g1); const el = findWord(s, a, w);
   if (el) { const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 110) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
@@ -1905,6 +1980,7 @@ const IC = {
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
   on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h12M13 6l6 6-6 6"/></svg>',
   mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+  bm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>',
   copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>'
 };
 let ayPick = null, ayOpenedAt = 0, heldAt = 0, holdTimer = 0, holdAt = null;
@@ -1923,6 +1999,7 @@ function openAyMenu(s, a, x, y) {
       '<button class="primary" data-act="one" role="menuitem"><span class="ic">' + IC.play + '</span><span>Play āyah<small>Ahmed al-Nufais' + reps + '</small></span></button>' +
       '<button data-act="from" role="menuitem"><span class="ic">' + IC.on + '</span><span>Play from here<small>Carries on to the end</small></span></button>' +
       '<button data-act="drill" role="menuitem"><span class="ic">' + IC.mic + '</span><span>Listen, then recite<small>Test yourself from this āyah</small></span></button>') +
+    '<button data-act="bm" role="menuitem"><span class="ic">' + IC.bm + '</span><span>' + (isBm(s, a) ? 'Remove bookmark' : 'Bookmark') + '</span></button>' +
     '<button data-act="copy" role="menuitem"><span class="ic">' + IC.copy + '</span><span>Copy āyah</span></button>';
   menu.classList.remove('show');
   menu.style.left = '0px'; menu.style.top = '0px';
@@ -1946,6 +2023,7 @@ $('ayMenu').addEventListener('click', async (e) => {
   closeAyMenu();
   if (act === 'one' || act === 'from') { listenFrom(s, a, act === 'one'); return; }
   if (act === 'drill') { startDrill(s, a); return; }
+  if (act === 'bm') { toggleBm(s, a); return; }
   try {
     const d = await getSurah(s);
     const text = d.a[a - 1][0] + ' \uFD3F' + arNum(a) + '\uFD3E\n' + INDEX.surahs[s - 1].en + ' ' + s + ':' + a;
