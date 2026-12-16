@@ -253,3 +253,10 @@ Branch `quran-reader-overnight-polish`.
 - Checks: B on 67:1 bookmarks with toast "Bookmarked Al-Mulk 67:1"; B again removes it; no console errors. e2e_v2 and saved_test re-run before merge.
 - Running in the owner's workspace: fa/turbo3.py (large-v3-turbo word times for 23 sūrahs), then fa/fill_final.py to fill words the base model missed. Earlier runs changed 0–1 words per sūrah, so only changed files will be shipped in a follow-up.
 Next step: ship any changed timing files; Safari and iPhone checks still need Teo.
+
+## al-Nufais missed-word fill, 16 December 2026 (overnight)
+
+Branch `quran-reader-nufais-fill`. PR #46 (B to bookmark) is merged and live (deployment b41c94b, success).
+- Owner's workspace fa/: turbo3.py (large-v3-turbo word times; sūrah 4 done in 10-minute chunks by turbo4.py because the whole recording ran out of memory), then fill_final.py. 16 files changed: 4, 5, 13, 14, 17, 20, 31, 33, 38, 47, 50, 55, 67, 68, 75, 92. Only word times inside āyāt moved (1–18 words per sūrah); āyah bounds, end, skip and pure-sūrah cuts are unchanged.
+- Checks: every changed gap was transcribed on its own; it held the previous word (e.g. 13:1 الكتاب, 38:1 long Ṣād, 68:1 والقلم) or breath, so the new times are right. 4:138 and 4:76 transcribed alone match the new times to the hundredth (old 4:138 times were up to 6.9 s late). pure_test passes locally (7:1 needed one re-run: a test flake).
+Next step: Safari and iPhone checks need Teo.
