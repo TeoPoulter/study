@@ -516,8 +516,8 @@ html[data-hide="on"] #hideBtn { box-shadow: inset 0 0 0 1.5px color-mix(in srgb,
     <div class="row"><div class="lbl">Script</div><div class="seg" id="fontSeg"><button data-v="hafs">Muṣḥaf</button><button data-v="sch">Simple</button></div></div>
     <div class="row keys" id="keysRow">
       <div class="lbl" style="color:var(--ink)">Keyboard</div>
-      <kbd>Space</kbd> auto-scroll, or pause listening · <kbd>↑</kbd> <kbd>↓</kbd> speed · <kbd>L</kbd> recite · <kbd>H</kbd> hide text<br>
-      <kbd>+</kbd> <kbd>−</kbd> size · <kbd>T</kbd> tajweed · <kbd>P</kbd> muṣḥaf pages · <kbd>S</kbd> go to sūrah · <kbd>F</kbd> full screen
+      <kbd>Space</kbd> auto-scroll, or pause listening · <kbd>↑</kbd> <kbd>↓</kbd> speed · <kbd>L</kbd> recite · <kbd>H</kbd> hide text · <kbd>N</kbd> next word · <kbd>⇧N</kbd> next āyah<br>
+      <kbd>+</kbd> <kbd>−</kbd> size · <kbd>T</kbd> tajweed · <kbd>P</kbd> muṣḥaf pages · <kbd>S</kbd> go to sūrah · <kbd>B</kbd> bookmark the āyah at the top · <kbd>F</kbd> full screen
     </div>
     <div class="row credits">
       <div class="about"><span class="brand" role="img" aria-label="مراجعة"><i></i><i></i></span><div><b>Murājaʿah · Read. Recite. Revise.</b>Read, recite and revise the Qur&#39;an. Muṣḥaf pages with tajweed colours, hands-free Recite that follows you word by word, and Ahmed al-Nufais to listen along.</div></div>
@@ -1340,6 +1340,7 @@ addEventListener('keydown', (e) => {
   else if (k === 'l' || k === 'L') toggleFollow();
   else if (k === 'h' || k === 'H') setHide(!S.hide);
   else if ((k === 'n' || k === 'N') && S.hide) { if (e.shiftKey) hintAyah(); else hintWord(); }
+  else if ((k === 'b' || k === 'B') && curS && curA) toggleBm(curS, curA);
   else if (k === 'p' || k === 'P') setView(S.view === 'page' ? 'flow' : 'page');
   else if (k === 's' || k === 'S') { e.preventDefault(); openSheet($('surahSheet')); setTimeout(() => $('search').focus(), 320); }
   else showChrome();
