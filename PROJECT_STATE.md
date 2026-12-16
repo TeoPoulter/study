@@ -245,3 +245,11 @@ Branch `quran-reader-weak-bookmarks`.
 - al-Nufais timings (owner's workspace fa/: ascore.py, local_fix.py, region_fix.py, setstarts.py): each āyah scored by how many of its words the transcript heard inside its time span; 44 weak + 5 squashed āyāt re-checked with faster-whisper large-v3-turbo word times, a new timing kept only when transcribing its span alone matched the āyah's text better. Changed: 3 (3:1 Alif-Lām-Mīm now 42.6–52.7 s), 20:2–6, 37:138–140, 38:55, 55:45–50, 77:40, 85:4, 88:11–14, 91 (all starts set from its pauses; the recording is too echoey to transcribe), 111:4. 1:1 stays zero-length: the basmala of al-Fātiḥah is silent in prayer.
 - Checks: build/saved_test.py (phone, Chromium: bookmark from the menu, tint, survives reload, tap goes there, weak spots from two hints and one mistake with snippets, ✓ clears, mic starts a test), e2e_v2 Chromium + WebKit, drill_test, hint_test, pure_test, UI sweep (only the known WebKit sūrah-sheet slide-timing flag).
 Still waiting on Teo: real Safari check (needs the reader open in Safari on the Mac), iPhone checks.
+
+## B to bookmark; keyboard help, 16 December 2026 (overnight)
+
+Branch `quran-reader-overnight-polish`.
+- Key B bookmarks (or un-bookmarks) the āyah at the top of the screen, with a toast. The ? keyboard help now lists N / ⇧N (next word / next āyah while hidden) and B.
+- Checks: B on 67:1 bookmarks with toast "Bookmarked Al-Mulk 67:1"; B again removes it; no console errors. e2e_v2 and saved_test re-run before merge.
+- Running in the owner's workspace: fa/turbo3.py (large-v3-turbo word times for 23 sūrahs), then fa/fill_final.py to fill words the base model missed. Earlier runs changed 0–1 words per sūrah, so only changed files will be shipped in a follow-up.
+Next step: ship any changed timing files; Safari and iPhone checks still need Teo.
