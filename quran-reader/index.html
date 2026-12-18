@@ -106,6 +106,7 @@ html:not([data-view="page"]) #fitBtn { display: none; }
 html[data-view="page"] #pagesRow { display: none; }
 html[data-font="hafs"] .end { color: var(--ink); }
 .w { border-radius: .2em; }
+html.wk .w, html.wk .nw { white-space: nowrap; } html.wk .w > span, html.wk .nw > span { display: inline-block; }
 /* the Recite highlight: one rounded marker behind the text that glides from word to word */
 #reader { position: relative; }
 #reader .ayat, #reader .basmala, #reader .shead, #reader .mline { position: relative; z-index: 1; }
@@ -583,6 +584,8 @@ const store = {
 };
 const DEFAULTS = { size: (Math.min(screen.width, innerWidth) < 600 ? 34 : 56), speed: 12, pages: true, hide: false, mic: '', tajweed: true, marks: true, theme: 'dark', font: 'hafs', layout: 'flow', view: 'flow', psize: 0, reciter: 7, rep: 1, rate: 1, playMode: 'scroll', align: 'center', lh: 2.2, width: 100, numbers: true, continuous: true, autohide: true };
 const S = Object.assign({}, DEFAULTS, store.get('qr.settings.v2', {}));
+// Safari and every iPhone/iPad browser (all WebKit): see run() in ayahHTML
+if (/AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg\/|Android/.test(navigator.userAgent)) document.documentElement.classList.add('wk');
 const saveSettings = () => store.set('qr.settings.v2', S);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -638,17 +641,20 @@ function ayahHTML(text, spans, tajweed) {
   }
   // Safari shapes each coloured run on its own, so a letter at the edge of a colour lost its joined form
   // (عليين drew as علي ىن). A zero-width joiner on both sides of such an edge keeps the letters joined.
+  // Safari also paints a word's colour runs by clipping the whole word, so a letter that tucks under its
+  // neighbour (ر under أ in ٱلۡأَرۡضِ) came out part white, part blue, and a vowel over the edge vanished.
+  // There (html.wk) each run of a split word is its own inline block, so each letter is drawn whole.
   const run = (a, z) => {
     if (!cls) return esc(text.slice(a, z));
-    let out = '', i = a, carry = '';
+    const segs = []; let i = a, carry = '';
     while (i < z) {
       let j = i + 1; while (j < z && cls[j] === cls[i]) j++;
       let seg = carry + text.slice(i, j); carry = '';
       if (j < z && joinsAcross(text, i, j)) { seg += ZWJ; carry = ZWJ; }
-      seg = esc(seg);
-      out += cls[i] ? '<span class="t' + cls[i] + '">' + seg + '</span>' : seg; i = j;
+      segs.push([cls[i], esc(seg)]); i = j;
     }
-    return out;
+    const many = segs.length > 1;
+    return segs.map(([c, seg]) => c ? '<span class="t' + c + '">' + seg + '</span>' : many ? '<span class="r">' + seg + '</span>' : seg).join('');
   };
   let out = '', w = 0, i = 0;
   while (i < n) {
