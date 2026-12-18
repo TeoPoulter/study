@@ -260,3 +260,11 @@ Branch `quran-reader-nufais-fill`. PR #46 (B to bookmark) is merged and live (de
 - Owner's workspace fa/: turbo3.py (large-v3-turbo word times; sūrah 4 done in 10-minute chunks by turbo4.py because the whole recording ran out of memory), then fill_final.py. 16 files changed: 4, 5, 13, 14, 17, 20, 31, 33, 38, 47, 50, 55, 67, 68, 75, 92. Only word times inside āyāt moved (1–18 words per sūrah); āyah bounds, end, skip and pure-sūrah cuts are unchanged.
 - Checks: every changed gap was transcribed on its own; it held the previous word (e.g. 13:1 الكتاب, 38:1 long Ṣād, 68:1 والقلم) or breath, so the new times are right. 4:138 and 4:76 transcribed alone match the new times to the hundredth (old 4:138 times were up to 6.9 s late). pure_test passes locally (7:1 needed one re-run: a test flake).
 Next step: Safari and iPhone checks need Teo.
+
+## Safari: tajweed colour edges drawn whole, 18 December 2026
+
+Branch `quran-reader-safari-tajweed-edges`. PR #47 (al-Nufais word times) is merged and live.
+- Teo's Safari screenshot of ٱلۡأَرۡضِ: ر (heavy, blue) was partly white and the edge looked broken. Safari paints a word's colour runs by clipping, so a letter whose ink reaches under its neighbour (ر under أ) took both colours, and a vowel over the edge could vanish. Reproduced in Playwright WebKit (white strip on ر, fatḥa on أ missing); Chromium was fine.
+- Fix (index.html): html.wk is set for Safari and every iPhone/iPad browser (WebKit UA without Chrome/Edge/Android). There, each run of a word split by tajweed colour is its own inline-block (plain runs wrapped in span.r), and .w/.nw are nowrap so a word never breaks. Chromium/Firefox render as before.
+- Checks: Chromium with html.wk forced draws words, vowels and line breaks correctly; e2e_v2 Chromium + WebKit (intact_bad 0), hint_test, saved_test, drill_test. Headless Linux WebKit already misplaces this font's lines before and after the change, so it can't judge layout: a real Safari look is still needed.
+Next step: Teo reloads in Safari and checks ٱلۡأَرۡضِ (2:11) and a few coloured words.
