@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#0e1512">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Hands-free revision</title>
+<style>
+@font-face { font-family: "KFGQPC Hafs"; src: url("../quran-reader/fonts/kfgqpc-hafs.woff2") format("woff2"); font-display: swap; }
+:root { --bg: #0e1512; --panel: #16201c; --line: #26342e; --ink: #eef3ef; --soft: #9fb0a7; --gold: #d9b26a; --green: #57c08b; --red: #e58a7c; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+body { padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); }
+main { max-width: 560px; margin: 0 auto; }
+section { display: none; }
+body[data-view="home"] #home, body[data-view="session"] #session, body[data-view="summary"] #sum { display: block; }
+.bism { font-family: "KFGQPC Hafs", "Scheherazade New", serif; font-size: 30px; text-align: center; color: var(--gold); margin: 6px 0 18px; line-height: 1.9; }
+h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.01em; }
+p.lead { color: var(--soft); margin: 0 0 22px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+label { display: block; font-size: 13px; color: var(--soft); margin: 0 0 6px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+select { width: 100%; background: #0f1714; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 12px 10px; font-size: 16px; }
+button { font: inherit; color: var(--ink); background: #1d2a25; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; cursor: pointer; }
+button:disabled { opacity: 0.45; }
+#start { width: 100%; background: var(--green); color: #06120c; border: 0; font-weight: 700; font-size: 20px; padding: 20px; border-radius: 16px; }
+#load { font-size: 14px; color: var(--soft); margin: 12px 0 6px; min-height: 21px; }
+.track { height: 4px; background: var(--line); border-radius: 4px; overflow: hidden; margin-bottom: 18px; }
+#bar { height: 100%; width: 0; background: var(--gold); transition: width 0.3s; }
+ul.how { margin: 0; padding-left: 20px; color: var(--soft); font-size: 15px; }
+ul.how li { margin: 4px 0; }
+ul.how b { color: var(--ink); font-weight: 600; }
+.cmd { display: grid; grid-template-columns: 24px 1fr; gap: 6px 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.cmd input[type=text] { grid-column: 1 / -1; width: 100%; background: #0f1714; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 16px; }
+.row { display: block; width: 100%; text-align: left; margin-top: 8px; font-size: 15px; }
+.linkish { background: none; border: 0; color: var(--gold); padding: 6px 0; font-size: 15px; }
+/* during a session: nothing to read, one large control */
+#session { text-align: center; padding-top: 18vh; }
+.pulse { width: 120px; height: 120px; margin: 0 auto 28px; border-radius: 50%; background: radial-gradient(circle, rgba(87,192,139,0.55), rgba(87,192,139,0.06) 70%); animation: breathe 2.6s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: scale(0.86); opacity: 0.7; } 50% { transform: scale(1); opacity: 1; } }
+#state { font-size: 30px; font-weight: 700; }
+#where { color: var(--soft); margin: 6px 0 12vh; min-height: 26px; }
+#stop { width: 100%; max-width: 360px; padding: 22px; font-size: 20px; font-weight: 700; border-radius: 18px; }
+#sumhead { color: var(--soft); margin: 0 0 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
+.cardh { font-size: 14px; color: var(--soft); margin-bottom: 6px; }
+.ayah { font-family: "KFGQPC Hafs", "Scheherazade New", serif; font-size: 27px; line-height: 2.1; margin: 0; }
+.ayah .mistake { color: var(--red); border-bottom: 2px solid var(--red); }
+.ayah .prompt { color: var(--gold); border-bottom: 2px dotted var(--gold); }
+.none { color: var(--soft); }
+.credit { font-size: 12.5px; color: #71827a; margin-top: 26px; }
+.credit a { color: inherit; }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+</style>
+</head>
+<body data-view="home">
+<main>
+  <section id="home">
+    <div class="bism" dir="rtl" lang="ar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>
+    <h1>Hands-free revision</h1>
+    <p class="lead">Recite from memory. A wrong word gets a soft tone and the right words in a reciter's voice. Pauses are left alone.</p>
+    <div class="panel">
+      <div class="two">
+        <div><label for="from">Memorised from</label><select id="from"></select></div>
+        <div><label for="to">to</label><select id="to"></select></div>
+      </div>
+      <label for="reciter">Corrections in the voice of</label><select id="reciter"></select>
+    </div>
+    <div id="load">Loading…</div><div class="track"><div id="bar"></div></div>
+    <button id="start" disabled>Start</button>
+    <div class="panel" style="margin-top:16px">
+      <ul class="how">
+        <li>Tap Start once, then just recite from anywhere in your range.</li>
+        <li>Say <b>"what's next"</b> or <b>"help"</b> for the next few words, <b>"more"</b> for more.</li>
+        <li><b>"Repeat"</b> replays the last āyah. <b>"Where am I"</b> says the sūrah and āyah.</li>
+        <li>Keep this page open with the screen on. The mistake list appears after you stop.</li>
+      </ul>
+      <button class="linkish" id="opencmds">Voice commands</button>
+      <div id="cmdbox" hidden>
+        <p style="color:var(--soft);font-size:14px;margin:6px 0">Say a command on its own after a short pause. Edit the phrases, separated by commas.</p>
+        <div id="cmds"></div>
+        <button class="linkish" id="resetcmds">Reset commands</button>
+      </div>
+    </div>
+    <div id="history"></div>
+    <p class="credit">Recitation is recognised on this device; no audio leaves it. Model: <a href="https://huggingface.co/mrmuminov/quran-fastconformer-ctc-ar">Quranic character-level CTC</a> by mrmuminov (CC BY 4.0), built on NVIDIA's Arabic FastConformer (CC BY 4.0). Recitation audio and word timings: Quran.com. Text: KFGQPC Ḥafṣ.</p>
+  </section>
+  <section id="session">
+    <div class="pulse"></div>
+    <div id="state">Listening</div>
+    <div id="where"></div>
+    <button id="stop">Stop</button>
+  </section>
+  <section id="sum">
+    <h1>Session summary</h1>
+    <p id="sumhead"></p>
+    <div id="summary"></div>
+    <button id="again" style="width:100%;margin-top:8px">Done</button>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
