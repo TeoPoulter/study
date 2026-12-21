@@ -279,5 +279,7 @@ Checks on 21 December. Spliced-mistake clips made from al-Afasy and al-Husary (a
 
 Not yet checked: Teo's own voice with deliberate mistakes, a real iPhone, a car, Bluetooth or CarPlay audio. A web page cannot listen with the screen locked, so the page keeps the screen awake instead; a native iPhone app is the route to locked-screen and background use. Vowel-only (ḥarakāt) mistakes are not detected. Reciter audio is Quran.com's; confirm permission before any commercial use.
 
+After a correction or a prompt, carrying straight on from anywhere within the words just played is accepted, so the corrected word does not have to be repeated (checked in the browser test, with and without the repeat). Merged as pull requests 50 and 51.
+
 Next: try it on Teo's iPhone, tune the two thresholds in core.js DEFAULTS from a real session, then decide on the native app.
 

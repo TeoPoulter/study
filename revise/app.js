@@ -168,7 +168,7 @@ async function handle(e) {
     log.push({ t: Date.now() - startedAt, kind: 'mistake', i, heard: e.heard });
     await tone(); await playWords(i, j).catch(() => {});
     await new Promise((r) => setTimeout(r, 180));
-    hint = { pos: -1, n: 0 }; session.resume(i); busy = false; prefetch(i);
+    hint = { pos: -1, n: 0 }; session.resume(i, false, j); busy = false; prefetch(i);
   }
   else if (e.type === 'utterance') {                 // a short stand-alone utterance: is it a command?
     const s = session; hear(e.samples).then((text) => { const name = commandFor(text); lastHeard = text; if (s !== session || !running) return; s.commandResult(e.token, name); if (name) command(name); });
@@ -176,20 +176,20 @@ async function handle(e) {
 }
 async function command(name) {
   busy = true; session.mute();
-  const pos = Math.max(session.pos, session.range[0]), have = session.pos >= 0;
+  const pos = Math.max(session.pos, session.range[0]), have = session.pos >= 0; let upto = -1;
   if (name === 'stop') { busy = false; stop(); return; }
   if (!have) { await say('Start reciting and I will find your place.'); session.paused = false; busy = false; return; }
   if (name === 'next' || name === 'more') {
     if (hint.pos !== pos) hint = { pos, n: 0 };
     const i = pos + hint.n, j = Math.min(ayahEnd(i), i + 2);
     if (!hint.n) log.push({ t: Date.now() - startedAt, kind: 'prompt', i: pos });
-    await playWords(i, j).catch(() => {}); hint.n += j - i + 1;
+    await playWords(i, j).catch(() => {}); hint.n += j - i + 1; upto = j;
   } else if (name === 'repeat') {
     const last = pos - 1; let a0 = last; while (a0 > 0 && q.ayah[a0 - 1] === q.ayah[last] && q.surah[a0 - 1] === q.surah[last]) a0--;
     await playWords(a0, ayahEnd(last)).catch(() => {});
   } else if (name === 'where') { const r = ref(Math.max(0, pos - 1)); await say(`Surah ${surahName(r.s)}, ayah ${r.a}`); }
   await new Promise((r) => setTimeout(r, 180));
-  session.resume(pos); busy = false;
+  session.resume(pos, false, upto); busy = false;
 }
 function stop() {
   if (!running) return;

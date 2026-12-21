@@ -296,7 +296,7 @@ export class Session {
       this.bad = null;
       if (confirmed) {
         const g = exp[confirmed - 1].g;
-        if (g >= 0 && g + 1 > this.pos) { this.pos = g + 1; this.strikes = 0; ev.push({ type: 'progress', index: this.pos }); }
+        if (g >= 0 && g + 1 > this.pos) { this.pos = g + 1; this.strikes = 0; this.flex = 0; ev.push({ type: 'progress', index: this.pos }); }
         if (confirmed >= 4 && now > 5) {             // forget what is safely behind us, keeping two words of run-up
           const k = confirmed - 2;
           if (exp[k].g >= 0) { this._drop(Math.min(lenAt, (al[k - 1].b + 1) * HOP)); this.base = exp[k].g; this.safe = exp[confirmed - 1].g + 1; if (this.insert && this.insert.at < this.base) this.insert = null; this.lastAl = null; }
@@ -324,8 +324,10 @@ export class Session {
       const alt = forceAlign(R, T, [...BASMALA, this.q.W[gi]], startF);
       if (alt.length >= 2 && alt.slice(0, Math.min(alt.length, 4)).every((x) => x.gap < o.TH)) { this.insert = { at: gi }; this.bad = null; return ev; }
     }
-    // 2. went back a little and is repeating (never a mistake)
+    // 2. just after a correction or a prompt: carrying on from anywhere within the words that were played is fine
     const cands = [];
+    if (this.flex && target < this.flex) for (let c = target + 1; c <= this.flex && c < this.q.W.length; c++) cands.push(c);
+    // 3. went back a little and is repeating (never a mistake)
     const sStart = this.q.surahStart[this.q.surah[target] - 1];        // going back stays inside the surah
     for (let k = 1; k <= 14; k++) if (target - k >= Math.max(this.range[0], sStart)) cands.push(target - k);
     for (const c of cands) {
@@ -333,10 +335,10 @@ export class Session {
       const need = Math.min(3, Math.max(2, alt.length - 1)), letters = this.q.W.slice(c, c + need).join('').length;
       if (alt.length >= 2 && letters >= 6 && alt.slice(0, need).every((x) => x.gap < o.TH * 0.6 && x.extra < 2)) {
         this._drop(Math.min(lenAt, startF * HOP)); this.base = c; this.pos = c; this.safe = -1; this.insert = null; this.bad = null; this.fresh = SR;
-        ev.push({ type: 'back', index: c }); return ev;
+        ev.push({ type: c > target ? 'progress' : 'back', index: c }); return ev;
       }
     }
-    // 3. already corrected here once and still somewhere else: if that is clearly another place, follow it
+    // 4. already corrected here once and still somewhere else: if that is clearly another place, follow it
     const said = greedyWords(R, T, startF);
     if (this.strikes >= 1 && said.length >= 4) {
       const hit = this.locate(said);
@@ -345,7 +347,7 @@ export class Session {
         ev.push({ type: 'located', index: this.base }); return ev;
       }
     }
-    // 4. a mistake
+    // 5. a mistake
     const heard = said.slice(0, 3).map((x) => x.w).join(' ');
     this.paused = true; this.bad = null; this.strikes++;
     ev.push({ type: 'mistake', index: target, heard, late: heardFor });
@@ -358,10 +360,10 @@ export class Session {
     if (name && this.checked === token) { const m = this.marks.length ? this.marks.pop() : 0; this.len = Math.min(this.len, m); this.cache = null; this.bad = null; this.lastAl = undefined; }
   }
   /* after the correction has been played: carry on from the corrected word */
-  resume(index, research = false) {
+  resume(index, research = false, upto = -1) {
     this.len = 0; this.marks = []; this.fresh = 0; this.bad = null; this.insert = null; this.paused = false; this.cache = null; this.lastAl = undefined; this.hold = null; this.epoch++; this.startedFresh = true;
     this.vad.sil = 0; this.vad.hang = 0; this.vad.pre = new Float32Array(0);
-    this.safe = -1;
+    this.safe = -1; this.flex = upto >= index ? upto + 1 : 0;
     if (research || this.strikes >= 3) { this.mode = 'search'; this.strikes = 0; this.pos = -1; } else { this.base = index; this.mode = 'track'; }
   }
   mute() { this.paused = true; }
