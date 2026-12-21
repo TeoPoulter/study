@@ -283,3 +283,10 @@ After a correction or a prompt, carrying straight on from anywhere within the wo
 
 Next: try it on Teo's iPhone, tune the two thresholds in core.js DEFAULTS from a real session, then decide on the native app.
 
+
+## Page 320 listening page, 21 December 2026
+
+Branch `hifz-page-320`. New unlisted page /page-320/ (page-320/index.html, noindex, sitemap false, not linked from anywhere).
+- Ṭā Hā 114–125 text (from quran-reader/data/020.json, QR Hafs font) plus ten clips in page-320/audio: Yasser al-Dosari Ramadan 1425, 1426, 1428, 1431, 1432, 1433, 1434, 1435 (yaldosry.com) and Ahmad al-Nufais 1438 (mp3quran.net) and 1442 (his SoundCloud). Player loops one clip or plays all in order; speed and text size are remembered.
+- Checks: clip starts and ends checked by transcript and forced alignment, not by ear. Page rendered in Chromium at 390 and 1280 wide; playback and loop work, no console errors.
+Next step: Teo listens to the starts and ends; a third al-Nufais recording (Ramadan 1447) is only on YouTube and could not be downloaded.
