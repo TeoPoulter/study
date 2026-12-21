@@ -246,8 +246,33 @@ function renderCommands() {
   });
 }
 
+/* ---------------- corrections with no signal ---------------- */
+let saving = null;
+async function saveOffline() {
+  if (saving) { saving.stop = true; return; }
+  const a = +$('from').value, b = +$('to').value, lo = Math.min(a, b), hi = Math.max(a, b);
+  store.set('reciter', +$('reciter').value);
+  saving = { stop: false }; const job = saving;
+  $('savebtn').textContent = 'Stop'; $('savenote').textContent = 'Saving…';
+  const total = index.surahs.slice(lo - 1, hi).reduce((n, x) => n + x.v, 0); let done = 0, failed = 0;
+  try {
+    for (let s = lo; s <= hi && !job.stop; s++) {
+      const m = await surahTimings(s), urls = [...m.values()].map((x) => x.url);
+      for (let k = 0; k < urls.length && !job.stop; k += 4) {
+        await Promise.all(urls.slice(k, k + 4).map((u) => fetch(u).then((r) => r.arrayBuffer()).catch(() => { failed++; })));
+        done += Math.min(4, urls.length - k);
+        $('savenote').textContent = `Saving… ${Math.round(100 * done / total)}%`;
+      }
+    }
+    $('savenote').textContent = job.stop ? 'Stopped. What was saved stays saved.' : failed ? `Saved, except ${failed} āyāt that failed. Try again on Wi-Fi.` : 'Saved on this device. Corrections for this range will play with no signal.';
+  } catch (e) { $('savenote').textContent = 'Stopped: no connection. Try again on Wi-Fi.'; }
+  saving = null; $('savebtn').textContent = 'Save for offline';
+}
+
 /* ---------------- wiring ---------------- */
-$('start').onclick = start; $('stop').onclick = stop;
+$('start').onclick = start; $('stop').onclick = stop; $('savebtn').onclick = saveOffline;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 $('again').onclick = () => { document.body.dataset.view = 'home'; renderHistory(); };
 $('opencmds').onclick = () => { const d = $('cmdbox'); d.hidden = !d.hidden; if (!d.hidden) renderCommands(); };
 $('resetcmds').onclick = () => { store.set('commands', DEFAULT_COMMANDS); renderCommands(); };

@@ -281,6 +281,8 @@ Not yet checked: Teo's own voice with deliberate mistakes, a real iPhone, a car,
 
 After a correction or a prompt, carrying straight on from anywhere within the words just played is accepted, so the corrected word does not have to be repeated (checked in the browser test, with and without the repeat). Merged as pull requests 50 and 51.
 
+Update, 21 to 22 December (branch revise-offline-drift). Mutashabihat: after a correction, recitation that has drifted into a similar passage elsewhere (shares a three-word phrase with the expected place, more than 40 words away, not at an āyah start) is corrected again instead of being followed silently; going back now needs three whole matching words, and with two the decision waits for the third. Drift clips (al-Maʿārij 70:33 into al-Muʾminūn 23:9 to 10) are now corrected twice at 70:33 and never followed. Offline: revise/sw.js keeps the page, Qur'an data, ONNX Runtime files and every recitation file and timing it has fetched; "Save for offline" on the page saves a whole range for the chosen reciter. Re-checked: 50 of 52 spliced mistakes caught (misses: حميم حميما, both reciters), 0 corrections on 68 correct āyāt, Teo's al-Ḥashr recording followed with no correction. A native iPhone app built on the same core.js (JavaScriptCore) is kept outside this public repository, in the owner's workspace.
+
 Next: try it on Teo's iPhone, tune the two thresholds in core.js DEFAULTS from a real session, then decide on the native app.
 
 

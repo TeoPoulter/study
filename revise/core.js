@@ -247,6 +247,13 @@ export class Session {
     }
     return best && !rivals ? best : null;           // {off, n, first}: words[first] is Qur'an word off+first
   }
+  // Do the words around a and around b share a phrase of three or more words? (mutashabihat)
+  similar(a, b) {
+    const W = this.q.W, key = (i) => W[i] + ' ' + W[i + 1] + ' ' + W[i + 2], seen = new Set();
+    for (let i = Math.max(0, a - 6); i < Math.min(W.length - 2, a + 30); i++) seen.add(key(i));
+    for (let i = Math.max(0, b - 6); i < Math.min(W.length - 2, b + 30); i++) if (seen.has(key(i))) return true;
+    return false;
+  }
   /* one look at the audio. Returns events: located, progress, back, utterance, mistake */
   async cycle() {
     const ev = [];
@@ -273,7 +280,17 @@ export class Session {
 
     if (this.mode === 'search') {
       const g = greedyWords(R, T), hit = g.length >= 3 ? this.locate(g) : null;
+      // drifting into a similar passage soon after being corrected is a mistake, not a new starting point
+      if (hit && this.anchor && this.clock - this.anchor.t < 45) {
+        const at = hit.off + hit.first;
+        if (Math.abs(at - this.anchor.i) > 40 && !this.q.isAyahStart.has(at) && this.similar(at, this.anchor.i)) {
+          this.paused = true; this.bad = null; this.mode = 'track'; this.base = this.anchor.i; this.pos = this.anchor.i;
+          ev.push({ type: 'mistake', index: this.anchor.i, heard: g.slice(hit.first, hit.first + 3).map((x) => x.w).join(' '), drift: at });
+          return ev;
+        }
+      }
       if (hit) {
+        this.anchor = null;
         const cut = g[hit.first].a; this._drop(Math.max(0, cut - 2) * HOP);
         this.base = hit.off + hit.first; this.mode = 'track'; this.pos = this.base; this.bad = null; this.strikes = 0; this.fresh = SR;
         ev.push({ type: 'located', index: this.base });
@@ -330,19 +347,24 @@ export class Session {
     // 3. went back a little and is repeating (never a mistake)
     const sStart = this.q.surahStart[this.q.surah[target] - 1];        // going back stays inside the surah
     for (let k = 1; k <= 14; k++) if (target - k >= Math.max(this.range[0], sStart)) cands.push(target - k);
+    let maybeBack = false;
     for (const c of cands) {
       const alt = forceAlign(R, T, this.q.W.slice(c, c + 8), startF);
-      const need = Math.min(3, Math.max(2, alt.length - 1)), letters = this.q.W.slice(c, c + need).join('').length;
-      if (alt.length >= 2 && letters >= 6 && alt.slice(0, need).every((x) => x.gap < o.TH * 0.6 && x.extra < 2)) {
+      // two whole words match so far, but a third is needed to be sure: wait for it
+      if (alt.length === 2 && this.vad.speaking && alt.every((x) => x.gap < o.TH * 0.6) && Math.abs(alt[0].extra) < 2) maybeBack = true;
+      const need = 3, letters = this.q.W.slice(c, c + need).join('').length;
+      if (alt.length >= need && letters >= 6 && alt.slice(0, need).every((x) => x.gap < o.TH * 0.6 && Math.abs(x.extra) < 2)) {
         this._drop(Math.min(lenAt, startF * HOP)); this.base = c; this.pos = c; this.safe = -1; this.insert = null; this.bad = null; this.fresh = SR;
         ev.push({ type: c > target ? 'progress' : 'back', index: c }); return ev;
       }
     }
+    if (maybeBack && heardFor < 3) return ev;
     // 4. already corrected here once and still somewhere else: if that is clearly another place, follow it
     const said = greedyWords(R, T, startF);
     if (this.strikes >= 1 && said.length >= 4) {
       const hit = this.locate(said);
-      if (hit && hit.n >= 2 && hit.off + hit.first !== target) {
+      const at = hit ? hit.off + hit.first : -1;
+      if (hit && hit.n >= 2 && at !== target && (this.q.isAyahStart.has(at) || Math.abs(at - target) <= 40 || !this.similar(at, target))) {
         this._drop(Math.min(lenAt, Math.max(0, said[hit.first].a - 2) * HOP)); this.base = hit.off + hit.first; this.pos = this.base; this.safe = -1; this.insert = null; this.bad = null; this.strikes = 0; this.fresh = SR;
         ev.push({ type: 'located', index: this.base }); return ev;
       }
@@ -364,7 +386,7 @@ export class Session {
     this.len = 0; this.marks = []; this.fresh = 0; this.bad = null; this.insert = null; this.paused = false; this.cache = null; this.lastAl = undefined; this.hold = null; this.epoch++; this.startedFresh = true;
     this.vad.sil = 0; this.vad.hang = 0; this.vad.pre = new Float32Array(0);
     this.safe = -1; this.flex = upto >= index ? upto + 1 : 0;
-    if (research || this.strikes >= 3) { this.mode = 'search'; this.strikes = 0; this.pos = -1; } else { this.base = index; this.mode = 'track'; }
+    if (research || this.strikes >= 3) { this.anchor = research ? null : { i: index, t: this.clock }; this.mode = 'search'; this.strikes = 0; this.pos = -1; } else { this.base = index; this.mode = 'track'; }
   }
   mute() { this.paused = true; }
   startAt(index) { this.base = index; this.pos = index; this.mode = 'track'; }
