@@ -85,6 +85,12 @@ ul.how b { color: var(--ink); font-weight: 600; }
         <button class="linkish" id="resetcmds">Reset commands</button>
       </div>
     </div>
+    <div class="panel">
+      <div style="font-weight:600;margin-bottom:4px">Corrections with no signal</div>
+      <p style="color:var(--soft);font-size:14px;margin:0 0 6px">Saves the reciter's audio for your whole range on this device, for driving through poor signal. Āyāt you have been corrected on are saved anyway.</p>
+      <div id="savenote" style="color:var(--soft);font-size:14px;min-height:20px"></div>
+      <button class="linkish" id="savebtn">Save for offline</button>
+    </div>
     <div id="history"></div>
     <p class="credit">Recitation is recognised on this device; no audio leaves it. Model: <a href="https://huggingface.co/mrmuminov/quran-fastconformer-ctc-ar">Quranic character-level CTC</a> by mrmuminov (CC BY 4.0), built on NVIDIA's Arabic FastConformer (CC BY 4.0). Recitation audio and word timings: Quran.com. Text: KFGQPC Ḥafṣ.</p>
   </section>
