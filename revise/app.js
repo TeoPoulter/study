@@ -38,10 +38,26 @@ function infer(samples) {
 
 /* ---------------- English command recogniser (separate small model) ---------------- */
 let english = null, englishReady = false, heardSeq = 0; const hearing = new Map();
+let englishState = 'not started';
+// one quiet line on the session screen saying whether voice commands work and what was last heard
+function showCmd(note) {
+  const el = $('cmdline'); if (!el) return;
+  if (note !== undefined) { el.textContent = note; return; }
+  el.textContent = englishState === 'ready' ? 'Say "what\u2019s next" after a pause, or tap the screen'
+    : englishState === 'loading' ? 'Voice commands loading\u2026 tap the screen for the next words'
+    : 'Voice commands unavailable (' + englishState.slice(0, 60) + '). Tap the screen for the next words';
+}
 function ensureEnglish() {
   if (english) return;
   english = new Worker(new URL('./english-worker.js', import.meta.url), { type: 'module' });
-  english.onmessage = (e) => { const m = e.data; if (m.type === 'ready') { englishReady = true; if (session) session.wantCommands = true; } else if (m.type === 'heard') { const p = hearing.get(m.id); hearing.delete(m.id); if (p) p(m.text); } };
+  englishState = 'loading';
+  english.onerror = (e) => { englishState = 'failed: ' + (e.message || 'worker error'); showCmd(); };
+  english.onmessage = (e) => {
+    const m = e.data;
+    if (m.type === 'ready') { englishReady = true; englishState = 'ready'; if (session) session.wantCommands = true; showCmd(); }
+    else if (m.type === 'error') { englishState = 'failed: ' + m.message; showCmd(); }
+    else if (m.type === 'heard') { if (m.error) englishState = 'error: ' + m.error; const p = hearing.get(m.id); hearing.delete(m.id); if (p) p(m.text); }
+  };
   english.postMessage({ type: 'load' });
 }
 const plain = (t) => t.toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
@@ -247,7 +263,7 @@ async function start() {
   session = new Session(q, infer, rangeWords(), englishReady);
   lastMistake = { i: -1, t: 0 }; rec16 = $('keep').checked ? [] : null;
   log = []; startedAt = Date.now(); hint = { pos: -1, n: 0 }; inferMs = []; running = true;
-  document.body.dataset.view = 'session'; status('Listening', 'Start reciting from anywhere in your range');
+  document.body.dataset.view = 'session'; status('Listening', 'Start reciting from anywhere in your range'); showCmd();
   loop();
 }
 async function loop() {
@@ -275,7 +291,13 @@ async function handle(e) {
     hint = { pos: -1, n: 0 }; session.resume(i, false, j); busy = false; prefetch(i);
   }
   else if (e.type === 'utterance') {                 // a short stand-alone utterance: is it a command?
-    utterances.push(+(e.samples.length / 16000).toFixed(2)); const s = session; hear(e.samples).then((text) => { const name = commandFor(text); lastHeard = text; if (s !== session || !running) return; s.commandResult(e.token, name); if (name) command(name); });
+    utterances.push(+(e.samples.length / 16000).toFixed(2)); const s = session;
+    if (englishState === 'ready') showCmd('Checking for a command\u2026');
+    hear(e.samples).then((text) => {
+      const name = commandFor(text); lastHeard = text; if (s !== session || !running) return;
+      s.commandResult(e.token, name); if (name) command(name);
+      const t = plain(text); showCmd(name ? `Heard "${t}"` : t ? `Heard "${t}" (not a command)` : undefined);
+    });
   }
 }
 async function command(name) {
@@ -309,7 +331,7 @@ function stop() {
     const stamp = new Date(startedAt).toISOString().slice(0, 16).replace(/[:T]/g, '-');
     dl.href = URL.createObjectURL(new Blob([head, ...rec16], { type: 'audio/wav' })); dl.download = `revision-${stamp}.wav`;
     const lg = $('downloadlog'); lg.hidden = false;
-    lg.href = URL.createObjectURL(new Blob([JSON.stringify({ startedAt, range: rangeWords(), reciter: +$('reciter').value, log, played })], { type: 'application/json' })); lg.download = `revision-${stamp}.json`;
+    lg.href = URL.createObjectURL(new Blob([JSON.stringify({ startedAt, range: rangeWords(), reciter: +$('reciter').value, log, played, englishState, utterances, hearMs, lastHeard, inferMs: inferMs.slice(-200), ua: navigator.userAgent })], { type: 'application/json' })); lg.download = `revision-${stamp}.json`;
   }
   rec16 = null;
 }
@@ -393,7 +415,8 @@ async function saveOffline() {
 }
 
 /* ---------------- wiring ---------------- */
-$('start').onclick = start; $('stop').onclick = stop; $('savebtn').onclick = saveOffline;
+$('start').onclick = start; $('stop').onclick = stop;
+$('session').addEventListener('click', (e) => { if (e.target.closest('#stop') || !running || busy || !session) return; command('next'); }); $('savebtn').onclick = saveOffline;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 $('again').onclick = () => { document.body.dataset.view = 'home'; renderHistory(); };
@@ -401,4 +424,4 @@ $('opencmds').onclick = () => { const d = $('cmdbox'); d.hidden = !d.hidden; if 
 $('resetcmds').onclick = () => { store.set('commands', DEFAULT_COMMANDS); renderCommands(); };
 document.addEventListener('visibilitychange', async () => { if (running && document.visibilityState === 'visible') { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} } });
 loadData().then(() => { renderHistory(); ensureWorker(); ensureEnglish(); }).catch(() => { $('load').textContent = 'Could not load the Qur\'an data. Check the connection and reload.'; });
-window.__rv = { played, utterances, hearMs, get session() { return session; }, get heard() { return lastHeard; }, get englishReady() { return englishReady; }, get log() { return log; }, get inferMs() { return inferMs; }, start, stop };
+window.__rv = { played, utterances, hearMs, get englishState() { return englishState; }, get session() { return session; }, get heard() { return lastHeard; }, get englishReady() { return englishReady; }, get log() { return log; }, get inferMs() { return inferMs; }, start, stop };

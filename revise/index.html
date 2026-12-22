@@ -43,7 +43,9 @@ ul.how b { color: var(--ink); font-weight: 600; }
 .pulse { width: 120px; height: 120px; margin: 0 auto 28px; border-radius: 50%; background: radial-gradient(circle, rgba(87,192,139,0.55), rgba(87,192,139,0.06) 70%); animation: breathe 2.6s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { transform: scale(0.86); opacity: 0.7; } 50% { transform: scale(1); opacity: 1; } }
 #state { font-size: 30px; font-weight: 700; }
-#where { color: var(--soft); margin: 6px 0 12vh; min-height: 26px; }
+#where { color: var(--soft); margin: 6px 0 0; min-height: 26px; }
+#cmdline { color: #71827a; font-size: 14px; margin: 18px 24px 11vh; min-height: 40px; }
+#session { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #stop { width: 100%; max-width: 360px; padding: 22px; font-size: 20px; font-weight: 700; border-radius: 18px; }
 #sumhead { color: var(--soft); margin: 0 0 16px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
@@ -117,6 +119,7 @@ a.dl { display: block; color: var(--gold); margin: 10px 0; font-size: 15px; }
     <div class="pulse"></div>
     <div id="state">Listening</div>
     <div id="where"></div>
+    <div id="cmdline"></div>
     <button id="stop">Stop</button>
   </section>
   <section id="sum">
