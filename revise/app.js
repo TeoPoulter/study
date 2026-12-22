@@ -15,7 +15,7 @@ const DEFAULT_COMMANDS = [
 ];
 
 let q = null, index = null, worker = null, ready = false, session = null, running = false;
-let lastHeard = '';
+let utterances = [], hearMs = [], lastHeard = '', lastMistake = { i: -1, t: 0 }, rec16 = null;
 let ctx = null, stream = null, node = null, wake = null, log = [], startedAt = 0, hint = { pos: -1, n: 0 }, busy = false, inferMs = [];
 const pending = new Map(); let seq = 0;
 
@@ -46,7 +46,8 @@ function ensureEnglish() {
 }
 const plain = (t) => t.toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
 function hear(samples) {
-  return new Promise((done) => { const id = ++heardSeq; hearing.set(id, done); english.postMessage({ type: 'hear', id, samples }, [samples.buffer]); setTimeout(() => { if (hearing.delete(id)) done(''); }, 6000); });
+  const t0 = performance.now();
+  return new Promise((done) => { const id = ++heardSeq; hearing.set(id, (t) => { hearMs.push(Math.round(performance.now() - t0)); done(t); }); english.postMessage({ type: 'hear', id, samples }, [samples.buffer]); setTimeout(() => { if (hearing.delete(id)) { hearMs.push(-1); done(''); } }, 12000); });
 }
 function commandFor(text) {
   const t = plain(text); if (!t) return null;
@@ -61,9 +62,24 @@ async function loadData() {
   const from = $('from'), to = $('to');
   ix.surahs.forEach((s) => { for (const sel of [from, to]) { const o = document.createElement('option'); o.value = s.n; o.textContent = `${s.n}. ${s.en}`; sel.appendChild(o); } });
   from.value = store.get('from', 58); to.value = store.get('to', 114);
+  const juz = $('juz'); for (let k = 1; k <= 30; k++) { const o = document.createElement('option'); o.value = k; o.textContent = `Juz ${k}`; juz.appendChild(o); }
+  juz.value = store.get('juz', 30); $('scope').value = store.get('scope', 'surahs'); $('voice').value = store.get('voice', 'natural');
+  $('scope').onchange = showScope; showScope();
+  fetch('wbwmap.json').then((r) => r.json()).then((m) => { wbwMap = m; }).catch(() => {});
   const rec = $('reciter'); RECITERS.forEach(([id, name]) => { const o = document.createElement('option'); o.value = id; o.textContent = name; rec.appendChild(o); }); rec.value = store.get('reciter', 6);
 }
 const surahName = (n) => index.surahs[n - 1].en;
+function showScope() { const v = $('scope').value; $('surahrow').hidden = v !== 'surahs'; $('juzrow').hidden = v !== 'juz'; }
+function firstWordOf(s, a) { let i = q.surahStart[s - 1]; while (i < q.W.length && q.ayah[i] < a) i++; return i; }
+// the words to listen for, as [first, end)
+function rangeWords() {
+  const v = $('scope').value;
+  if (v === 'all') return [0, q.W.length];
+  if (v === 'juz') { const k = +$('juz').value, a = index.juz[k - 1], b = index.juz[k]; return [firstWordOf(a[0], a[1]), b ? firstWordOf(b[0], b[1]) : q.W.length]; }
+  const x = +$('from').value, y = +$('to').value; return [q.surahStart[Math.min(x, y) - 1], q.surahStart[Math.max(x, y)]];
+}
+function rangeSurahs() { const [a, b] = rangeWords(); return [q.surah[a], q.surah[b - 1]]; }
+function saveChoices() { for (const k of ['from', 'to', 'juz', 'reciter']) store.set(k, +$(k).value); store.set('scope', $('scope').value); store.set('voice', $('voice').value); }
 const ref = (i) => ({ s: q.surah[i], a: q.ayah[i], w: q.wi[i] });
 const ayahEnd = (i) => { let j = i; while (j + 1 < q.W.length && q.surah[j + 1] === q.surah[i] && q.ayah[j + 1] === q.ayah[i]) j++; return j; };
 
@@ -83,29 +99,96 @@ function buffer(url) {                             // the ayah's recording, deco
   if (!b) {
     b = fetch(url).then((r) => { if (!r.ok) throw new Error('audio ' + r.status); return r.arrayBuffer(); }).then((a) => ctx.decodeAudioData(a));
     b.catch(() => players.delete(url)); players.set(url, b);
-    if (players.size > 12) players.delete(players.keys().next().value);
+    if (players.size > 60) players.delete(players.keys().next().value);
   }
   return b;
 }
 async function prefetch(i) {                      // have this ayah and the next ready before they are needed
   try { for (const j of [i, Math.min(q.W.length - 1, ayahEnd(i) + 1)]) { const r = ref(j), t = (await surahTimings(r.s)).get(r.a); if (t && ctx) buffer(t.url).catch(() => {}); } } catch (e) {}
 }
-// plays words i..j (same ayah) from the reciter's own recording
-const played = [];
-async function playWords(i, j) {
-  const r = ref(i), t = (await surahTimings(r.s)).get(r.a);
-  if (!t || !ctx) return;
-  const buf = await buffer(t.url), w0 = r.w + 1, w1 = q.wi[j] + 1;          // Quran.com counts words from 1
-  const segFor = (w) => t.seg.find((x) => x.length >= 4 && x[0] < w && w <= x[1]);
-  const s0 = segFor(w0), s1 = segFor(w1);
-  const from = s0 ? Math.max(0, s0[2] / 1000 - 0.04) : 0;
-  const to = s1 && j < ayahEnd(i) ? Math.min(buf.duration, s1[3] / 1000 + 0.06) : buf.duration;
-  const dur = Math.max(0.2, to - from), now = ctx.currentTime, src = ctx.createBufferSource(), g = ctx.createGain();
-  src.buffer = buf; g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + 0.02);
-  g.gain.setValueAtTime(1, now + dur - 0.04); g.gain.linearRampToValueAtTime(0, now + dur);
+// ---- corrections that sound natural ----
+// The reciter's own recording is used when the words can be cut out at real pauses (a phrase, or the whole
+// āyah): nothing is clipped. Otherwise the words are played one by one from Quran.com's word-by-word audio,
+// each a clean recording of that word on its own. Loudness is matched so the two sound alike.
+const cutTables = new Map(); let wbwMap = null;
+function cutsFor(rec, s) {
+  const key = rec + ':' + s;
+  if (!cutTables.has(key)) cutTables.set(key, fetch(`cuts/${rec}/${String(s).padStart(3, '0')}.json`).then((r) => r.ok ? r.json() : null).catch(() => null));
+  return cutTables.get(key);
+}
+function wordAudioUrls(s, a, w0, w1) {              // our words w0..w1 (from 0) -> Quran.com word files
+  const m = wbwMap && wbwMap[s + ':' + a], pos = [];
+  for (let w = w0; w <= w1; w++) { const p = m ? m[w] : [w + 1, w + 1]; for (let k = p[0]; k <= p[1]; k++) if (pos[pos.length - 1] !== k) pos.push(k); }
+  const z = (n) => String(n).padStart(3, '0');
+  return pos.map((k) => `https://audio.qurancdn.com/wbw/${z(s)}_${z(a)}_${z(k)}.mp3`);
+}
+function speechBounds(buf) {                          // where the speech starts and ends, and how loud it is
+  const x = buf.getChannelData(0), sr = buf.sampleRate, W = Math.round(sr * 0.01), n = Math.floor(x.length / W), db = new Float32Array(n);
+  let peak = -120;
+  for (let i = 0; i < n; i++) { let e = 0; for (let k = 0; k < W; k++) { const v = x[i * W + k]; e += v * v; } db[i] = 10 * Math.log10(e / W + 1e-12); if (db[i] > peak) peak = db[i]; }
+  let a = 0, b = n - 1; while (a < n && db[a] < peak - 35) a++; while (b > a && db[b] < peak - 35) b--;
+  let e = 0, c = 0; for (let i = a; i <= b; i++) if (db[i] > peak - 20) { e += Math.pow(10, db[i] / 10); c++; }
+  return { from: Math.max(0, a * 0.01 - 0.03), to: Math.min(buf.duration, (b + 1) * 0.01 + 0.06), rms: Math.sqrt(e / Math.max(1, c)) };
+}
+const TARGET_RMS = 0.08;
+function playBuffer(buf, from, to, rms, fadeIn = 0.02) {
+  const dur = Math.max(0.12, to - from), now = ctx.currentTime + 0.01, src = ctx.createBufferSource(), g = ctx.createGain();
+  const level = Math.max(0.4, Math.min(4, TARGET_RMS / Math.max(rms, 1e-4)));
+  src.buffer = buf; g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(level, now + fadeIn);
+  g.gain.setValueAtTime(level, now + Math.max(fadeIn, dur - 0.05)); g.gain.linearRampToValueAtTime(0, now + dur);
   src.connect(g).connect(ctx.destination); src.start(now, from, dur);
-  played.push({ i, j, from: +from.toFixed(2), dur: +dur.toFixed(2) });
-  await new Promise((done) => { src.onended = done; setTimeout(done, dur * 1000 + 300); });
+  return new Promise((done) => { let t = setTimeout(done, dur * 1000 + 250); src.onended = () => { clearTimeout(t); done(); }; });
+}
+// the span of the reciter's recording to play for words w0..w1 of an āyah, or null if it would clip a word
+function reciterSpan(tab, w0, w1, n) {
+  if (!tab || !tab.c || tab.c.length !== n + 1) return null;
+  const clean = (k) => tab.k[k] === '1' && tab.c[k] !== null;
+  let ws = w0; while (ws > 0 && !clean(ws)) ws--;
+  let we = w1 + 1; while (we < n && !clean(we)) we++;
+  const back = w0 - ws, ahead = we - (w1 + 1);
+  if (back > 3 && !(ws === 0 && w0 <= 5)) return null;     // would replay too much of what was just said
+  if (ahead > 4 && !(we === n && ahead <= 6)) return null;  // would run on too long
+  if (we - ws > 10) return null;
+  return { from: tab.c[ws] / 1000, to: tab.c[we] / 1000, words: we - ws };
+}
+const played = [];
+// plays words i..j (same āyah, global word indices)
+async function playWords(i, j, { whole = false } = {}) {
+  if (!ctx) return;
+  const r = ref(i), n = ayahEnd(i) - ayahStart(i) + 1, w0 = r.w, w1 = q.wi[j], rec = +$('reciter').value, mode = $('voice').value;
+  if (mode !== 'words') {
+    try {
+      const t = (await surahTimings(r.s)).get(r.a), tabs = await cutsFor(rec, r.s), tab = tabs && tabs[r.a - 1];
+      let span = whole && tab ? { from: tab.c[0] / 1000, to: tab.c[n] / 1000 } : reciterSpan(tab, w0, w1, n);
+      if (!span && whole && t) span = { from: 0, to: Infinity };
+      if (span && !whole && span.to - span.from > 6.5) span = null;   // a long, slow phrase would drag: say the words instead
+      if (span && t) {
+        const buf = await buffer(t.url), b = speechBounds(buf);
+        const from = Math.max(0, span.from), to = Math.min(buf.duration, span.to);
+        played.push({ i, j, how: 'reciter', from: +from.toFixed(2), to: +to.toFixed(2) });
+        await playBuffer(buf, from, to, b.rms);
+        return;
+      }
+    } catch (e) {}
+  }
+  // word by word: each word recorded on its own, with a short natural gap between them
+  for (const url of wordAudioUrls(r.s, r.a, w0, w1)) {
+    try {
+      const buf = await buffer(url), b = speechBounds(buf);
+      played.push({ i, j, how: 'word', url });
+      await playBuffer(buf, b.from, b.to, b.rms, 0.015);
+      await new Promise((x) => setTimeout(x, 70));
+    } catch (e) {}
+  }
+}
+function ayahStart(i) { let j = i; while (j > 0 && q.surah[j - 1] === q.surah[i] && q.ayah[j - 1] === q.ayah[i]) j--; return j; }
+async function prefetchWords(i) {                   // the next few words, either way they may be played
+  if (!ctx) return;
+  try {
+    const r = ref(i), end = Math.min(ayahEnd(i), i + 3);
+    for (const u of wordAudioUrls(r.s, r.a, r.w, q.wi[end])) buffer(u).catch(() => {});
+    cutsFor(+$('reciter').value, r.s);
+  } catch (e) {}
 }
 function tone() {                                   // a short, gentle tone
   const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
@@ -123,13 +206,31 @@ const WORKLET = `class Cap extends AudioWorkletProcessor{constructor(){super();t
 process(inp){const x=inp[0]&&inp[0][0];if(!x)return true;for(let i=0;i<x.length;i++){this.acc+=1;if(this.acc>=this.r){this.acc-=this.r;const f=this.acc/this.r;this.buf[this.n++]=x[i]*(1-f)+this.prev*f;if(this.n===1600){this.port.postMessage(this.buf.slice());this.n=0;}}this.prev=x[i];}return true;}}
 registerProcessor('cap',Cap);`;
 async function openMic() {
-  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+  // iPhone Safari only lets audio start straight from the tap, so the audio context comes first
   const AC = window.AudioContext || window.webkitAudioContext;
-  ctx = new AC(); await ctx.resume();
-  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })));
-  const src = ctx.createMediaStreamSource(stream); node = new AudioWorkletNode(ctx, 'cap');
-  node.port.onmessage = (e) => { if (session && running) session.push(e.data); };
-  const mute = ctx.createGain(); mute.gain.value = 0; src.connect(node).connect(mute).connect(ctx.destination);
+  ctx = new AC(); const resumed = ctx.resume().catch(() => {});
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
+  catch (e) { try { ctx.close(); } catch (x) {} ctx = null; throw e; }
+  await resumed; if (ctx.state !== 'running') await ctx.resume().catch(() => {});
+  const src = ctx.createMediaStreamSource(stream), mute = ctx.createGain(); mute.gain.value = 0;
+  if (ctx.audioWorklet && window.AudioWorkletNode) {
+    await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })));
+    node = new AudioWorkletNode(ctx, 'cap');
+    node.port.onmessage = (e) => onSamples(e.data);
+  } else {                                           // older browsers: same 16 kHz chunks, from the main thread
+    node = ctx.createScriptProcessor(4096, 1, 1);
+    const r = ctx.sampleRate / 16000; let acc = 0, prev = 0, out = new Float32Array(1600), n = 0;
+    node.onaudioprocess = (e) => {
+      const x = e.inputBuffer.getChannelData(0);
+      for (let i = 0; i < x.length; i++) { acc += 1; if (acc >= r) { acc -= r; const f = acc / r; out[n++] = x[i] * (1 - f) + prev * f; if (n === 1600) { onSamples(out); out = new Float32Array(1600); n = 0; } } prev = x[i]; }
+    };
+  }
+  src.connect(node).connect(mute).connect(ctx.destination);
+}
+function onSamples(x) {
+  if (!session || !running) return;
+  session.push(x);
+  if (rec16 && rec16.length < 16000 * 60 * 45 / 1600) { const y = new Int16Array(x.length); for (let k = 0; k < x.length; k++) y[k] = Math.max(-1, Math.min(1, x[k])) * 32767; rec16.push(y); }
 }
 function closeMic() { try { stream && stream.getTracks().forEach((t) => t.stop()); node && node.disconnect(); ctx && ctx.close(); } catch (e) {} stream = node = ctx = null; }
 
@@ -140,11 +241,11 @@ function whereText(i) { const r = ref(Math.max(0, Math.min(i, q.W.length - 1)));
 
 async function start() {
   if (running || !ready) return;
-  const a = +$('from').value, b = +$('to').value, lo = Math.min(a, b), hi = Math.max(a, b);
-  store.set('from', a); store.set('to', b); store.set('reciter', +$('reciter').value);
-  try { await openMic(); } catch (e) { alert('The microphone is needed to listen to your recitation.'); return; }
+  saveChoices();
+  try { await openMic(); } catch (e) { console.error('mic', e, e && e.stack); alert('The microphone could not start (' + (e && e.message || e) + '). Allow the microphone for this site and try again.'); return; }
   try { wake = await navigator.wakeLock.request('screen'); } catch (e) {}
-  session = new Session(q, infer, [q.surahStart[lo - 1], q.surahStart[hi]], englishReady);
+  session = new Session(q, infer, rangeWords(), englishReady);
+  lastMistake = { i: -1, t: 0 }; rec16 = $('keep').checked ? [] : null;
   log = []; startedAt = Date.now(); hint = { pos: -1, n: 0 }; inferMs = []; running = true;
   document.body.dataset.view = 'session'; status('Listening', 'Start reciting from anywhere in your range');
   loop();
@@ -160,18 +261,21 @@ async function loop() {
 async function handle(e) {
   if (!running) return;
   if (e.type === 'located') { status('Listening', whereText(e.index)); prefetch(e.index); }
-  else if (e.type === 'progress') { status('Listening', whereText(e.index - 1)); if (q.wi[e.index] === 0 || q.wi[e.index - 1] === 0) prefetch(e.index); }
+  else if (e.type === 'progress') { status('Listening', whereText(e.index - 1)); if (q.wi[e.index] === 0 || q.wi[e.index - 1] === 0) prefetch(e.index); prefetchWords(e.index); }
   else if (e.type === 'back') { status('Listening', whereText(e.index)); }
   else if (e.type === 'mistake') {
     busy = true; session.mute();
-    const i = e.index, j = Math.min(ayahEnd(i), i + 2);
+    // the same place again soon after: give a little more, as a teacher would
+    const again = lastMistake.i === e.index && Date.now() - lastMistake.t < 90000;
+    const i = e.index, j = Math.min(ayahEnd(i), i + (again ? 4 : 2));
+    lastMistake = { i, t: Date.now() };
     log.push({ t: Date.now() - startedAt, kind: 'mistake', i, heard: e.heard });
     await tone(); await playWords(i, j).catch(() => {});
     await new Promise((r) => setTimeout(r, 180));
     hint = { pos: -1, n: 0 }; session.resume(i, false, j); busy = false; prefetch(i);
   }
   else if (e.type === 'utterance') {                 // a short stand-alone utterance: is it a command?
-    const s = session; hear(e.samples).then((text) => { const name = commandFor(text); lastHeard = text; if (s !== session || !running) return; s.commandResult(e.token, name); if (name) command(name); });
+    utterances.push(+(e.samples.length / 16000).toFixed(2)); const s = session; hear(e.samples).then((text) => { const name = commandFor(text); lastHeard = text; if (s !== session || !running) return; s.commandResult(e.token, name); if (name) command(name); });
   }
 }
 async function command(name) {
@@ -186,7 +290,7 @@ async function command(name) {
     await playWords(i, j).catch(() => {}); hint.n += j - i + 1; upto = j;
   } else if (name === 'repeat') {
     const last = pos - 1; let a0 = last; while (a0 > 0 && q.ayah[a0 - 1] === q.ayah[last] && q.surah[a0 - 1] === q.surah[last]) a0--;
-    await playWords(a0, ayahEnd(last)).catch(() => {});
+    await playWords(a0, ayahEnd(last), { whole: true }).catch(() => {});
   } else if (name === 'where') { const r = ref(Math.max(0, pos - 1)); await say(`Surah ${surahName(r.s)}, ayah ${r.a}`); }
   await new Promise((r) => setTimeout(r, 180));
   session.resume(pos, false, upto); busy = false;
@@ -196,6 +300,18 @@ function stop() {
   running = false; closeMic(); try { wake && wake.release(); } catch (e) {} wake = null;
   const hist = store.get('history', []); hist.unshift({ at: startedAt, mins: Math.round((Date.now() - startedAt) / 60000), log }); store.set('history', hist.slice(0, 20));
   document.body.dataset.view = 'summary'; renderSummary(log, startedAt);
+  const dl = $('download'); dl.hidden = !rec16 || !rec16.length;
+  if (rec16 && rec16.length) {
+    const n = rec16.reduce((m, c) => m + c.length, 0), head = new DataView(new ArrayBuffer(44));
+    const w = (o, str) => { for (let k = 0; k < 4; k++) head.setUint8(o + k, str.charCodeAt(k)); };
+    w(0, 'RIFF'); head.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); head.setUint32(16, 16, true); head.setUint16(20, 1, true); head.setUint16(22, 1, true);
+    head.setUint32(24, 16000, true); head.setUint32(28, 32000, true); head.setUint16(32, 2, true); head.setUint16(34, 16, true); w(36, 'data'); head.setUint32(40, n * 2, true);
+    const stamp = new Date(startedAt).toISOString().slice(0, 16).replace(/[:T]/g, '-');
+    dl.href = URL.createObjectURL(new Blob([head, ...rec16], { type: 'audio/wav' })); dl.download = `revision-${stamp}.wav`;
+    const lg = $('downloadlog'); lg.hidden = false;
+    lg.href = URL.createObjectURL(new Blob([JSON.stringify({ startedAt, range: rangeWords(), reciter: +$('reciter').value, log, played })], { type: 'application/json' })); lg.download = `revision-${stamp}.json`;
+  }
+  rec16 = null;
 }
 
 /* ---------------- after the session ---------------- */
@@ -250,18 +366,25 @@ function renderCommands() {
 let saving = null;
 async function saveOffline() {
   if (saving) { saving.stop = true; return; }
-  const a = +$('from').value, b = +$('to').value, lo = Math.min(a, b), hi = Math.max(a, b);
-  store.set('reciter', +$('reciter').value);
+  saveChoices(); const [lo, hi] = rangeSurahs(), [w0, w1] = rangeWords(), rec = +$('reciter').value;
   saving = { stop: false }; const job = saving;
   $('savebtn').textContent = 'Stop'; $('savenote').textContent = 'Saving…';
-  const total = index.surahs.slice(lo - 1, hi).reduce((n, x) => n + x.v, 0); let done = 0, failed = 0;
+  const total = index.surahs.slice(lo - 1, hi).reduce((n, x) => n + x.v, 0) + (w1 - w0) / 4; let done = 0, failed = 0;
   try {
     for (let s = lo; s <= hi && !job.stop; s++) {
-      const m = await surahTimings(s), urls = [...m.values()].map((x) => x.url);
+      const m = await surahTimings(s); cutsFor(rec, s);
+      const urls = [...m.entries()].filter(([a]) => { const g = firstWordOf(s, a); return g >= w0 && g < w1; }).map(([, x]) => x.url);
       for (let k = 0; k < urls.length && !job.stop; k += 4) {
         await Promise.all(urls.slice(k, k + 4).map((u) => fetch(u).then((r) => r.arrayBuffer()).catch(() => { failed++; })));
         done += Math.min(4, urls.length - k);
         $('savenote').textContent = `Saving… ${Math.round(100 * done / total)}%`;
+      }
+    }
+    if ($('voice').value !== 'reciter') {               // word-by-word recordings for the same range
+      for (let g = w0; g < w1 && !job.stop; g += 24) {
+        const urls = []; for (let k = g; k < Math.min(w1, g + 24); k++) { const r = ref(k); urls.push(...wordAudioUrls(r.s, r.a, r.w, r.w)); }
+        await Promise.all(urls.map((u) => fetch(u).then((r) => r.arrayBuffer()).catch(() => { failed++; })));
+        done += urls.length / 4; $('savenote').textContent = `Saving… ${Math.min(99, Math.round(100 * done / total))}%`;
       }
     }
     $('savenote').textContent = job.stop ? 'Stopped. What was saved stays saved.' : failed ? `Saved, except ${failed} āyāt that failed. Try again on Wi-Fi.` : 'Saved on this device. Corrections for this range will play with no signal.';
@@ -278,4 +401,4 @@ $('opencmds').onclick = () => { const d = $('cmdbox'); d.hidden = !d.hidden; if 
 $('resetcmds').onclick = () => { store.set('commands', DEFAULT_COMMANDS); renderCommands(); };
 document.addEventListener('visibilitychange', async () => { if (running && document.visibilityState === 'visible') { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} } });
 loadData().then(() => { renderHistory(); ensureWorker(); ensureEnglish(); }).catch(() => { $('load').textContent = 'Could not load the Qur\'an data. Check the connection and reload.'; });
-window.__rv = { played, get session() { return session; }, get heard() { return lastHeard; }, get englishReady() { return englishReady; }, get log() { return log; }, get inferMs() { return inferMs; }, start, stop };
+window.__rv = { played, utterances, hearMs, get session() { return session; }, get heard() { return lastHeard; }, get englishReady() { return englishReady; }, get log() { return log; }, get inferMs() { return inferMs; }, start, stop };
