@@ -289,6 +289,8 @@ Update, night of 21 to 22 December (branch revise-natural-audio). Corrections: t
 
 22 December, midday: Teo's iPhone kept showing the old page (the service worker served the saved copy first). sw.js now fetches the page fresh whenever online and uses the saved copy only offline (cache renamed revise-shell-v2; v1 deleted). The default is now the whole Qurʾān; when the chosen range is narrower and five words in a row match elsewhere, the tracker follows the recitation there (al-Qamar was being ignored with a sūrah 58 to 114 range). The page shows a version label (home screen and session status line) to confirm which version is running.
 
+22 December, afternoon (Teo's first real use): a command now counts if any of its phrases appears as whole words anywhere in what was heard ("what's coming next", "I don't know" mean next). Help is now one word first (word-by-word audio), then on a second ask the chosen reciter reads the next few words, then it carries on. Tapping for help just after finishing an āyah used to play that āyah's last word (the phone had not yet looked at the last second of audio); help now first runs one fresh look and counts any word already said in full (Session.settle). Checked: ar-Raḥmān, five taps right after refrains with the last 1.2 s unseen, 5 of 5 now start at the next āyah (before: 3 of 5 played تكذبان).
+
 Next: try it on Teo's iPhone, tune the two thresholds in core.js DEFAULTS from a real session, then decide on the native app.
 
 
