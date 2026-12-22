@@ -12,6 +12,7 @@
 @font-face { font-family: "KFGQPC Hafs"; src: url("../quran-reader/fonts/kfgqpc-hafs.woff2") format("woff2"); font-display: swap; }
 :root { --bg: #0e1512; --panel: #16201c; --line: #26342e; --ink: #eef3ef; --soft: #9fb0a7; --gold: #d9b26a; --green: #57c08b; --red: #e58a7c; }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
 body { padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); }
 main { max-width: 560px; margin: 0 auto; }
@@ -51,6 +52,10 @@ ul.how b { color: var(--ink); font-weight: 600; }
 .ayah .mistake { color: var(--red); border-bottom: 2px solid var(--red); }
 .ayah .prompt { color: var(--gold); border-bottom: 2px dotted var(--gold); }
 .none { color: var(--soft); }
+.hint { color: var(--soft); font-size: 13px; margin: 6px 0 0; }
+label.check { display: flex; gap: 10px; align-items: center; margin: 14px 0 0; font-size: 14px; color: var(--soft); }
+label.check input { width: 20px; height: 20px; accent-color: var(--green); }
+a.dl { display: block; color: var(--gold); margin: 10px 0; font-size: 15px; }
 .credit { font-size: 12.5px; color: #71827a; margin-top: 26px; }
 .credit a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
@@ -63,17 +68,31 @@ ul.how b { color: var(--ink); font-weight: 600; }
     <h1>Hands-free revision</h1>
     <p class="lead">Recite from memory. A wrong word gets a soft tone and the right words in a reciter's voice. Pauses are left alone.</p>
     <div class="panel">
-      <div class="two">
-        <div><label for="from">Memorised from</label><select id="from"></select></div>
+      <label for="scope">Revise</label>
+      <select id="scope" style="margin-bottom:14px">
+        <option value="surahs">A range of sūrahs</option>
+        <option value="juz">One juz</option>
+        <option value="all">The whole Qurʾān</option>
+      </select>
+      <div class="two" id="surahrow">
+        <div><label for="from">From</label><select id="from"></select></div>
         <div><label for="to">to</label><select id="to"></select></div>
       </div>
-      <label for="reciter">Corrections in the voice of</label><select id="reciter"></select>
+      <div id="juzrow" hidden style="margin-bottom:14px"><label for="juz">Juz</label><select id="juz"></select></div>
+      <label for="reciter">Corrections in the voice of</label><select id="reciter" style="margin-bottom:14px"></select>
+      <label for="voice">How corrections sound</label>
+      <select id="voice">
+        <option value="natural">Natural</option>
+        <option value="words">Word by word only</option>
+      </select>
+      <p class="hint">Natural: the reciter's own phrase when it can be cut at a real pause, otherwise each word read clearly on its own. Nothing is clipped.</p>
+      <label class="check"><input type="checkbox" id="keep"> Keep a recording of this session to send to Claude for tuning</label>
     </div>
     <div id="load">Loading…</div><div class="track"><div id="bar"></div></div>
     <button id="start" disabled>Start</button>
     <div class="panel" style="margin-top:16px">
       <ul class="how">
-        <li>Tap Start once, then just recite from anywhere in your range.</li>
+        <li>Tap Start once, then just recite from anywhere in what you chose.</li>
         <li>Say <b>"what's next"</b> or <b>"help"</b> for the next few words, <b>"more"</b> for more.</li>
         <li><b>"Repeat"</b> replays the last āyah. <b>"Where am I"</b> says the sūrah and āyah.</li>
         <li>Keep this page open with the screen on. The mistake list appears after you stop.</li>
@@ -92,7 +111,7 @@ ul.how b { color: var(--ink); font-weight: 600; }
       <button class="linkish" id="savebtn">Save for offline</button>
     </div>
     <div id="history"></div>
-    <p class="credit">Recitation is recognised on this device; no audio leaves it. Model: <a href="https://huggingface.co/mrmuminov/quran-fastconformer-ctc-ar">Quranic character-level CTC</a> by mrmuminov (CC BY 4.0), built on NVIDIA's Arabic FastConformer (CC BY 4.0). Recitation audio and word timings: Quran.com. Text: KFGQPC Ḥafṣ.</p>
+    <p class="credit">Recitation is recognised on this device; no audio leaves it. Model: <a href="https://huggingface.co/mrmuminov/quran-fastconformer-ctc-ar">Quranic character-level CTC</a> by mrmuminov (CC BY 4.0), built on NVIDIA's Arabic FastConformer (CC BY 4.0). Recitation audio, word-by-word audio and word timings: Quran.com. Text: KFGQPC Ḥafṣ.</p>
   </section>
   <section id="session">
     <div class="pulse"></div>
@@ -104,6 +123,8 @@ ul.how b { color: var(--ink); font-weight: 600; }
     <h1>Session summary</h1>
     <p id="sumhead"></p>
     <div id="summary"></div>
+    <a id="download" class="dl" hidden>Download the session recording</a>
+    <a id="downloadlog" class="dl" hidden>Download the session log</a>
     <button id="again" style="width:100%;margin-top:8px">Done</button>
   </section>
 </main>

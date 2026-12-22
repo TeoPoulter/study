@@ -175,7 +175,7 @@ export class Session {
     this.marks = [];                               // sample offsets in buf where a real pause happened
     this.mode = 'search'; this.base = 0; this.pos = -1; this.insert = null;
     this.bad = null; this.clock = 0;               // seconds of audio pushed in total
-    this.vad = { floor: 1e-4, hang: 0, sil: 0, speaking: false, pre: new Float32Array(0) };
+    this.vad = { level: 0, floor: 1e-4, hang: 0, sil: 0, speaking: false, pre: new Float32Array(0) };
     this.strikes = 0; this.paused = false; this.lastSpeech = 0; this.fresh = 0;
     this.safe = -1; this.wantCommands = !!commands; this.hold = null; this.checked = null; this.epoch = 0; this.startedFresh = true;
   }
@@ -192,7 +192,7 @@ export class Session {
       e = Math.sqrt(e / F);
       v.floor = e < v.floor ? e : Math.min(v.floor * 1.003 + 1e-7, 0.05);
       const loud = e > Math.max(v.floor * 3.2, 0.0035);
-      if (loud) { v.hang = 18; if (v.sil >= 35 && this.len) { this.marks.push(this.len); this.markSeq = (this.markSeq || 0) + 1; } v.sil = 0; v.speaking = true; this.lastSpeech = this.clock; }
+      if (loud) { v.level = v.level ? v.level * 0.995 + e * 0.005 : e; v.hang = 18; if (v.sil >= 35 && this.len) { this.marks.push(this.len); this.markSeq = (this.markSeq || 0) + 1; } v.sil = 0; v.speaking = true; this.lastSpeech = this.clock; }
       else { v.sil++; if (v.hang > 0) v.hang--; else v.speaking = false; }
       if (loud || v.hang > 0) this._append(all.subarray(i, i + F));
     }
@@ -209,7 +209,7 @@ export class Session {
   _overflow() {                                     // too much audio held: let go of the oldest, on a word boundary
     const need = this.len - (this.o.MAXWIN - 3) * SR; let cut = null;
     if (this.mode === 'track' && this.lastAl) for (const w of this.lastAl) if (w.g >= 0 && w.a * HOP >= need) { cut = w; break; }
-    if (cut) { this._drop(Math.max(0, cut.a - 1) * HOP); this.base = cut.g; }
+    if (cut) { this._drop(Math.max(0, cut.a - 3) * HOP); this.base = cut.g; }
     else { this._drop(this.len - 2 * SR); if (this.mode === 'track' && this.pos > this.base) this.base = this.pos; }
     this.lastAl = undefined; this.bad = null;
   }
@@ -267,7 +267,11 @@ export class Session {
     if (this.cache && this.cache.len === lenAt) { R = this.cache.R; T = this.cache.T; this.cache.quiet = quiet; }
     else { ({ R, T } = await this.infer(this.buf.slice(0, lenAt))); this.cache = { len: lenAt, R, T, quiet }; if (this.len < lenAt) this.cache = null; }
     if (this.paused || T < 8) return ev;
-    const now = T / FPS + quiet, o = this.o;
+    const now = T / FPS + quiet;
+    // in road noise, be slower to call something a mistake: the bar rises as the recitation gets closer to the noise
+    const snr = this.vad.level > 0 ? 20 * Math.log10(this.vad.level / Math.max(this.vad.floor, 1e-5)) : 30;
+    const o = { ...this.o, TH: this.o.TH * Math.min(1.6, Math.max(1, 1 + (22 - snr) / 20)) };
+    this.snr = snr;
 
     // A short utterance on its own (a pause before it, a pause after it) may be a spoken command in English.
     // Hand it out to be checked; until the answer comes back, nothing in it is judged as recitation.
@@ -279,7 +283,8 @@ export class Session {
     }
 
     if (this.mode === 'search') {
-      const g = greedyWords(R, T), hit = g.length >= 3 ? this.locate(g) : null;
+      const g = greedyWords(R, T), found = g.length >= 4 ? this.locate(g) : null;
+      const hit = found && found.n >= 2 ? found : null;   // at least four words in a row agree: a short phrase can belong to a similar verse
       // drifting into a similar passage soon after being corrected is a mistake, not a new starting point
       if (hit && this.anchor && this.clock - this.anchor.t < 45) {
         const at = hit.off + hit.first;
@@ -291,7 +296,7 @@ export class Session {
       }
       if (hit) {
         this.anchor = null;
-        const cut = g[hit.first].a; this._drop(Math.max(0, cut - 2) * HOP);
+        const cut = g[hit.first].a; this._drop(Math.max(0, cut - 3) * HOP);
         this.base = hit.off + hit.first; this.mode = 'track'; this.pos = this.base; this.bad = null; this.strikes = 0; this.fresh = SR;
         ev.push({ type: 'located', index: this.base });
       } else if (now > 9) this._drop(4 * SR);
@@ -314,16 +319,23 @@ export class Session {
       if (confirmed) {
         const g = exp[confirmed - 1].g;
         if (g >= 0 && g + 1 > this.pos) { this.pos = g + 1; this.strikes = 0; this.flex = 0; ev.push({ type: 'progress', index: this.pos }); }
-        if (confirmed >= 4 && now > 5) {             // forget what is safely behind us, keeping two words of run-up
-          const k = confirmed - 2;
-          if (exp[k].g >= 0) { this._drop(Math.min(lenAt, (al[k - 1].b + 1) * HOP)); this.base = exp[k].g; this.safe = exp[confirmed - 1].g + 1; if (this.insert && this.insert.at < this.base) this.insert = null; this.lastAl = null; }
+        if (confirmed >= 5 && now > 5) {             // forget what is safely behind us, keeping two words of run-up
+          // cut a little before the first letter of a confirmed word, never inside the word after it
+          const k = confirmed - 3;
+          if (k >= 0 && exp[k].g >= 0) { this._drop(Math.min(lenAt, Math.max(0, al[k].a - 3) * HOP)); this.base = exp[k].g; this.safe = exp[confirmed - 1].g + 1; if (this.insert && this.insert.at < this.base) this.insert = null; this.lastAl = null; }
         }
       }
       if (this.lastAl !== null) this.lastAl = al.map((x, i) => ({ a: x.a, g: exp[i].g }));
       else this.lastAl = undefined;
       return ev;
     }
-    // something other than the expected word. Be sure before acting.
+    // something other than the expected word. If that word on its own fits what was said (it was only stretched
+    // over the wrong word after it), the slip is the next word.
+    if (bad + 1 < exp.length) {
+      const sub = forceAlign(R, T, exp.slice(0, bad + 1).map((e) => e.w));
+      const last = sub[bad];
+      if (sub.length === bad + 1 && last.gap < o.TH * 0.6 && Math.abs(last.extra) < 2) bad += 1;
+    }
     const gi = exp[bad].g, key = gi + ':' + (exp[bad].g < 0 ? bad : '');
     if (!this.bad || this.bad.key !== key) { this.bad = { key, since: this.clock }; return ev; }
     if (this.clock - this.bad.since < o.HOLD) return ev;
@@ -348,17 +360,21 @@ export class Session {
     const sStart = this.q.surahStart[this.q.surah[target] - 1];        // going back stays inside the surah
     for (let k = 1; k <= 14; k++) if (target - k >= Math.max(this.range[0], sStart)) cands.push(target - k);
     let maybeBack = false;
-    for (const c of cands) {
-      const alt = forceAlign(R, T, this.q.W.slice(c, c + 8), startF);
-      // two whole words match so far, but a third is needed to be sure: wait for it
-      if (alt.length === 2 && this.vad.speaking && alt.every((x) => x.gap < o.TH * 0.6) && Math.abs(alt[0].extra) < 2) maybeBack = true;
+    // a repeat may begin with the tail of the word before it: also try starting at each of the first words heard
+    const onsets = [startF];
+    for (const g of greedyWords(R, T, startF).slice(0, 3)) { const a = Math.max(startF, g.a - 2); if (!onsets.includes(a)) onsets.push(a); }
+    for (const c of cands) for (const from of onsets) {
+      const alt = forceAlign(R, T, this.q.W.slice(c, c + 8), from);
+      // two whole words match so far, but a third is needed to be sure: wait for it while it is being said
+      let whole = 0; while (whole < alt.length && alt[whole].gap < o.TH * 0.6 && Math.abs(alt[whole].extra) < 2) whole++;
+      if (whole >= 2 && whole < 3 && this.vad.speaking && (alt.length === whole || (alt[whole].gap < o.TH && alt[whole].extra < -1))) maybeBack = true;
       const need = 3, letters = this.q.W.slice(c, c + need).join('').length;
       if (alt.length >= need && letters >= 6 && alt.slice(0, need).every((x) => x.gap < o.TH * 0.6 && Math.abs(x.extra) < 2)) {
         this._drop(Math.min(lenAt, startF * HOP)); this.base = c; this.pos = c; this.safe = -1; this.insert = null; this.bad = null; this.fresh = SR;
         ev.push({ type: c > target ? 'progress' : 'back', index: c }); return ev;
       }
     }
-    if (maybeBack && heardFor < 3) return ev;
+    if (maybeBack && heardFor < 6) return ev;
     // 4. already corrected here once and still somewhere else: if that is clearly another place, follow it
     const said = greedyWords(R, T, startF);
     if (this.strikes >= 1 && said.length >= 4) {
@@ -385,7 +401,8 @@ export class Session {
   resume(index, research = false, upto = -1) {
     this.len = 0; this.marks = []; this.fresh = 0; this.bad = null; this.insert = null; this.paused = false; this.cache = null; this.lastAl = undefined; this.hold = null; this.epoch++; this.startedFresh = true;
     this.vad.sil = 0; this.vad.hang = 0; this.vad.pre = new Float32Array(0);
-    this.safe = -1; this.flex = upto >= index ? upto + 1 : 0;
+    // right after a correction or prompt, carrying on from anywhere a little ahead is accepted without a fuss
+    this.safe = -1; this.flex = Math.min(this.q.W.length - 1, Math.max(upto + 1, index + 20));
     if (research || this.strikes >= 3) { this.anchor = research ? null : { i: index, t: this.clock }; this.mode = 'search'; this.strikes = 0; this.pos = -1; } else { this.base = index; this.mode = 'track'; }
   }
   mute() { this.paused = true; }
