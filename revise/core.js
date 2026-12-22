@@ -403,6 +403,18 @@ export class Session {
     return ev;
   }
   uttId(mark) { return (mark > 0 ? 'm' + this.markSeq : 'start') + ':' + this.epoch; }
+  /* asked for help: also count words already said but not yet confirmed (e.g. the last word of an āyah just finished) */
+  async settle() {
+    if (this.mode !== 'track' || this.len < SR * 0.3) return this.pos;
+    let R, T;                                            // look at everything heard up to this moment
+    if (this.cache && this.cache.len === this.len) ({ R, T } = this.cache);
+    else { const lenAt = this.len; ({ R, T } = await this.infer(this.buf.slice(0, lenAt))); if (this.len !== lenAt) return this.pos; }
+    const exp = this.expected(40), al = forceAlign(R, T, exp.map((e) => e.w));
+    let k = 0;
+    while (k < al.length && al[k].gap < this.o.TH && al[k].extra > -2) k++;
+    for (let m = k - 1; m >= 0; m--) if (exp[m].g >= 0) { if (exp[m].g + 1 > this.pos) this.pos = exp[m].g + 1; break; }
+    return this.pos;
+  }
   /* the answer for an 'utterance' event: name of the command, or null if it was not one */
   commandResult(token, name) {
     if (this.hold === token) this.hold = null;

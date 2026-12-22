@@ -7,7 +7,7 @@ const store = { get: (k, d) => { try { const v = localStorage.getItem('rv.' + k)
 const RECITERS = [[6, 'Mahmoud Khalil al-Husary'], [12, 'al-Husary (teaching pace)'], [9, 'Muhammad Siddiq al-Minshawi'], [7, 'Mishari al-Afasy'], [2, 'Abdul Basit (murattal)'], [3, 'Abdur-Rahman as-Sudais'], [10, 'Saud ash-Shuraym'], [4, 'Abu Bakr ash-Shatri'], [5, 'Hani ar-Rifai'], [11, 'Muhammad at-Tablawi']];
 // Spoken commands are English so they cannot be confused with recitation. The phrases are editable on the page.
 const DEFAULT_COMMANDS = [
-  { name: 'next', say: "what's next", does: 'the next few words', phrases: ["what's next", 'what is next', 'what next', 'help', 'help me', 'next'] },
+  { name: 'next', say: "what's next", does: 'one word, then the reciter if you ask again', phrases: ['next', 'help', "don't know", 'no idea'] },
   { name: 'more', say: 'more', does: 'a few more words', phrases: ['more', 'some more', 'more please'] },
   { name: 'repeat', say: 'repeat', does: 'the last āyah again', phrases: ['repeat', 'repeat that', 'again'] },
   { name: 'where', say: 'where am I', does: 'says the sūrah and āyah', phrases: ['where am i', 'where am i now'] },
@@ -16,7 +16,7 @@ const DEFAULT_COMMANDS = [
 
 let q = null, index = null, worker = null, ready = false, session = null, running = false;
 let utterances = [], hearMs = [], lastHeard = '', lastMistake = { i: -1, t: 0 }, rec16 = null;
-let ctx = null, stream = null, node = null, wake = null, log = [], startedAt = 0, hint = { pos: -1, n: 0 }, busy = false, inferMs = [];
+let ctx = null, stream = null, node = null, wake = null, log = [], startedAt = 0, hint = { pos: -1, n: 0, asks: 0 }, busy = false, inferMs = [];
 const pending = new Map(); let seq = 0;
 
 /* ---------------- model ---------------- */
@@ -38,13 +38,13 @@ function infer(samples) {
 
 /* ---------------- English command recogniser (separate small model) ---------------- */
 let english = null, englishReady = false, heardSeq = 0; const hearing = new Map();
-const BUILD = '22 Dec b4';
+const BUILD = '22 Dec b5';
 let englishState = 'not started';
 // one quiet line on the session screen saying whether voice commands work and what was last heard
 function showCmd(note) {
   const el = $('cmdline'); if (!el) return;
   if (note !== undefined) { el.textContent = note; return; }
-  el.textContent = (englishState === 'ready' ? 'Say "what\u2019s next" after a pause, or tap the screen'
+  el.textContent = (englishState === 'ready' ? 'Say "next" after a pause, or tap the screen'
     : englishState === 'loading' ? 'Voice commands loading\u2026 tap the screen for the next words'
     : 'Voice commands unavailable (' + englishState.slice(0, 60) + '). Tap the screen for the next words') + ' · ' + BUILD;
 }
@@ -66,9 +66,12 @@ function hear(samples) {
   const t0 = performance.now();
   return new Promise((done) => { const id = ++heardSeq; hearing.set(id, (t) => { hearMs.push(Math.round(performance.now() - t0)); done(t); }); english.postMessage({ type: 'hear', id, samples }, [samples.buffer]); setTimeout(() => { if (hearing.delete(id)) { hearMs.push(-1); done(''); } }, 12000); });
 }
+// A command counts if any of its phrases appears as whole words anywhere in what was heard
+// ("what's coming next", "next please", "I don't know"). Checked in this order so "stop listening" wins.
 function commandFor(text) {
-  const t = plain(text); if (!t) return null;
-  for (const c of commands()) if (c.phrases.some((p) => plain(p) === t)) return c.name;
+  const t = ' ' + plain(text) + ' '; if (!t.trim()) return null;
+  const order = ['stop', 'where', 'repeat', 'next', 'more'], list = commands();
+  for (const name of order) for (const c of list.filter((x) => x.name === name)) if (c.phrases.some((p) => plain(p) && t.includes(' ' + plain(p) + ' '))) return c.name;
   return null;
 }
 
@@ -170,10 +173,10 @@ function reciterSpan(tab, w0, w1, n) {
 }
 const played = [];
 // plays words i..j (same āyah, global word indices)
-async function playWords(i, j, { whole = false } = {}) {
+async function playWords(i, j, { whole = false, single = false } = {}) {
   if (!ctx) return;
   const r = ref(i), n = ayahEnd(i) - ayahStart(i) + 1, w0 = r.w, w1 = q.wi[j], rec = +$('reciter').value, mode = $('voice').value;
-  if (mode !== 'words') {
+  if (mode !== 'words' && !single) {
     try {
       const t = (await surahTimings(r.s)).get(r.a), tabs = await cutsFor(rec, r.s), tab = tabs && tabs[r.a - 1];
       let span = whole && tab ? { from: tab.c[0] / 1000, to: tab.c[n] / 1000 } : reciterSpan(tab, w0, w1, n);
@@ -252,7 +255,12 @@ function onSamples(x) {
 function closeMic() { try { stream && stream.getTracks().forEach((t) => t.stop()); node && node.disconnect(); ctx && ctx.close(); } catch (e) {} stream = node = ctx = null; }
 
 /* ---------------- the session ---------------- */
-const commands = () => store.get('commands', DEFAULT_COMMANDS).filter((c) => c.on !== false);
+const commands = () => {
+  const list = store.get('commands', DEFAULT_COMMANDS);
+  const next = list.find((c) => c.name === 'next');
+  if (next) for (const p of DEFAULT_COMMANDS[0].phrases) if (!next.phrases.includes(p)) next.phrases.push(p);
+  return list.filter((c) => c.on !== false);
+};
 function status(main, sub = '') { $('state').textContent = main; $('where').textContent = sub; }
 function whereText(i) { const r = ref(Math.max(0, Math.min(i, q.W.length - 1))); return `${surahName(r.s)} · ${r.a}`; }
 
@@ -263,7 +271,7 @@ async function start() {
   try { wake = await navigator.wakeLock.request('screen'); } catch (e) {}
   session = new Session(q, infer, rangeWords(), englishReady);
   lastMistake = { i: -1, t: 0 }; rec16 = $('keep').checked ? [] : null;
-  log = []; startedAt = Date.now(); hint = { pos: -1, n: 0 }; inferMs = []; running = true;
+  log = []; startedAt = Date.now(); hint = { pos: -1, n: 0, asks: 0 }; inferMs = []; running = true;
   document.body.dataset.view = 'session'; status('Listening', 'Start reciting from anywhere in your range'); showCmd();
   loop();
 }
@@ -289,7 +297,7 @@ async function handle(e) {
     log.push({ t: Date.now() - startedAt, kind: 'mistake', i, heard: e.heard });
     await tone(); await playWords(i, j).catch(() => {});
     await new Promise((r) => setTimeout(r, 180));
-    hint = { pos: -1, n: 0 }; session.resume(i, false, j); busy = false; prefetch(i);
+    hint = { pos: -1, n: 0, asks: 0 }; session.resume(i, false, j); busy = false; prefetch(i);
   }
   else if (e.type === 'utterance') {                 // a short stand-alone utterance: is it a command?
     utterances.push(+(e.samples.length / 16000).toFixed(2)); const s = session;
@@ -303,14 +311,21 @@ async function handle(e) {
 }
 async function command(name) {
   busy = true; session.mute();
+  await session.settle().catch(() => {});             // count the words just finished, so help starts after them
   const pos = Math.max(session.pos, session.range[0]), have = session.pos >= 0; let upto = -1;
   if (name === 'stop') { busy = false; stop(); return; }
   if (!have) { await say('Start reciting and I will find your place.'); session.paused = false; busy = false; return; }
   if (name === 'next' || name === 'more') {
-    if (hint.pos !== pos) hint = { pos, n: 0 };
-    const i = pos + hint.n, j = Math.min(ayahEnd(i), i + 2);
-    if (!hint.n) log.push({ t: Date.now() - startedAt, kind: 'prompt', i: pos });
-    await playWords(i, j).catch(() => {}); hint.n += j - i + 1; upto = j;
+    // first ask: just the next word. Ask again: the reciter reading the next few words. Again: carry on.
+    if (hint.pos !== pos) hint = { pos, n: 0, asks: 0 };
+    hint.asks++;
+    if (hint.asks === 1) {
+      log.push({ t: Date.now() - startedAt, kind: 'prompt', i: pos });
+      await playWords(pos, pos, { single: true }).catch(() => {}); hint.n = 1; upto = pos;
+    } else {
+      const i = hint.asks === 2 ? pos : Math.min(pos + hint.n, q.W.length - 1), j = Math.min(ayahEnd(i), i + 3);
+      await playWords(i, j).catch(() => {}); hint.n = j - pos + 1; upto = j;
+    }
   } else if (name === 'repeat') {
     const last = pos - 1; let a0 = last; while (a0 > 0 && q.ayah[a0 - 1] === q.ayah[last] && q.surah[a0 - 1] === q.surah[last]) a0--;
     await playWords(a0, ayahEnd(last), { whole: true }).catch(() => {});
