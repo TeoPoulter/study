@@ -2,6 +2,7 @@
 // Only ever given a short stand-alone utterance, never the recitation itself.
 import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5';
 env.allowLocalModels = false;
+env.backends.onnx.wasm.numThreads = 1;   // iPhone Safari: one thread, less memory
 let asr = null, loading = null;
 function load() {
   if (!loading) loading = pipeline('automatic-speech-recognition', 'onnx-community/whisper-tiny.en', { dtype: 'q8', device: 'wasm' }).then((p) => { asr = p; self.postMessage({ type: 'ready' }); });
