@@ -1,8 +1,8 @@
 // Lets the revision page work with little or no signal: the page, the Qur'an data and the recitation
 // audio it has used are kept on the device. The recitation model is cached separately by worker.js.
-const SHELL = 'revise-shell-v1', AUDIO = 'revise-audio-v1';
+const SHELL = 'revise-shell-v2', AUDIO = 'revise-audio-v1';
 self.addEventListener('install', (e) => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (e) => e.waitUntil(caches.delete('revise-shell-v1').then(() => self.clients.claim())));
 
 const isAudio = (u) => /^(verses\.quran\.com|mirrors\.quranicaudio\.com|download\.quranicaudio\.com|audio\.qurancdn\.com)$/.test(u.hostname) ||
   (u.hostname === 'api.quran.com' && u.pathname.includes('/recitations/'));
@@ -21,12 +21,17 @@ self.addEventListener('fetch', (e) => {
       if (res.ok) c.put(req, res.clone()).catch(() => {});
       return res;
     }));
-  } else if (isShell(u)) {                             // use the saved copy at once, refresh it in the background
+  } else if (isShell(u)) {                             // the latest version when online; the saved copy only with no signal
     e.respondWith(caches.open(SHELL).then(async (c) => {
-      const hit = await c.match(req, { ignoreVary: true });
-      const fresh = fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()).catch(() => {}); return res; });
-      if (hit) { fresh.catch(() => {}); return hit; }
-      return fresh;
+      try {
+        const res = await fetch(req, { cache: 'no-cache' });
+        if (res.ok) c.put(req, res.clone()).catch(() => {});
+        return res;
+      } catch (err) {
+        const hit = await c.match(req, { ignoreVary: true });
+        if (hit) return hit;
+        throw err;
+      }
     }));
   }
 });

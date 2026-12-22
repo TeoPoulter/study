@@ -287,6 +287,8 @@ Update, night of 21 to 22 December (branch revise-natural-audio). Corrections: t
 
 22 December: on Teo's iPhone "what's next" did nothing (tracking itself worked). Cause not yet known; whisper-tiny.en may not load or may be slow in iPhone Safari. Added: a line on the session screen showing whether voice commands are ready, loading or unavailable (with the error) and what was last heard; tapping anywhere on the session screen except Stop gives the next words; the English worker runs one thread; the downloadable session log now includes the command recogniser's state, utterance lengths and recognition times.
 
+22 December, midday: Teo's iPhone kept showing the old page (the service worker served the saved copy first). sw.js now fetches the page fresh whenever online and uses the saved copy only offline (cache renamed revise-shell-v2; v1 deleted). The default is now the whole Qurʾān; when the chosen range is narrower and five words in a row match elsewhere, the tracker follows the recitation there (al-Qamar was being ignored with a sūrah 58 to 114 range). The page shows a version label (home screen and session status line) to confirm which version is running.
+
 Next: try it on Teo's iPhone, tune the two thresholds in core.js DEFAULTS from a real session, then decide on the native app.
 
 
