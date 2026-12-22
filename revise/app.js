@@ -38,14 +38,15 @@ function infer(samples) {
 
 /* ---------------- English command recogniser (separate small model) ---------------- */
 let english = null, englishReady = false, heardSeq = 0; const hearing = new Map();
+const BUILD = '22 Dec b4';
 let englishState = 'not started';
 // one quiet line on the session screen saying whether voice commands work and what was last heard
 function showCmd(note) {
   const el = $('cmdline'); if (!el) return;
   if (note !== undefined) { el.textContent = note; return; }
-  el.textContent = englishState === 'ready' ? 'Say "what\u2019s next" after a pause, or tap the screen'
+  el.textContent = (englishState === 'ready' ? 'Say "what\u2019s next" after a pause, or tap the screen'
     : englishState === 'loading' ? 'Voice commands loading\u2026 tap the screen for the next words'
-    : 'Voice commands unavailable (' + englishState.slice(0, 60) + '). Tap the screen for the next words';
+    : 'Voice commands unavailable (' + englishState.slice(0, 60) + '). Tap the screen for the next words') + ' · ' + BUILD;
 }
 function ensureEnglish() {
   if (english) return;
@@ -79,7 +80,7 @@ async function loadData() {
   ix.surahs.forEach((s) => { for (const sel of [from, to]) { const o = document.createElement('option'); o.value = s.n; o.textContent = `${s.n}. ${s.en}`; sel.appendChild(o); } });
   from.value = store.get('from', 58); to.value = store.get('to', 114);
   const juz = $('juz'); for (let k = 1; k <= 30; k++) { const o = document.createElement('option'); o.value = k; o.textContent = `Juz ${k}`; juz.appendChild(o); }
-  juz.value = store.get('juz', 30); $('scope').value = store.get('scope', 'surahs'); $('voice').value = store.get('voice', 'natural');
+  juz.value = store.get('juz', 30); $('scope').value = store.get('scope', 'all'); $('voice').value = store.get('voice', 'natural');
   $('scope').onchange = showScope; showScope();
   fetch('wbwmap.json').then((r) => r.json()).then((m) => { wbwMap = m; }).catch(() => {});
   const rec = $('reciter'); RECITERS.forEach(([id, name]) => { const o = document.createElement('option'); o.value = id; o.textContent = name; rec.appendChild(o); }); rec.value = store.get('reciter', 6);
@@ -423,5 +424,5 @@ $('again').onclick = () => { document.body.dataset.view = 'home'; renderHistory(
 $('opencmds').onclick = () => { const d = $('cmdbox'); d.hidden = !d.hidden; if (!d.hidden) renderCommands(); };
 $('resetcmds').onclick = () => { store.set('commands', DEFAULT_COMMANDS); renderCommands(); };
 document.addEventListener('visibilitychange', async () => { if (running && document.visibilityState === 'visible') { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} } });
-loadData().then(() => { renderHistory(); ensureWorker(); ensureEnglish(); }).catch(() => { $('load').textContent = 'Could not load the Qur\'an data. Check the connection and reload.'; });
+loadData().then(() => { renderHistory(); ensureWorker(); ensureEnglish(); const b = document.createElement('div'); b.className = 'build'; b.textContent = 'Version ' + BUILD; $('home').appendChild(b); }).catch(() => { $('load').textContent = 'Could not load the Qur\'an data. Check the connection and reload.'; });
 window.__rv = { played, utterances, hearMs, get englishState() { return englishState; }, get session() { return session; }, get heard() { return lastHeard; }, get englishReady() { return englishReady; }, get log() { return log; }, get inferMs() { return inferMs; }, start, stop };

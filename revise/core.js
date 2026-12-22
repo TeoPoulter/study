@@ -225,13 +225,18 @@ export class Session {
     return out;
   }
   locate(words) {                                   // where in the memorised range do these words come from?
-    if (!this.tri) {
-      this.tri = new Map(); const W = this.q.W;
-      for (let i = this.range[0]; i + 2 < this.range[1]; i++) { const k = W[i] + ' ' + W[i + 1] + ' ' + W[i + 2]; (this.tri.get(k) || this.tri.set(k, []).get(k)).push(i); }
+    // after a while with no match in the chosen range, look in the whole Qur'an (recited something else)
+    const wide = this.searchAll && (this.range[0] > 0 || this.range[1] < this.q.W.length);
+    const key = wide ? 'triAll' : 'tri';
+    if (!this[key]) {
+      const m = new Map(), W = this.q.W, [a, b] = wide ? [0, W.length] : this.range;
+      for (let i = a; i + 2 < b; i++) { const k = W[i] + ' ' + W[i + 1] + ' ' + W[i + 2]; (m.get(k) || m.set(k, []).get(k)).push(i); }
+      this[key] = m;
     }
+    const tri = this[key];
     const votes = new Map();
     for (let i = 0; i + 2 < words.length; i++) {
-      for (const p of this.tri.get(words[i].w + ' ' + words[i + 1].w + ' ' + words[i + 2].w) || []) {
+      for (const p of tri.get(words[i].w + ' ' + words[i + 1].w + ' ' + words[i + 2].w) || []) {
         const off = p - i, v = votes.get(off) || { n: 0, first: i }; v.n++; votes.set(off, v);
       }
     }
@@ -283,8 +288,14 @@ export class Session {
     }
 
     if (this.mode === 'search') {
-      const g = greedyWords(R, T), found = g.length >= 4 ? this.locate(g) : null;
-      const hit = found && found.n >= 2 ? found : null;   // at least four words in a row agree: a short phrase can belong to a similar verse
+      const g = greedyWords(R, T);
+      let found = g.length >= 4 ? this.locate(g) : null;
+      let hit = found && found.n >= 2 ? found : null;   // at least four words in a row agree: a short phrase can belong to a similar verse
+      if (!hit && g.length >= 6 && (this.range[0] > 0 || this.range[1] < this.q.W.length)) {
+        // recited something outside the chosen range: follow it if five words in a row agree elsewhere
+        this.searchAll = true; found = this.locate(g); this.searchAll = false;
+        hit = found && found.n >= 3 ? found : null;
+      }
       // drifting into a similar passage soon after being corrected is a mistake, not a new starting point
       if (hit && this.anchor && this.clock - this.anchor.t < 45) {
         const at = hit.off + hit.first;
