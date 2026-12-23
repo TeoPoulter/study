@@ -28,13 +28,13 @@ const film = $('.film'), lines = $$('.line img');
 if (film && !calm) {
   const img = $('.desert img'), sc = $$('.scene', film), hero = $('.hero .words'), AR = 2834 / 2007, FX = .55, FY = .757;
   let W, H, iw, ih, top, len, cur = -1;
-  const size = () => { const s = $('.stage'); W = s.clientWidth; H = s.clientHeight; iw = Math.max(W, H / AR); ih = iw * AR; img.style.width = iw + 'px'; top = film.offsetTop; len = film.offsetHeight - H; };
+  const size = () => { const s = $('.stage'); W = s.clientWidth; H = s.clientHeight; iw = Math.max(W, H * (W > 760 ? 1 : 1.42) / AR); ih = iw * AR; img.style.width = iw + 'px'; top = film.offsetTop; len = film.offsetHeight - H; };
   const show = (e, o) => { e.style.opacity = o; e.style.visibility = o > .002 ? 'visible' : 'hidden'; };
   const draw = p => {
     const s = p * 6.2;                                   // scenes, in screens
     const pan = ease(ramp(s, .05, 1.25)), zoom = ease(ramp(s, .85, 2.05));
-    const y0 = clamp(.36 * ih - .74 * H, 0, ih - H), y1 = clamp(FY * ih - H * .52, 0, ih - H);
-    const x0 = clamp(FX * iw - W * .55, 0, iw - W), z = 1 + zoom * .24, y = y0 + (y1 - y0) * pan;
+    const y0 = W > 760 ? clamp(.36 * ih - .74 * H, 0, ih - H) : 0, y1 = clamp(FY * ih - H * .52, 0, ih - H);
+    const xe = clamp(FX * iw - W * .55, 0, iw - W), xs = W > 760 ? xe : clamp(.22 * iw - W * .3, 0, iw - W), x0 = xs + (xe - xs) * pan, z = 1 + zoom * .24, y = y0 + (y1 - y0) * pan;
     const ox = FX * iw - x0, oy = FY * ih - y;           // the footprint on screen
     const cx = ox + (W * (W > 760 ? .7 : .52) - ox) * zoom, cy = oy + (H * .66 - oy) * zoom;
     img.style.transform = `translate3d(${clamp(cx - FX * iw * z, W - iw * z, 0)}px,${clamp(cy - FY * ih * z, H - ih * z, 0)}px,0) scale(${z})`;
@@ -54,6 +54,53 @@ if (film && !calm) {
   size(); addEventListener('resize', size); addEventListener('load', size); requestAnimationFrame(tick);
 } else if (lines.length && !calm) { const t = () => { lines.forEach(par); requestAnimationFrame(t); }; t(); }
 function par(i) { const r = i.parentElement.getBoundingClientRect(); if (r.bottom < -50 || r.top > innerHeight + 50) return; i.style.transform = `translate3d(0,${(clamp((r.top) / innerHeight, -1, 1)) * -7}%,0)`; }
+
+/* On a touch screen one swipe moves one step, however long the swipe is */
+const zones = []; let hop = 0;
+if (!calm && matchMedia('(pointer:coarse)').matches && film) {
+  root.classList.add('steps-on');
+  const q = $('.asks'), box = e => { const h = e.firstElementChild.offsetHeight; return [e.offsetTop, e.offsetHeight - h, h]; };
+  zones.push({ e: film, at: () => { const [a, l] = box(film); return [0, 1.45, 2.6, 3.45, 4.25, 5.22, 6.2].map(s => a + l * s / 6.2); } });
+  if (q) zones.push({ e: q, at: () => { const [a, l] = box(q); return [0, .3, .5, .7, .9].map(f => a + l * f); } });
+  const jump = y => scrollTo({ top: y, behavior: 'instant' }); let run = 0, t = null, prev = scrollY, down = false, want = null, rest = 0;
+  // wherever a stray scroll stops, the page comes to rest on a whole step
+  const settle = () => { clearTimeout(rest); rest = setTimeout(() => { if (run || down || hop) return down ? settle() : 0; const y = scrollY, z = inside(y); if (!z && want === null) return; const g = want ?? z.at()[nearest(z.at(), y)]; want = null; if (Math.abs(g - y) > 3) glide(g, 500); }, 130); };
+  const halt = () => { root.style.overflow = 'hidden'; setTimeout(() => root.style.overflow = '', 60); const g = want; if (Math.abs(g - scrollY) > innerHeight) jump(g); else glide(g, 450); want = null; };
+  addEventListener('touchstart', () => { down = true; }, { passive: true, capture: true }); ['touchend', 'touchcancel'].forEach(n => addEventListener(n, e => { down = e.touches.length > 0; if (!down && want !== null && !run) halt(); settle(); }, { passive: true }));
+  const glide = (y, ms) => { cancelAnimationFrame(run); want = null; const a = scrollY, t0 = performance.now(); const f = n => { const k = clamp((n - t0) / ms); jump(a + (y - a) * (k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2)); run = k < 1 ? requestAnimationFrame(f) : 0; prev = scrollY; }; run = requestAnimationFrame(f); };
+  const inside = y => zones.find(z => { const s = z.at(); return y >= s[0] - 2 && y <= s[s.length - 1] + 2; });
+  const nearest = (s, y) => s.reduce((b, v, i) => Math.abs(v - y) < Math.abs(s[b] - y) ? i : b, 0);
+  addEventListener('touchstart', e => {
+    if (e.touches.length > 1 || root.classList.contains('menu-open')) { t = null; return; }
+    const z = inside(scrollY); if (!z) { t = null; if (run) { cancelAnimationFrame(run); run = 0; } return; }
+    const s = z.at(); t = { x: e.touches[0].clientX, y: e.touches[0].clientY, z, s, i: run && t ? t.goal ?? nearest(s, scrollY) : nearest(s, scrollY), from: scrollY, busy: !!run, dy: 0 };
+  }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (!t || e.touches.length > 1) return; const dy = t.y - e.touches[0].clientY, dx = t.x - e.touches[0].clientX; t.dy = dy;
+    if (t.z.e === film && t.i === 0 && dy < 0 && scrollY < 4) return;          // pull to refresh still works
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dy) < 8) return;
+    if (e.cancelable) e.preventDefault(); if (t.busy) return;
+    const n = t.s[t.i + (dy > 0 ? 1 : -1)] ?? t.from + (dy > 0 ? innerHeight : -innerHeight); // the picture leans with the finger
+    jump(t.from + (n - t.from) * Math.min(.3, Math.abs(dy) / innerHeight * .5)); prev = scrollY;
+  }, { passive: false });
+  const done = () => {
+    if (!t) return; const { dy, i, s, z, busy } = t; if (busy) { t = { goal: i }; return; } if (z.e === film && i === 0 && dy < 0) { t = null; return; }
+    if (Math.abs(dy) < 6) { t = null; return; } const k = i + (Math.abs(dy) < 28 ? 0 : dy > 0 ? 1 : -1), h = z.e.firstElementChild.offsetHeight;
+    if (k >= s.length) glide(z.e.offsetTop + z.e.offsetHeight, 800); else if (k < 0) glide(s[0] - h, 800); else glide(s[k], z.e === film ? (i === 0 || k === 0 ? 1500 : 1250) : 550);
+    t = { goal: clamp(k, 0, s.length - 1) };
+  };
+  addEventListener('touchend', done, { passive: true }); addEventListener('touchcancel', done, { passive: true });
+  // a fast flick that starts outside is caught at the door
+  addEventListener('scroll', () => {
+    const y = scrollY; if (run || t && t.z) { prev = y; return; } if (want !== null && !down) { halt(); prev = scrollY; return; } settle();
+    for (const z of zones) { const s = z.at(), h = z.e.firstElementChild.offsetHeight, out = z.e.offsetTop + z.e.offsetHeight, end = s[s.length - 1]; let to = null;
+      if (z.e !== film && prev <= s[0] + 2 && y > s[0] + 2) to = s[0]; else if (prev >= out - h * .3 && y < out - h * .3 && y > s[0]) to = end;
+      if (to !== null && !hop) { root.style.overflow = 'hidden'; want = to; if (!down) { if (to === end) glide(to, 500); else jump(to); } setTimeout(() => root.style.overflow = '', 60); prev = to; return; } }
+    prev = y;
+  }, { passive: true });
+  // links that travel down the page on purpose are left alone
+  addEventListener('click', e => { const a = e.target.closest('a[href*="#"]'); if (a) { hop = 1; setTimeout(() => hop = 0, 2500); } }, true);
+}
 
 /* The book turns a little towards the pointer */
 const bk = $('.book .b'); if (bk && matchMedia('(hover:hover)').matches && !calm) addEventListener('pointermove', e => { bk.style.setProperty('--rx', ((e.clientX / innerWidth) - .5) * 22); bk.style.setProperty('--ry', (.5 - e.clientY / innerHeight) * 8); }, { passive: true });
