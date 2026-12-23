@@ -35,23 +35,19 @@ $$('.rise').forEach(e => io.observe(e));
 /* The film: down the dune, into the footprint, and through the door */
 const film = $('.film'), lines = $$('.line img');
 if (film && !calm) {
-  const img = $('.desert img'), sc = $$('.scene', film), hero = $('.hero .words'), AR = 2834 / 2007, FX = .55, FY = .757;
+  const img = $('.desert img'), sc = $$('.scene', film), hero = $('.hero .words'), AR = 2834 / 2007, FX = .55;
   let W, H, iw, ih, top, len, cur = -1;
   const size = () => { const s = $('.stage'); W = s.clientWidth; H = s.clientHeight; iw = Math.max(W, H * (W > 760 ? 1 : 1.42) / AR); ih = iw * AR; img.style.width = iw + 'px'; top = film.offsetTop; len = film.offsetHeight - H; };
   const show = (e, o) => { e.style.opacity = o; e.style.visibility = o > .002 ? 'visible' : 'hidden'; };
   const draw = p => {
-    const s = p * 6.2;                                   // scenes, in screens
-    const pan = ease(ramp(s, .05, 1.25)), zoom = ease(ramp(s, .85, 2.05));
-    const y0 = W > 760 ? clamp(.36 * ih - .74 * H, 0, ih - H) : 0, y1 = clamp(FY * ih - H * .52, 0, ih - H);
-    const xe = clamp(FX * iw - W * .55, 0, iw - W), xs = W > 760 ? xe : clamp(.22 * iw - W * .3, 0, iw - W), x0 = xs + (xe - xs) * pan, z = 1 + zoom * .24, y = y0 + (y1 - y0) * pan;
-    const ox = FX * iw - x0, oy = FY * ih - y;           // the footprint on screen
-    const cx = ox + (W * (W > 760 ? .7 : .52) - ox) * zoom, cy = oy + (H * .66 - oy) * zoom;
-    img.style.transform = `translate3d(${clamp(cx - FX * iw * z, W - iw * z, 0)}px,${clamp(cy - FY * ih * z, H - ih * z, 0)}px,0) scale(${z})`;
+    const s = p * 5;                                     // scenes, in screens
+    const y = W > 760 ? clamp(.36 * ih - .74 * H, 0, ih - H) : 0, x = W > 760 ? clamp(FX * iw - W * .55, 0, iw - W) : clamp(.22 * iw - W * .3, 0, iw - W);
+    img.style.transform = `translate3d(${-x}px,${-Math.min(ih - H, y + ramp(s, 0, .9) * H * .05)}px,0)`;
     const h = 1 - ramp(s, .1, .6); hero.style.opacity = h; hero.style.transform = `translateY(${-(1 - h) * 40}px)`; hero.style.visibility = h > .01 ? 'visible' : 'hidden';
-    show(sc[0], 1 - ramp(s, 1.75, 2.1));
-    const T = [[1.65, 2.05, 2.7, 2.95], [2.75, 3, 3.5, 3.75], [3.55, 3.8, 4.3, 4.55], [4.35, 4.6, 5.25, 5.5], [5.25, 5.75, 99, 100]];
+    show(sc[0], 1 - ramp(s, .5, .95));
+    const T = [[.45, .9, 1.5, 1.75], [1.55, 1.8, 2.3, 2.55], [2.35, 2.6, 3.1, 3.35], [3.15, 3.4, 4.05, 4.3], [4.05, 4.55, 99, 100]];
     T.forEach((t, i) => { const e = sc[i + 1], o = ramp(s, t[0], t[1]) * (1 - ramp(s, t[2], t[3])); show(e, o);
-      const im = $('img', e); if (im) im.style.transform = `scale(${1.08 - .07 * ramp(s, t[0], Math.min(t[3], 6.2))})`;
+      const im = $('img', e); if (im) im.style.transform = `scale(${1.08 - .07 * ramp(s, t[0], Math.min(t[3], 5))})`;
       $$('.words>*', e).forEach((w, k) => { const q = ease(ramp(s, t[0] + .15 + k * .22, t[0] + .4 + k * .22)); w.style.opacity = q; w.style.transform = `translateY(${(1 - q) * 22}px)`; }); });
   };
   let was = 0, drawn = -1;
@@ -69,7 +65,7 @@ function par(i) { const r = i.parentElement.getBoundingClientRect(); if (r.botto
 /* Being guided: down arrow, space, the button, a scroll or a swipe all move one step, however hard they are pressed */
 if (!calm && !d.body.classList.contains('flow')) {
   const q = $('.asks'), main = $('main'), box = e => { const h = e.firstElementChild.offsetHeight; return [e.offsetTop, e.offsetHeight - h, h]; };
-  const zones = []; if (film) zones.push({ e: film, at: () => { const [a, l] = box(film); return [0, 1.45, 2.6, 3.45, 4.25, 5.22, 6.2].map(s => a + l * s / 6.2); } });
+  const zones = []; if (film) zones.push({ e: film, at: () => { const [a, l] = box(film); return [0, 1.4, 2.25, 3.05, 4.02, 5].map(s => a + l * s / 5); } });
   if (q) zones.push({ e: q, at: () => { const [a, l] = box(q); return [0, .3, .5, .7, .9].map(f => a + l * f); } });
   const stops = () => { const o = [], H = innerHeight, max = d.documentElement.scrollHeight - H; for (const s of main.children) { const z = zones.find(z => z.e === s); if (z) { o.push(...z.at()); continue; } const t = s.offsetTop, h = s.offsetHeight; o.push(t); if (h > H + 90) { const n = Math.ceil((h - H) / (H * .82)); for (let i = 1; i <= n; i++) o.push(t + (h - H) * i / n); } } o.push(max); return o.map(y => Math.min(y, max)).sort((a, b) => a - b).filter((y, i, a) => !i || y - a[i - 1] > 60 || y === max); };
   const inside = y => zones.find(z => { const s = z.at(); return y >= s[0] - 2 && y <= s[s.length - 1] + 2; });
@@ -155,12 +151,8 @@ const EASE = 'cubic-bezier(.22,1,.36,1)', asks = $('.asks'); if (asks) {
   lit(0); at(); addEventListener('scroll', at, { passive: true });
 }
 
-/* Where are you starting from? */
-const who = $('.who'); if (who) {
-  const b = $$('.whob', who), p = $$('.whop', who), hold = $('.whos', who);
-  b.forEach((x, i) => x.addEventListener('click', () => { if (x.getAttribute('aria-pressed') === 'true') return; const h = hold.offsetHeight; b.forEach((y, k) => y.setAttribute('aria-pressed', k === i)); p.forEach((y, k) => y.hidden = k !== i); if (calm) return; const n = hold.offsetHeight; if (h !== n) hold.animate([{ height: h + 'px' }, { height: n + 'px' }], { duration: 520, easing: EASE });
-    [...p[i].children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 640, delay: k * 70, easing: EASE, fill: 'backwards' })); }));
-}
+/* Where are you starting from? All three answers are always on the page; choosing only changes which one shows. */
+const who = $('.who'); if (who) { const b = $$('.whob', who), p = $$('.whop', who), pick = i => { b.forEach((y, k) => y.setAttribute('aria-pressed', k === i)); p.forEach((y, k) => { y.classList.toggle('on', k === i); y.setAttribute('aria-hidden', k !== i); }); }; b.forEach((x, i) => x.addEventListener('click', () => pick(i))); pick(0); }
 
 /* Questions open and close, they don't snap */
 $$('details').forEach(x => { const s = $('summary', x); let an = null; s.addEventListener('click', e => { if (calm) return; e.preventDefault(); const h = x.offsetHeight, open = !(x.open && !x.classList.contains('shutting')); an?.cancel(); x.classList.toggle('shutting', !open); if (open) x.open = true; const cs = getComputedStyle(x), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), to = open ? x.offsetHeight : s.offsetHeight + pad; x.style.overflow = 'hidden'; an = x.animate([{ height: h + 'px' }, { height: to + 'px' }], { duration: open ? 460 : 340, easing: EASE }); an.onfinish = () => { if (!open) x.open = false; x.classList.remove('shutting'); x.style.overflow = ''; }; if (open) $('p', x).animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 60, easing: EASE, fill: 'backwards' }); }); });
