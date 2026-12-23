@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en-GB" data-look="paper"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><title>Reading Ask the Footprint</title><meta name="theme-color" content="#fffdf9"><link rel="icon" href="/ask-the-footprint/a/icon.png"><link rel="apple-touch-icon" href="/ask-the-footprint/a/icon.png"><link rel="preload" href="/ask-the-footprint/a/fraunces.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/ask-the-footprint/a/read.css?v=46003e4c"></head>
+<body class="dark">
+<div id="room"></div><div id="measure" aria-hidden="true"></div>
+<div id="bar"><a class="mark" href="/ask-the-footprint/">Ask the Footprint</a>
+<button data-open="toc" title="Contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contents</span></button>
+<button data-open="find" title="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Search</span></button>
+<button data-open="looks" title="Text size and colour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 8.5 5 14 19M5 14.5h7M15 19l3.2-8 3.3 8M16.2 16.3h4.1"/></svg><span>Text</span></button>
+<button id="mark" aria-pressed="false" title="Bookmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11V21L12 16.8 6.5 21z"/></svg><span>Bookmark</span></button></div>
+<main id="stage" class="shut" aria-label="The book"><div class="cast"></div><div class="edge l"></div><div class="edge r"></div></main>
+<button class="side" id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><button class="side" id="next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
+<div id="foot"><div class="row"><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Place in the book"></div><p id="where" aria-live="polite"></p><p id="left"></p></div>
+<p id="hint" role="status"></p>
+<div id="veil"></div>
+<section class="panel" id="toc" role="dialog" aria-label="Contents"><header><h2>Contents</h2><button class="shut-b">Close</button></header><div class="body"><div id="toclist"></div><div class="pdf"><h3>Keep a copy</h3><p>Save the whole book as a PDF, to print or to read offline.</p><button class="btn getpdf">Download the PDF</button></div></div></section>
+<section class="panel" id="find" role="dialog" aria-label="Search the book"><header><h2>Search</h2><button class="shut-b">Close</button></header><div class="body"><form id="findf" role="search"><input id="q" type="search" placeholder="A word or a phrase" aria-label="Search the book" autocomplete="off" enterkeyhint="search"></form><div id="res"></div></div></section>
+<section class="panel" id="looks" role="dialog" aria-label="Text size and colour"><header><h2>Text</h2><button class="shut-b">Close</button></header><div class="body"><div class="opt"><p>Size</p><div class="seg"><button data-z="-1" aria-label="Smaller text">Smaller</button><button data-z="1" aria-label="Bigger text">Bigger</button></div></div><div class="opt"><p>Page colour</p><div class="seg"><button data-l="paper">Paper</button><button data-l="sand">Sand</button><button data-l="night">Night</button></div></div><div class="opt"><p>Keep a copy</p><button class="btn getpdf">Download the PDF</button></div></div></section>
+<section id="sheet" role="dialog" aria-label="Note"><header><h2></h2><button class="shut-b">Close</button></header><div class="body"></div></section>
+<section id="zoom" role="dialog" aria-label="Drawing, larger"><header><button class="shut-b">Close</button></header><div class="body"></div></section>
+<div id="load" data-gate="/ask-the-footprint/get/ebook/"><img class="foot" src="/ask-the-footprint/a/icon.png" alt="" width="256" height="256"><p>Opening the book</p><noscript><p>The reader needs JavaScript switched on.</p></noscript></div>
+<script src="/ask-the-footprint/a/read.js?v=46003e4c" defer></script>
+</body></html>
