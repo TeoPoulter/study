@@ -97,8 +97,10 @@ const base = p => G.spread ? p - p % 2 : p;
 const step = (at, dir) => { const P = pagesOf(at.c), p = at.p + dir * G.n; if (p >= 0 && p < P.length) return { c: at.c, p }; const c = at.c + dir; if (!CH[c]) return null; return { c, p: dir > 0 ? 0 : base(pagesOf(c).length - 1) }; };
 const descs = at => { const P = pagesOf(at.c); return G.spread ? [P[at.p], P[at.p + 1]] : [P[at.p]]; };
 const slot = (pg, s) => { const x = d.createElement('div'); x.className = 'slot ' + s; x.append(pg); return x; };
-function draw(at) {
-  cur = at; view = descs(at).map(make); $$('.slot,.leaf,.slide,.under', stage).forEach(x => x.remove());
+const VARS = ['top', 'pw', 'uw', 'ph', 'px', 'pt', 'pb', 'cw', 'ch', 'cg', 'fs', 'lh'], frozen = () => VARS.map(v => [v, root.style.getPropertyValue('--' + v)]);
+function draw(at, fade) {
+  cur = at; view = descs(at).map(make); $$('.leaf,.slide,.under,.slot.ghost', stage).forEach(x => x.remove());
+  $$('.slot', stage).forEach(x => { if (!fade || calm) return x.remove(); x.classList.add('ghost'); x.inert = true; if (Array.isArray(fade)) fade.forEach(([k, v]) => x.style.setProperty('--' + k, v)); x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease', fill: 'forwards' }).finished.then(() => x.remove(), () => x.remove()); });
   view.forEach((v, i) => stage.append(slot(v, i || !G.spread ? 'r' : 'l'))); landed();
 }
 function landed() {
@@ -125,12 +127,13 @@ function begin(dir) {
     set = t => { const k = dir > 0 ? t : 1 - t; a.style.transform = `translate3d(${-k * 103}%,0,0)`; b.style.transform = `translate3d(${(1 - k) * 14}%,0,0)`; sh.style.opacity = (1 - k) * .22; };
   }
   set(0); let raf; const o = { dir, to, t: 0, set: t => set(o.t = clamp(t, 0, 1)),
-    end(ok = true) { cancelAnimationFrame(raf); busy = null; els.forEach(x => x.remove()); $$('.slot', stage).forEach(x => x.remove()); if (ok) { cur = to; view = next; anchor = null; } else view = old; view.forEach((v, i) => stage.append(slot(v, i || !G.spread ? 'r' : 'l'))); landed(); },
+    end(ok = true) { cancelAnimationFrame(raf); busy = null; queued = 0; els.forEach(x => x.remove()); $$('.slot', stage).forEach(x => x.remove()); if (ok) { cur = to; view = next; anchor = null; } else view = old; view.forEach((v, i) => stage.append(slot(v, i || !G.spread ? 'r' : 'l'))); landed(); },
+    rush(then) { o.then = then; cancelAnimationFrame(raf); const from = o.t, t0 = performance.now(), T = 40 + 150 * (1 - from); const f = n => { const k = clamp((n - t0) / T, 0, 1); o.set(from + (1 - from) * k * (2 - k)); if (k < 1) raf = requestAnimationFrame(f); else { const q = queued; o.end(true); queued = q; then(); } }; raf = requestAnimationFrame(f); },
     run(ok, v = 0) { const from = o.t, goal = ok ? 1 : 0, T = calm ? 1 : clamp((G.spread ? 760 : 420) * Math.abs(goal - from) * (v > .6 ? .75 : 1), 140, 760), t0 = performance.now(); const f = n => { const k = clamp((n - t0) / T, 0, 1), e = from ? 1 - (1 - k) ** 3 : k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; o.set(from + (goal - from) * (G.spread || from ? e : 1 - (1 - k) ** 3)); if (k < 1) raf = requestAnimationFrame(f); else o.end(ok); }; raf = requestAnimationFrame(f); } };
   return busy = o;
 }
-const turn = dir => { hush(); hint(0); if (d.body.classList.contains('phone')) d.body.classList.add('quiet'); const b = begin(dir); if (b) b.run(true); };
-function goTo(l, quiet) { if (busy) busy.end(); anchor = l.c === 0 && l.s === 0 ? null : { c: l.c, s: l.s, b: l.b, o: l.o || 0 }; draw({ c: l.c, p: base(pageAt(l)) }); if (!calm && !quiet) stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); }
+let queued = 0; const turn = dir => { if (busy && !calm) { if (!queued) { queued = dir; busy.rush(() => { const q = queued; queued = 0; turn(q); }); } return; } hush(); hint(0); if (d.body.classList.contains('phone')) d.body.classList.add('quiet'); const b = begin(dir); if (b) b.run(true); };
+function goTo(l, quiet) { if (busy) busy.end(); anchor = l.c === 0 && l.s === 0 ? null : { c: l.c, s: l.s, b: l.b, o: l.o || 0 }; draw({ c: l.c, p: base(pageAt(l)) }, quiet ? (Array.isArray(quiet) ? quiet : 0) : 1); }
 
 /* ---- touch, mouse, keys ---- */
 let dn = null; const target = e => e.target.closest?.('button,a,figure svg,figure img');
@@ -152,7 +155,7 @@ addEventListener('pointerup', up); addEventListener('pointercancel', up); stage.
 $('#next').onclick = () => turn(1); $('#prev').onclick = () => turn(-1);
 addEventListener('keydown', e => {
   if (e.key === 'Escape') return hush(1); if (e.metaKey || e.ctrlKey || e.altKey || /INPUT/.test(e.target.tagName) || open) return; const onB = e.target.closest?.('button,a');
-  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ' && !onB && !e.shiftKey) { e.preventDefault(); turn(1); } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === ' ' && !onB) { e.preventDefault(); turn(-1); }
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ' && !onB && !e.shiftKey) { e.preventDefault(); turn(1); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === ' ' && !onB) { e.preventDefault(); turn(-1); }
 });
 let wh = 0; stage.addEventListener('wheel', e => { if (e.ctrlKey) return; e.preventDefault(); const n = performance.now(), v = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (n - wh < 650 || Math.abs(v) < 12) { if (Math.abs(v) > 3 && n - wh < 900) wh = Math.max(wh, n - 500); return; } wh = n; turn(v > 0 ? 1 : -1); }, { passive: false });
 
@@ -168,7 +171,7 @@ function status() {
 }
 const byPct = v => { let w = v / 1000 * TOT, c = 0; while (c < CH.length - 1 && w >= W8[c]) w -= W8[c++]; return { c, f: w / W8[c] }; };
 scrub.addEventListener('input', () => { scrubbing = true; const x = byPct(+scrub.value); scrub.style.setProperty('--v', scrub.value / 10); $('#where').textContent = (CH[x.c].n ? CH[x.c].n + '. ' : '') + CH[x.c].title; $('#left').textContent = Math.round(scrub.value / 10) + '%'; });
-scrub.addEventListener('change', () => { scrubbing = false; const x = byPct(+scrub.value), P = pagesOf(x.c); if (busy) busy.end(); anchor = null; draw({ c: x.c, p: base(Math.round(x.f * (P.length - 1))) }); });
+scrub.addEventListener('change', () => { scrubbing = false; const x = byPct(+scrub.value), P = pagesOf(x.c); if (busy) busy.end(); anchor = null; draw({ c: x.c, p: base(Math.round(x.f * (P.length - 1))) }, 1); });
 async function countAll() { // page numbers for the whole book, worked out quietly
   const g = gen; allDone = false; let at = 1; for (let c = 0; c < CH.length; c++) { if (g !== gen) return; pagesOf(c); CH[c].at = at - (c === 0 && G.spread ? 1 : 0); at += CH[c].pages.length - (c === 0 && G.spread ? 1 : 0); await new Promise(r => setTimeout(r, 12)); }
   if (g !== gen) return; total = at - 1; allDone = true; $$('.folio').forEach(n => n.textContent = CH[n.dataset.c].at + +n.dataset.p);
@@ -184,21 +187,31 @@ $('#mark').onclick = () => {
 
 /* ---- panels ---- */
 let open = null, back = null; const veil = $('#veil');
-function show(p) { if (open && open !== p) hush(); back = back || d.activeElement; open = p; p.inert = false; p.classList.add('on'); veil.classList.add('on'); (p.id === 'find' ? $('#q') : $('.shut-b', p)).focus({ preventScroll: true }); }
-function hush(f) { if (!open) return; open.classList.remove('on'); open.inert = true; veil.classList.remove('on'); open = null; if (f && back?.isConnected) back.focus({ preventScroll: true }); back = null; }
+function show(p) { if (open && open !== p) hush(); back = back || d.activeElement; open = p; p.inert = false; p.style.transform = ''; veil.style.opacity = ''; veil.classList.toggle('clear', p.id === 'looks'); void p.offsetWidth; p.classList.add('on'); veil.classList.add('on'); (p.id === 'find' ? $('#q') : $('.shut-b', p)).focus({ preventScroll: true }); }
+function hush(f) { if (!open) return; open.classList.remove('on'); open.style.transform = ''; veil.style.opacity = ''; open.inert = true; veil.classList.remove('on'); open = null; if (f && back?.isConnected) back.focus({ preventScroll: true }); back = null; }
 veil.onclick = () => hush(1); $$('.shut-b').forEach(b => b.onclick = () => hush(1)); $$('[data-open]').forEach(b => b.onclick = () => { if (b.dataset.open === 'toc') contents(); show($('#' + b.dataset.open)); });
 function contents() {
   const o = []; let part = 0, li = (c, i) => `<li class="${c.n ? '' : 'no'}" ${i === cur.c ? 'aria-current="true"' : ''}><button data-c="${i}">${c.n ? `<span>${c.n}</span>` : ''}<span>${c.title}</span><small>${c.back || !i ? '' : Math.max(1, Math.round(c.w / 230)) + ' min'}</small></button></li>`;
   if (marks.length) o.push('<h3>Your bookmarks</h3><ul class="bm">' + marks.map((m, i) => `<li class="no"><button data-m="${i}">${esc(m.l)}${m.l.length > 88 ? '…' : ''}</button></li>`).join('') + '</ul>');
   o.push('<ul>'); CH.forEach((c, i) => { if (c.part && c.part !== part) { part = c.part; o.push(`</ul><h3>Part ${['', 'One', 'Two', 'Three', 'Four', 'Five'][part]}: ${BK.parts[part]}</h3><ul>`); } if (c.k === 'notes') o.push('</ul><h3>At the back</h3><ul>'); o.push(li(c, i)); }); o.push('</ul>'); $('#toclist').innerHTML = o.join('');
-  setTimeout(() => $('#toclist [aria-current]')?.scrollIntoView({ block: 'center' }), 30);
+  const c = $('#toclist [aria-current]'), bd = $('#toc .body'); if (c) bd.scrollTop = c.offsetTop - bd.clientHeight / 2;
 }
 $('#toclist').onclick = e => { const b = e.target.closest('button'); if (!b) return; hush(); if (b.dataset.m) goTo(marks[b.dataset.m]); else goTo({ c: +b.dataset.c, s: 0, b: 0, o: 0 }); if (G.phone) d.body.classList.add('quiet'); };
 
+/* pull a panel away with a finger */
+$$('.panel,#sheet').forEach(p => {
+  let g = null; const side = () => p.id === 'toc' || p.id === 'find', bd = $('.body', p);
+  p.addEventListener('touchstart', e => { g = e.touches.length === 1 && (side() || G.phone) && !e.target.closest('input') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.timeStamp, top: bd.scrollTop <= 0 || !bd.contains(e.target) } : null; }, { passive: true });
+  p.addEventListener('touchmove', e => { if (!g) return; const dx = e.touches[0].clientX - g.x, dy = e.touches[0].clientY - g.y, a = side() ? dx : dy, b = side() ? dy : dx; if (!g.on) { if (Math.abs(b) > Math.abs(a) || a < 0 || !side() && !g.top) { if (Math.abs(a) + Math.abs(b) > 8) g = null; return; } if (a < 8) return; g.on = 1; g.o = a; p.classList.add('held'); } if (e.cancelable) e.preventDefault(); g.d = Math.max(0, a - g.o); p.style.transform = side() ? `translate3d(${g.d}px,0,0)` : `translate3d(0,${g.d}px,0)`; if (p.id !== 'looks') veil.style.opacity = 1 - g.d / (side() ? p.offsetWidth : p.offsetHeight); }, { passive: false });
+  const end = e => { if (!g?.on) { g = null; return; } const v = g.d / Math.max(1, e.timeStamp - g.t), far = g.d > (side() ? p.offsetWidth : p.offsetHeight) * .3; g = null; p.classList.remove('held'); void p.offsetWidth; if (far || v > .45) hush(1); else { p.style.transform = ''; veil.style.opacity = ''; } };
+  p.addEventListener('touchend', end); p.addEventListener('touchcancel', end);
+});
+$$('.share').forEach(b => b.onclick = async () => { const url = new URL(b.dataset.url, location.href).href, t = b.textContent; try { if (navigator.share && matchMedia('(pointer:coarse)').matches) return void await navigator.share({ title: 'Ask the Footprint', text: 'Objective evidences for the truth of Islam. Free to read for non-Muslims.', url }); await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; } catch (e) { if (e.name === 'AbortError') return; b.textContent = url; } setTimeout(() => b.textContent = t, 4000); });
+
 /* ---- appearance ---- */
-const relay = () => { const l = anchor || placeOf(descs(cur).find(x => x && x.t !== 'none')); if (busy) busy.end(); shape(); goTo(l, 1); countAll(); };
-const looks = () => { $$('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === look)); $('[data-z="-1"]').disabled = size === 0; $('[data-z="1"]').disabled = size === SIZES.length - 1; $('meta[name=theme-color]').content = { paper: '#fffdf9', sand: '#f4ecdf', night: '#111d30' }[look]; };
-$$('[data-l]').forEach(b => b.onclick = () => { look = b.dataset.l; mem.set('look', look); root.dataset.look = look; looks(); landed(); }); $$('[data-z]').forEach(b => b.onclick = () => { size = clamp(size + +b.dataset.z, 0, SIZES.length - 1); mem.set('size', size); relay(); looks(); }); looks();
+const relay = () => { const l = anchor || placeOf(descs(cur).find(x => x && x.t !== 'none')); if (busy) busy.end(); const same = innerWidth === G.W && innerHeight === G.H, f = frozen(); shape(); goTo(l, same ? f : 1); countAll(); };
+let melt; const looks = () => { $$('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === look)); $('[data-z="-1"]').disabled = size === 0; $('[data-z="1"]').disabled = size === SIZES.length - 1; $('meta[name=theme-color]').content = { paper: '#fffdf9', sand: '#f4ecdf', night: '#111d30' }[look]; };
+$$('[data-l]').forEach(b => b.onclick = () => { look = b.dataset.l; mem.set('look', look); root.classList.add('melt'); root.dataset.look = look; clearTimeout(melt); melt = setTimeout(() => root.classList.remove('melt'), 700); looks(); d.body.classList.toggle('dark', descs(cur).some(isNight) || look === 'night'); }); $$('[data-z]').forEach(b => b.onclick = () => { size = clamp(size + +b.dataset.z, 0, SIZES.length - 1); mem.set('size', size); relay(); looks(); }); looks();
 let rz; addEventListener('resize', () => { if (d.activeElement === $('#q') && G.phone) return; clearTimeout(rz); rz = setTimeout(() => { if (innerWidth !== G.W || Math.abs(innerHeight - G.H) > 1) relay(); }, 160); });
 
 /* ---- notes, verses and hadith open where you are ---- */
@@ -229,7 +242,7 @@ $$('.getpdf').forEach(b => b.onclick = async () => { const t = b.textContent; b.
 /* ---- first page ---- */
 const hintE = $('#hint'); let ht; function hint(s) { clearTimeout(ht); hintE.classList.remove('on'); if (s) ht = setTimeout(() => { hintE.textContent = s; hintE.classList.add('on'); ht = setTimeout(() => hintE.classList.remove('on'), 5200); }, 1100); }
 const awake = async () => { try { if (d.visibilityState === 'visible') await navigator.wakeLock?.request('screen'); } catch { } }; d.addEventListener('visibilitychange', awake); stage.addEventListener('pointerup', awake, { once: true });
-shape(); const at = mem.get('at', null), good = at && CH[at.c]?.segs[at.s]; if (G.phone) d.body.classList.add('quiet'); goTo(good ? at : { c: 0, s: 0, b: 0, o: 0 }, 1); countAll(); $('#load').classList.add('off'); $$('.panel,#sheet,#zoom').forEach(p => p.inert = true);
+shape(); const at = mem.get('at', null), good = at && CH[at.c]?.segs[at.s]; if (G.phone) d.body.classList.add('quiet'); goTo(good ? at : { c: 0, s: 0, b: 0, o: 0 }, 1); countAll(); $('#load').classList.add('off'); if (!calm) stage.animate([{ opacity: 0, transform: `translateY(26px) scale(.965)${stage.classList.contains('shut') ? ' translateX(-25%)' : ''}` }, { opacity: 1, transform: stage.classList.contains('shut') ? 'translateX(-25%)' : 'none' }], { duration: 1000, delay: 120, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }); $$('.panel,#sheet,#zoom').forEach(p => p.inert = true);
 hint(good && (at.c || at.s) ? 'Back where you left off' : G.phone ? 'Tap or swipe to open the book' : 'Click the cover to open the book');
 window.__r = { BK, G: () => G, cur: () => cur, pagesOf, draw, goTo, total: () => total, descs, step, busy: () => busy };
 })();
