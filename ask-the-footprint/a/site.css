@@ -55,7 +55,7 @@ header .btn{white-space:nowrap;min-height:2.75rem;padding:.4rem 1.15rem .5rem;fo
 @media(max-width:760px){header nav{display:none}.menub{display:block}header{padding-block:.7rem;gap:1rem}header .mark{font-size:1.06rem}header .btn{padding-inline:.75rem;font-size:.98rem}}
 
 /* The film */
-.film{position:relative;height:720vh;height:720svh;background:var(--night);color:var(--sand)}
+.film{position:relative;height:600vh;height:600svh;background:var(--night);color:var(--sand)}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .scene{position:absolute;inset:0;will-change:opacity}
 .scene+.scene{opacity:0;visibility:hidden}
@@ -124,7 +124,9 @@ header .btn{white-space:nowrap;min-height:2.75rem;padding:.4rem 1.15rem .5rem;fo
 /* Where are you starting from? */
 .who .cols{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:1.6rem clamp(3rem,8vw,9rem);margin-top:clamp(1.6rem,3vw,2.6rem);align-items:start}
 .whob{display:block;width:100%;text-align:left;background:none;border:0;cursor:pointer;color:var(--night);font:600 var(--mid)/1.25 Fraunces,serif;font-variation-settings:"opsz" 30;letter-spacing:-.014em;padding:.6em 0;transition:color .35s} .whob span{display:block;transition:transform .6s var(--ease)} .whob+.whob{border-top:1px solid rgba(12,22,38,.16)} .whob[aria-pressed=true]{color:var(--dune)} .whob[aria-pressed=true] span{transform:translateX(.5rem)} @media(hover:hover){.whob:hover{color:var(--dune)}}
-.whos{display:grid} .whop{grid-area:1/1} .whop>*+*{margin-top:1em} .whop[hidden]{display:block;visibility:hidden} .whop li{display:grid;grid-template-columns:2em 1fr} .whop li+li{margin-top:.25em} .whop li span:first-child{color:var(--dune);font-weight:600} .who .foot-n{margin-top:clamp(1.8rem,3.4vw,3rem)}
+.whos{display:grid} .whop{grid-area:1/1;transition:opacity .22s ease} .whop>*+*{margin-top:1.1em} .js .whop{opacity:0;pointer-events:none;user-select:none} .js .whop.on{opacity:1;pointer-events:auto;user-select:auto;transition:opacity .5s .16s ease}
+.whop .own{font:600 var(--mid)/1.28 Fraunces,serif;font-variation-settings:"opsz" 30;letter-spacing:-.014em;color:var(--dune);text-wrap:balance} .who .foot-n{margin-top:clamp(1.8rem,3.4vw,3rem)}
+html:not(.js) .whos{display:block} html:not(.js) .whop+.whop{margin-top:2rem}
 @media(max-width:860px){.who .cols{grid-template-columns:1fr}}
 
 /* The alphabet */

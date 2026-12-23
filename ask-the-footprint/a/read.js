@@ -26,15 +26,15 @@ const CH = BK.ch, stage = $('#stage'), meas = $('#measure'), W8 = CH.map(c => c.
 CH.forEach(c => c.segs.forEach(s => { if (s.h) s.h = s.h.replaceAll('@/', A); }));
 
 /* ---- shape of the page ---- */
-const SIZES = [16, 17.5, 19, 21, 23.5, 26.5, 30]; let size = clamp(mem.get('size', 2), 0, 6), look = mem.get('look', 'paper'); root.dataset.look = look;
+const PAGE = 170 / 240, PRINT = 12.6 / 680.315, SIZES = [0, 15, 17, 19, 21, 23.5, 26.5, 30]; let size = clamp(mem.get('sz', innerWidth < 700 ? 3 : 2), 0, 7), dock = 0, look = mem.get('look', 'paper'); root.dataset.look = look;
 let G = {}, gen = 0;
 function shape() {
   const W = innerWidth, H = innerHeight, spread = W >= 1000 && W / H > 1.12 && H > 520, phone = !spread && (W < 700 || H <= 520);
-  const top = phone ? 0 : 58, ph = phone ? H : H - top - 70, pw = spread ? Math.floor(Math.min((W - 170) / 2, ph * .94, 720)) : phone ? W : Math.floor(Math.min(W - 110, ph * .8));
-  const px = Math.round(clamp(pw * .104, 24, 76)), pt = Math.round(phone ? Math.max(H <= 520 ? 30 : 48, H * .075) : ph * .085), pb = phone ? 56 : 58, fs = +(SIZES[size] * (phone ? 1 : clamp(ph / 690, 1, 1.2))).toFixed(2), lh = Math.round(fs * 1.56), cw = pw - 2 * px, ch = Math.floor((ph - pt - pb) / lh) * lh;
+  const top = phone ? 0 : 53, room = phone ? H : H - top - 64, pw = phone ? W : Math.floor(Math.min(room * PAGE, (W - (spread ? 130 : 48)) / (spread ? 2 : 1))), ph = phone ? H : Math.round(pw / PAGE);
+  const print = !SIZES[size] && !phone, px = Math.round(print ? pw * 22 / 170 : clamp(pw * .104, 24, 84)), pt = Math.round(phone ? Math.max(H <= 520 ? 30 : 48, H * .075) : ph * .087), pb = phone ? 56 + dock : Math.round(ph * .088), fs = +(print ? ph * PRINT : (SIZES[size] || 14) * (phone ? 1 : clamp(ph / 690, 1, 1.35))).toFixed(2), lh = print ? +(fs * 19 / 12.6).toFixed(2) : Math.round(fs * 1.56), cw = pw - 2 * px, ch = Math.floor((ph - pt - pb) / lh) * lh;
   G = { W, H, spread, phone, pw, ph, px, cw, ch, cg: 40, n: spread ? 2 : 1 };
-  for (const [k, v] of Object.entries({ uw: Math.min(pw, ph * 1.05), top, sw: pw * G.n, pw, ph, px, pt, pb, cw, ch, cg: 40, fs, lh })) root.style.setProperty('--' + k, v + 'px');
-  d.body.classList.toggle('spread', spread); d.body.classList.toggle('single', !spread); d.body.classList.toggle('phone', phone); d.body.classList.toggle('big', fs > 22 && pw < 620);
+  for (const [k, v] of Object.entries({ uw: Math.min(pw, ph * 1.05), top: top + (phone ? 0 : Math.max(0, Math.floor((room - ph) / 2))), sw: pw * G.n, pw, ph, px, pt, pb, cw, ch, cg: 40, fs, lh })) root.style.setProperty('--' + k, v + 'px');
+  d.body.classList.toggle('spread', spread); d.body.classList.toggle('single', !spread); d.body.classList.toggle('phone', phone); d.body.classList.toggle('big', cw / fs < 19);
   gen++; CH.forEach(c => c.pages = null);
 }
 
@@ -104,9 +104,9 @@ function draw(at, fade) {
   view.forEach((v, i) => stage.append(slot(v, i || !G.spread ? 'r' : 'l'))); landed();
 }
 function landed() {
-  const q = descs(cur); d.body.classList.toggle('dark', q.some(isNight) || look === 'night'); stage.classList.toggle('shut', G.spread && q[0]?.t === 'none');
+  const q = descs(cur); d.body.classList.toggle('dark', q.some(isNight) || look === 'night'); stage.classList.toggle('shut', G.spread && q[0]?.t === 'none'); $('.edge.l').classList.toggle('off', isNight(q[0]) && q[0].t !== 'cover'); $('.edge.r').classList.toggle('off', G.spread && isNight(q[1]) && q[1].t !== 'cover');
   view.forEach(v => { if (v.classList.contains('pre')) { seen.add(v._q.c + '.' + v._q.s); requestAnimationFrame(() => { v.classList.add('arr'); v.classList.remove('pre'); }); } });
-  const f = q.find(x => x && x.t !== 'none') || q[0]; if (!anchor) anchor = placeOf(f); mem.set('at', anchor); status(); warm();
+  const f = q.find(x => x && x.t !== 'none') || q[0]; if (!anchor) anchor = placeOf(f); mem.set('at', anchor); status(); warm(); ear.landed();
 }
 let warmT; const warm = () => { clearTimeout(warmT); warmT = setTimeout(() => [1, -1].forEach(k => { const n = step(cur, k); if (n) descs(n).forEach(q => { const g = q && CH[q.c].segs[q.s]; if (g?.img) { const i = new Image(); i.sizes = G.pw + 'px'; i.srcset = `${A}${g.img}-s.webp 900w, ${A}${g.img}-l.webp 1500w`; } }); }), 250); };
 function begin(dir) {
@@ -155,7 +155,7 @@ addEventListener('pointerup', up); addEventListener('pointercancel', up); stage.
 $('#next').onclick = () => turn(1); $('#prev').onclick = () => turn(-1);
 addEventListener('keydown', e => {
   if (e.key === 'Escape') return hush(1); if (e.metaKey || e.ctrlKey || e.altKey || /INPUT/.test(e.target.tagName) || open) return; const onB = e.target.closest?.('button,a');
-  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ' && !onB && !e.shiftKey) { e.preventDefault(); turn(1); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === ' ' && !onB) { e.preventDefault(); turn(-1); }
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ' && !onB && !e.shiftKey) { e.preventDefault(); if (e.key === ' ' && ear.on) return ear.toggle(); turn(1); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === ' ' && !onB) { e.preventDefault(); turn(-1); }
 });
 let wh = 0; stage.addEventListener('wheel', e => { if (e.ctrlKey) return; e.preventDefault(); const n = performance.now(), v = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (n - wh < 650 || Math.abs(v) < 12) { if (Math.abs(v) > 3 && n - wh < 900) wh = Math.max(wh, n - 500); return; } wh = n; turn(v > 0 ? 1 : -1); }, { passive: false });
 
@@ -189,7 +189,7 @@ $('#mark').onclick = () => {
 let open = null, back = null; const veil = $('#veil');
 function show(p) { if (open && open !== p) hush(); back = back || d.activeElement; open = p; p.inert = false; p.style.transform = ''; veil.style.opacity = ''; veil.classList.toggle('clear', p.id === 'looks'); void p.offsetWidth; p.classList.add('on'); veil.classList.add('on'); (p.id === 'find' ? $('#q') : $('.shut-b', p)).focus({ preventScroll: true }); }
 function hush(f) { if (!open) return; open.classList.remove('on'); open.style.transform = ''; veil.style.opacity = ''; open.inert = true; veil.classList.remove('on'); open = null; if (f && back?.isConnected) back.focus({ preventScroll: true }); back = null; }
-veil.onclick = () => hush(1); $$('.shut-b').forEach(b => b.onclick = () => hush(1)); $$('[data-open]').forEach(b => b.onclick = () => { if (b.dataset.open === 'toc') contents(); show($('#' + b.dataset.open)); });
+veil.onclick = () => hush(1); $$('.shut-b').forEach(b => b.onclick = () => hush(1)); $$('[data-open]').forEach(b => b.onclick = () => { if (b.dataset.open === 'toc') contents(); if (b.dataset.open === 'now') return ear.open(); show($('#' + b.dataset.open)); });
 function contents() {
   const o = []; let part = 0, li = (c, i) => `<li class="${c.n ? '' : 'no'}" ${i === cur.c ? 'aria-current="true"' : ''}><button data-c="${i}">${c.n ? `<span>${c.n}</span>` : ''}<span>${c.title}</span><small>${c.back || !i ? '' : Math.max(1, Math.round(c.w / 230)) + ' min'}</small></button></li>`;
   if (marks.length) o.push('<h3>Your bookmarks</h3><ul class="bm">' + marks.map((m, i) => `<li class="no"><button data-m="${i}">${esc(m.l)}${m.l.length > 88 ? '…' : ''}</button></li>`).join('') + '</ul>');
@@ -199,9 +199,9 @@ function contents() {
 $('#toclist').onclick = e => { const b = e.target.closest('button'); if (!b) return; hush(); if (b.dataset.m) goTo(marks[b.dataset.m]); else goTo({ c: +b.dataset.c, s: 0, b: 0, o: 0 }); if (G.phone) d.body.classList.add('quiet'); };
 
 /* pull a panel away with a finger */
-$$('.panel,#sheet').forEach(p => {
-  let g = null; const side = () => p.id === 'toc' || p.id === 'find', bd = $('.body', p);
-  p.addEventListener('touchstart', e => { g = e.touches.length === 1 && (side() || G.phone) && !e.target.closest('input') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.timeStamp, top: bd.scrollTop <= 0 || !bd.contains(e.target) } : null; }, { passive: true });
+$$('.panel,#sheet,#now').forEach(p => {
+  let g = null; const side = () => p.id === 'toc' || p.id === 'find' || p.id === 'now' && !G.phone, bd = $('.body', p);
+  p.addEventListener('touchstart', e => { g = e.touches.length === 1 && (side() || G.phone) && !e.target.closest('input,.rates') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.timeStamp, top: bd.scrollTop <= 0 || !bd.contains(e.target) } : null; }, { passive: true });
   p.addEventListener('touchmove', e => { if (!g) return; const dx = e.touches[0].clientX - g.x, dy = e.touches[0].clientY - g.y, a = side() ? dx : dy, b = side() ? dy : dx; if (!g.on) { if (Math.abs(b) > Math.abs(a) || a < 0 || !side() && !g.top) { if (Math.abs(a) + Math.abs(b) > 8) g = null; return; } if (a < 8) return; g.on = 1; g.o = a; p.classList.add('held'); } if (e.cancelable) e.preventDefault(); g.d = Math.max(0, a - g.o); p.style.transform = side() ? `translate3d(${g.d}px,0,0)` : `translate3d(0,${g.d}px,0)`; if (p.id !== 'looks') veil.style.opacity = 1 - g.d / (side() ? p.offsetWidth : p.offsetHeight); }, { passive: false });
   const end = e => { if (!g?.on) { g = null; return; } const v = g.d / Math.max(1, e.timeStamp - g.t), far = g.d > (side() ? p.offsetWidth : p.offsetHeight) * .3; g = null; p.classList.remove('held'); void p.offsetWidth; if (far || v > .45) hush(1); else { p.style.transform = ''; veil.style.opacity = ''; } };
   p.addEventListener('touchend', end); p.addEventListener('touchcancel', end);
@@ -210,8 +210,8 @@ $$('.share').forEach(b => b.onclick = async () => { const url = new URL(b.datase
 
 /* ---- appearance ---- */
 const relay = () => { const l = anchor || placeOf(descs(cur).find(x => x && x.t !== 'none')); if (busy) busy.end(); const same = innerWidth === G.W && innerHeight === G.H, f = frozen(); shape(); goTo(l, same ? f : 1); countAll(); };
-let melt; const looks = () => { $$('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === look)); $('[data-z="-1"]').disabled = size === 0; $('[data-z="1"]').disabled = size === SIZES.length - 1; $('meta[name=theme-color]').content = { paper: '#fffdf9', sand: '#f4ecdf', night: '#111d30' }[look]; };
-$$('[data-l]').forEach(b => b.onclick = () => { look = b.dataset.l; mem.set('look', look); root.classList.add('melt'); root.dataset.look = look; clearTimeout(melt); melt = setTimeout(() => root.classList.remove('melt'), 700); looks(); d.body.classList.toggle('dark', descs(cur).some(isNight) || look === 'night'); }); $$('[data-z]').forEach(b => b.onclick = () => { size = clamp(size + +b.dataset.z, 0, SIZES.length - 1); mem.set('size', size); relay(); looks(); }); looks();
+let melt; const looks = () => { $$('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === look)); $('[data-z="-1"]').disabled = size === 0; $('.asprint').textContent = G.phone ? '' : size ? 'The page is the same shape as the printed book.' : 'This is the printed page, in proportion.'; $('[data-z="1"]').disabled = size === SIZES.length - 1; $('meta[name=theme-color]').content = { paper: '#fffdf9', sand: '#f4ecdf', night: '#111d30' }[look]; };
+$$('[data-l]').forEach(b => b.onclick = () => { look = b.dataset.l; mem.set('look', look); root.classList.add('melt'); root.dataset.look = look; clearTimeout(melt); melt = setTimeout(() => root.classList.remove('melt'), 700); looks(); d.body.classList.toggle('dark', descs(cur).some(isNight) || look === 'night'); }); $$('[data-z]').forEach(b => b.onclick = () => { size = clamp(size + +b.dataset.z, 0, SIZES.length - 1); mem.set('sz', size); relay(); looks(); }); looks();
 let rz; addEventListener('resize', () => { if (d.activeElement === $('#q') && G.phone) return; clearTimeout(rz); rz = setTimeout(() => { if (innerWidth !== G.W || Math.abs(innerHeight - G.H) > 1) relay(); }, 160); });
 
 /* ---- notes, verses and hadith open where you are ---- */
@@ -236,6 +236,84 @@ function search() {
 }
 function glow(w, x) { if (!CSS.highlights) return; const rs = []; view.forEach(v => { if (v._q?.c !== x.c || v._q.s !== x.s) return; const r = $(`[data-b="${x.b}"]`, v) || $('.in', v); if (!r) return; const tw = d.createTreeWalker(r, 4); let n; while (n = tw.nextNode()) { const [f, m] = fold(n.data); let i = -1; while ((i = f.indexOf(w, i + 1)) >= 0) { const g = new Range(); g.setStart(n, m[i]); g.setEnd(n, m[i + w.length - 1] + 1); rs.push(g); } } }); CSS.highlights.set('find', new Highlight(...rs)); setTimeout(() => CSS.highlights.delete('find'), 9000); }
 
+/* ---- listening: the words follow the voice, the pages turn themselves, and reading and listening share one place ---- */
+const ear = (() => {
+  const T = BK.audio || {}, au = new Audio(), has = c => !!T[c], order = Object.keys(T).map(Number).sort((a, b) => a - b), urls = {}; au.preload = 'auto'; au.preservesPitch = true;
+  const dk = $('#dock'), now = $('#now'), RATES = [.8, 1, 1.2, 1.5, 1.75, 2]; let c = -1, li = -1, on = false, follow = true, mine = false, rate = mem.get('rate', 1), nap = null, sat = 0, token = 0, dragging = false, real = false; if (!RATES.includes(rate)) rate = 1;
+  const hush0 = () => { const b = new Uint8Array(44 + 800), v = new DataView(b.buffer), w = (o, s) => [...s].forEach((c, i) => b[o + i] = c.charCodeAt(0)); w(0, 'RIFF'); v.setUint32(4, 836, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, 800, true); b.fill(128, 44); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); };
+  const clock = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
+  const L = () => T[c].l, at = t => { const l = L(); let a = 0, b = l.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (l[m][2] <= t + .05) a = m; else b = m - 1; } return a; };
+  const place = i => { const x = L()[i]; return { c, s: x[0], b: x[1], o: x[5] ? x[3] / x[5] : 0 }; };
+  const spot = i => { const x = L()[i], P = pagesOf(c), p = pageAt(place(i)); return { p, x, P }; };
+  const seenNow = i => cur.c === c && (p => p >= cur.p && p < cur.p + G.n)(spot(i).p);
+  const name = k => k === 1 ? 'Before you begin' : CH[k].n ? `Chapter ${CH[k].n}: ${CH[k].title}` : CH[k].title;
+
+  /* lighting the sentence being read */
+  const HL = window.Highlight && CSS.highlights; let mark = null;
+  const dark = () => { if (HL) CSS.highlights.delete('voice'); mark?.forEach(e => e.classList.remove('said')); mark = null; };
+  const light = () => {
+    dark(); if (!on || li < 0 || !seenNow(li)) return; const x = L()[li]; if (!x[5]) return;
+    const R = []; mark = []; view.forEach(v => { if (v._q?.c !== c || v._q.s !== x[0]) return; const e = $(`[data-b="${x[1]}"]`, v); if (!e || e.style.visibility === 'hidden') return; if (!HL) { e.classList.add('said'); mark.push(e); return; }
+      const w = d.createTreeWalker(e, 4), r = d.createRange(); let n = 0, t, s = 0; while (t = w.nextNode()) { const z = n + t.length; if (!s && x[3] < z) { r.setStart(t, x[3] - n); s = 1; } if (s && x[4] <= z) { r.setEnd(t, x[4] - n); s = 2; break; } n = z; } if (s === 2) R.push(r); });
+    if (R.length) CSS.highlights.set('voice', new Highlight(...R));
+  };
+  const chase = () => { if (!follow || seenNow(li) || busy) return; mine = true; const { p } = spot(li), n = step(cur, 1); if (n && n.c === c && n.p === base(p)) turn(1); else goTo(place(li), d.hidden ? 1 : 0); setTimeout(() => mine = false, 1100); };
+
+  const paint = () => {
+    const D = T[c]?.d || 1, t = dragging ? +$('#seek').value / 1000 * D : au.currentTime, v = clamp(t / D, 0, 1) * 100, left = clock((D - t) / rate); $$('.sk').forEach(e => { if (e.tagName === 'INPUT' && !dragging) e.value = v * 10; e.style.setProperty('--v', v); });
+    $('#gone').textContent = clock(t); $('#togo').textContent = '-' + left; $('#dkleft').textContent = nap?.end ? 'Stops at the end of this chapter' : nap ? `Stops in ${clock((nap.at - Date.now()) / 1000)}` : `${left} left`; $('#seek').setAttribute('aria-valuetext', `${clock(t)} of ${clock(D)}`);
+  };
+  const dress = () => {
+    const p = !au.paused; $$('.pp').forEach(b => { b.classList.toggle('go', p); b.setAttribute('aria-label', p ? 'Pause' : 'Play'); }); $('#dkname').textContent = c < 0 ? '' : name(c); $('#nowname').textContent = c < 0 ? 'Listen' : name(c); $('#rate').textContent = rate + '×';
+    $$('.rates button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === rate)); $$('.naps button').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === (nap ? nap.k : '0'))); $$('#aulist button').forEach(b => b.setAttribute('aria-current', +b.dataset.c === c)); now.classList.toggle('idle', c < 0);
+    $('#lost').classList.toggle('on', on && !follow);
+  };
+  const lock = () => { if (!('mediaSession' in navigator)) return; const M = navigator.mediaSession; M.metadata = new MediaMetadata({ title: name(c), artist: 'T. Poulter', album: 'Ask the Footprint', artwork: [{ src: A + 'icon.png', sizes: '256x256', type: 'image/png' }, { src: A + 'cover-sq.jpg', sizes: '1000x1000', type: 'image/jpeg' }] });
+    for (const [k, f] of Object.entries({ play, pause, seekbackward: () => skip(-30), seekforward: () => skip(30), seekto: e => jump(e.seekTime), previoustrack: () => hop(-1), nexttrack: () => hop(1) })) try { M.setActionHandler(k, f); } catch { } };
+  const beat = () => { try { navigator.mediaSession?.setPositionState?.({ duration: T[c].d, playbackRate: rate, position: clamp(au.currentTime, 0, T[c].d) }); } catch { } };
+
+  const say = s => { const n = $('#dkmsg'); n.textContent = s; n.classList.toggle('on', !!s); if (s) setTimeout(() => n.classList.remove('on'), 6000); };
+  async function load(k, t, then) {
+    const me = ++token; c = k; li = -1; dark(); au.pause(); dk.classList.add('wait'); dress(); $('#aulist') && list();
+    try { if (!urls[k]) urls[k] = URL.createObjectURL(new Blob([await unlock(T[k].f + V)], { type: 'audio/mp4' })); } catch { if (me === token) { dk.classList.remove('wait'); say('The recording didn’t load. Check your connection and press play again.'); c = k; } return; }
+    if (me !== token) return; real = true; au.src = urls[k]; au.playbackRate = au.defaultPlaybackRate = rate; await new Promise(r => { au.onloadedmetadata = r; au.onerror = r; }); if (me !== token) return; au.currentTime = clamp(t || 0, 0, T[k].d - .5); dk.classList.remove('wait'); lock(); tick(1); if (then) play();
+  }
+  function play() { if (c < 0) return; if (!real || !urls[c]) return load(c, 0, true); if (sat && Date.now() - sat > 60000) au.currentTime = Math.max(0, au.currentTime - 4); sat = 0; au.volume = 1; au.play().catch(() => dress()); }
+  function pause() { au.pause(); }
+  const toggle = () => au.paused ? play() : pause();
+  function jump(t) { au.currentTime = clamp(t, 0, T[c].d - .3); follow = true; tick(1); }
+  const skip = s => { const t = au.currentTime + s; if (t < 0 && order.indexOf(c) > 0 && au.currentTime < 2) return hop(-1, 1); jump(t); };
+  const hop = (dir, end) => { const k = order[order.indexOf(c) + dir]; if (dir < 0 && au.currentTime > 4 && !end) return jump(0); if (k === undefined) return dir < 0 && jump(0); follow = true; load(k, end ? T[k].d - 28 : 0, !au.paused); };
+  function tick(force) {
+    if (c < 0 || !real) return; const i = at(au.currentTime); paint(); if (i !== li || force) { li = i; if (force) follow = true; chase(); light(); dress(); beat(); }
+    if (on) mem.set('ear', { c, t: Math.round(au.currentTime * 10) / 10 });
+    if (nap && !nap.end) { const l = nap.at - Date.now(); if (l < 6000) try { au.volume = clamp(l / 6000, 0, 1); } catch { } if (l <= 0) { nap = null; pause(); try { au.volume = 1; } catch { } dress(); } }
+  }
+  au.addEventListener('timeupdate', () => tick()); au.addEventListener('play', () => { dress(); beat(); }); au.addEventListener('pause', () => { sat = Date.now(); dress(); });
+  au.addEventListener('ended', () => { if (!real) return; const k = order[order.indexOf(c) + 1]; if (nap?.end) { nap = null; dress(); if (k !== undefined) load(k, 0, false); return; } if (k !== undefined) { follow = true; load(k, 0, true); } else { dress(); say('That’s everything recorded so far. You can carry on reading.'); } });
+
+  /* where to start: the page in front of you, unless you stopped part-way through it */
+  const from = () => { const q = descs(cur).filter(x => x && x.t !== 'none'); if (!q.length || !has(q[0].c)) return null; const k = q[0].c, old = mem.get('ear', null), was = c; c = k; let r = null; if (old && old.c === k && seenNow(at(old.t))) r = old.t; else { const l = L(); let i = l.findIndex((x, n) => spot(n).p >= cur.p); r = i <= 0 ? 0 : i < 0 ? 0 : l[i][2]; } c = was; return { c: k, t: r }; };
+  function wake() { if (on) return; on = true; dk.inert = false; d.body.classList.add('hear'); $('#listen').setAttribute('aria-pressed', 'true'); if (G.phone) { dock = 58; relay(); } }
+  function close() { au.pause(); on = false; dk.inert = true; d.body.classList.remove('hear'); $('#listen').setAttribute('aria-pressed', 'false'); dark(); nap = null; dress(); if (dock) { dock = 0; relay(); } }
+  function start(k, t) { wake(); hint(0); follow = true; if (k === c && urls[k] && real) { jump(t); play(); } else { if (!real) { au.src = hush0(); au.play().catch(() => { }); } load(k, t, true); } }
+  function list() { $('#aulist').innerHTML = order.map(k => `<li><button data-c="${k}" aria-current="${k === c}"><span>${name(k)}</span><small>${Math.round(T[k].d / 60)} min</small></button></li>`).join(''); }
+  function openNow(none) { now.classList.toggle('none', none === true); if (none === true) $('#nonote').textContent = `${name(cur.c)} hasn’t been recorded yet.`; list(); dress(); if (c >= 0) paint(); show(now); }
+
+  $('#listen').onclick = () => { if (on) return openNow(); const f = from() || (cur.c === 0 ? { c: order[0], t: 0 } : null); if (!order.length || !f) return openNow(true); start(f.c, f.t); };
+  $$('.pp').forEach(b => b.onclick = toggle); $$('[data-s]').forEach(b => b.onclick = () => skip(+b.dataset.s)); $('#dkinfo').onclick = () => openNow(); $('#dkx').onclick = close; $('#hopb').onclick = () => hop(-1); $('#hopf').onclick = () => hop(1);
+  const setRate = r => { rate = r; mem.set('rate', r); au.playbackRate = au.defaultPlaybackRate = r; dress(); paint(); beat(); }; $('#rate').onclick = () => setRate(RATES[(RATES.indexOf(rate) + 1) % RATES.length]);
+  $('.rates').innerHTML = RATES.map(r => `<button data-r="${r}">${r}×</button>`).join(''); $('.rates').onclick = e => { const b = e.target.closest('button'); if (b) setRate(+b.dataset.r); };
+  $('.naps').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.n; nap = n === '0' ? null : n === 'end' ? { k: n, end: 1 } : { k: n, at: Date.now() + n * 60000 }; try { au.volume = 1; } catch { } dress(); if (c >= 0) paint(); };
+  $('#aulist').onclick = e => { const b = e.target.closest('button'); if (b) { hush(1); start(+b.dataset.c, 0); } };
+  const sk = $('#seek'); sk.addEventListener('input', () => { dragging = true; paint(); }); sk.addEventListener('change', () => { dragging = false; jump(+sk.value / 1000 * T[c].d); });
+  $('#tovoice').onclick = () => { follow = true; chase(); light(); dress(); }; $('#tohere').onclick = () => { const f = from(); if (f) start(f.c, f.t); }; setInterval(() => { if (on && nap && c >= 0) tick(); }, 1000);
+  return { get on() { return on; }, toggle, open: openNow, landed() { if (!on || c < 0 || li < 0) return; if (!mine) { const s = seenNow(li); if (!s && follow) { follow = false; } else if (s) follow = true; $('#tohere').hidden = !has(cur.c); } light(); dress(); }, state: () => ({ c, li, on, follow, t: au.currentTime, paused: au.paused, rate, nap }), au };
+})();
+
+/* ---- full screen ---- */
+const full = $('#full'); if (d.fullscreenEnabled) { full.hidden = false; full.onclick = () => d.fullscreenElement ? d.exitFullscreen() : root.requestFullscreen().catch(() => { }); d.addEventListener('fullscreenchange', () => { const f = !!d.fullscreenElement; full.setAttribute('aria-pressed', f); full.title = f ? 'Leave full screen' : 'Full screen'; }); }
+
 /* ---- the PDF ---- */
 $$('.getpdf').forEach(b => b.onclick = async () => { const t = b.textContent; b.disabled = true; b.textContent = 'Getting it ready'; try { const u = URL.createObjectURL(new Blob([await unlock('pdf.bin' + V)], { type: 'application/pdf' })), a = d.createElement('a'); a.href = u; a.download = 'Ask the Footprint.pdf'; d.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); b.textContent = 'Downloaded'; } catch { b.textContent = 'That didn’t work. Try again'; } b.disabled = false; setTimeout(() => b.textContent = t, 5000); });
 
@@ -244,5 +322,5 @@ const hintE = $('#hint'); let ht; function hint(s) { clearTimeout(ht); hintE.cla
 const awake = async () => { try { if (d.visibilityState === 'visible') await navigator.wakeLock?.request('screen'); } catch { } }; d.addEventListener('visibilitychange', awake); stage.addEventListener('pointerup', awake, { once: true });
 shape(); const at = mem.get('at', null), good = at && CH[at.c]?.segs[at.s]; if (G.phone) d.body.classList.add('quiet'); goTo(good ? at : { c: 0, s: 0, b: 0, o: 0 }, 1); countAll(); $('#load').classList.add('off'); if (!calm) stage.animate([{ opacity: 0, transform: `translateY(26px) scale(.965)${stage.classList.contains('shut') ? ' translateX(-25%)' : ''}` }, { opacity: 1, transform: stage.classList.contains('shut') ? 'translateX(-25%)' : 'none' }], { duration: 1000, delay: 120, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }); $$('.panel,#sheet,#zoom').forEach(p => p.inert = true);
 hint(good && (at.c || at.s) ? 'Back where you left off' : G.phone ? 'Tap or swipe to open the book' : 'Click the cover to open the book');
-window.__r = { BK, G: () => G, cur: () => cur, pagesOf, draw, goTo, total: () => total, descs, step, busy: () => busy };
+window.__r = { ear, BK, G: () => G, cur: () => cur, pagesOf, draw, goTo, total: () => total, descs, step, busy: () => busy };
 })();
