@@ -40,14 +40,23 @@ function shape() {
 
 /* ---- blocks: the smallest pieces a place in the book is remembered by ---- */
 const blocks = r => [...r.children].flatMap(e => /^(UL|OL)$/.test(e.tagName) ? [...e.children] : [e]);
-function flowEl(c, s) { const e = d.createElement('div'); e.className = 'flow ' + (CH[c].segs[s].c || ''); e.innerHTML = CH[c].segs[s].h; return e; }
+function flowEl(c, s) { const e = d.createElement('div'); e.className = 'flow ' + (CH[c].segs[s].c || ''); e.innerHTML = CH[c].segs[s].h; const g = CH[c].segs[s]; if (g.brkG === gen) g.brk.forEach(k => e.children[k].style.cssText += ';break-before:column;-webkit-column-break-before:always'); return e; }
+/* Safari lets a heading sit alone at the foot of a page and cuts tables in two: move those to the next page by hand */
+function keep(e, g) {
+  const k = [...e.children], step = G.cw + G.cg, L = e.getBoundingClientRect().left, col = x => Math.floor((x + 1 - L) / step), at = x => { const r = x.getClientRects(); return r.length ? [col(r[0].left), col(r[r.length - 1].left), [...r].reduce((a, b) => a + b.height, 0)] : null; }; g.brk = []; g.brkG = gen;
+  const push = i => { g.brk.push(i); k[i].style.cssText += ';break-before:column;-webkit-column-break-before:always'; };
+  for (let i = 1; i < k.length; i++) {
+    if (/^H[23]$/.test(k[i].tagName) && !/^H[23]$/.test(k[i - 1].tagName)) { let n = i + 1; while (k[n] && /^H[23]$/.test(k[n].tagName)) n++; const a = at(k[i]), b = k[n] && at(k[n]); if (a && b && b[0] > a[0]) push(i); }
+    else if (k[i].tagName === 'TABLE' || k[i].tagName === 'FIGURE') { const a = at(k[i]); if (a && a[1] > a[0] && a[2] < G.ch * .98) push(/^H[23]$/.test(k[i - 1].tagName) && i > 1 ? i - 1 : i); }
+  }
+}
 function pagesOf(c) {
   const C = CH[c]; if (C.pages) return C.pages; const P = [];
   if (c === 0 && G.spread) P.push({ c, t: 'none' });
   C.segs.forEach((g, s) => {
     if (g.t !== 'flow') { P.push({ c, s, t: g.t, b: 0 }); return; }
     const e = flowEl(c, s), box = d.createElement('div'); box.style.cssText = `position:absolute;left:0;top:0;width:${G.cw}px;height:${G.ch}px`; box.append(e); meas.append(box);
-    const step = G.cw + G.cg, L = e.getBoundingClientRect().left, n = Math.max(1, Math.round((e.scrollWidth + G.cg) / step)), B = blocks(e).map(b => { const r = b.getClientRects(), a = r[0], z = r[r.length - 1]; return a ? [Math.round((a.left - L - (a.left - L) % step) / step + .001), Math.floor((z.right - L - 2) / step)] : [0, 0]; });
+    keep(e, g); const step = G.cw + G.cg, L = e.getBoundingClientRect().left, n = Math.max(1, Math.round((e.scrollWidth + G.cg) / step)), B = blocks(e).map(b => { const r = b.getClientRects(), a = r[0], z = r[r.length - 1]; return a ? [Math.round((a.left - L - (a.left - L) % step) / step + .001), Math.floor((z.right - L - 2) / step)] : [0, 0]; });
     g.B = B; for (let i = 0; i < n; i++) { let b = B.findIndex(x => x[1] >= i); P.push({ c, s, t: 'flow', i, b: b < 0 ? B.length - 1 : b }); }
     box.remove();
   });
