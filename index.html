@@ -25,6 +25,10 @@ section{padding:46px 0}.head{max-width:880px;margin-bottom:28px}.kicker{margin-b
 @media(max-width:960px){.numberGrid{grid-template-columns:repeat(3,1fr)}.alumniBand{grid-template-columns:1fr}}
 @media(max-width:620px){.numberGrid{grid-template-columns:repeat(2,1fr)}}
 .inlineLink{color:var(--primary);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;font-weight:800}.inlineLink:hover{color:var(--primary2)}
+
+/* five figures: one row when there is room, two columns on phones with the last one across */
+.numberGrid.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:760px){.numberGrid.five{grid-template-columns:repeat(2,minmax(0,1fr))}.numberGrid.five>:last-child{grid-column:1/-1}}
 </style>
 </head>
 <body class="locked">
@@ -72,7 +76,7 @@ section{padding:46px 0}.head{max-width:880px;margin-bottom:28px}.kicker{margin-b
 
 <section class="reveal" id="numbers"><div class="container"><div class="panel">
 <div class="head"><div class="kicker">The university in numbers</div><h2>A large, international university community</h2><p class="lead">Thousands of students study alongside a substantial academic and professional workforce, with nationalities represented from across the world.</p></div>
-<div class="numberGrid" style="grid-template-columns:repeat(5,1fr)">
+<div class="numberGrid five">
 <div class="numberCard"><strong class="countUp" data-target="17873">0</strong><span>Students</span></div>
 <div class="numberCard"><strong class="countUp" data-target="1272">0</strong><span>Employees</span></div>
 <div class="numberCard"><strong class="countUp" data-target="878">0</strong><span>Teachers</span></div>
