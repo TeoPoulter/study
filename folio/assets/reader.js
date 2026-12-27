@@ -29,7 +29,7 @@
   }
   function link(label, url) {
     const a = node('a', label);
-    a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.href = folioVault.school(url); a.target = '_blank'; a.rel = 'noopener noreferrer';
     return a;
   }
   function message(id, value, error = false) {
@@ -268,7 +268,7 @@
     currentArchive = archive;
     const folder = safeUrl(archive.privateFolderUrl, true);
     el('drive-folder').hidden = !folder;
-    if (folder) el('drive-folder').href = folder; else el('drive-folder').removeAttribute('href');
+    if (folder) el('drive-folder').href = folioVault.school(folder); else el('drive-folder').removeAttribute('href');
     const subjects = [...new Set(rows.map(row => row.subject).filter(Boolean))].sort();
     el('subject').replaceChildren(new Option('All subjects', ''), ...subjects.map(s => new Option(s, s)));
     const years = [...new Set(rows.map(row => row.academicYear).filter(Boolean))].sort().reverse();

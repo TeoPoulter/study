@@ -28,7 +28,7 @@
   const del = k => tx('readwrite', s => s.delete(k));
 
   /* The code and the encrypted files */
-  let code = '', carried = null;
+  let code = '', carried = null, account = '';
   try { code = localStorage.getItem(keyName) || ''; } catch { /* Ask for it instead. */ }
   (() => {
     const p = new URLSearchParams(location.hash.slice(1));
@@ -45,7 +45,9 @@
     const key = await crypto.subtle.importKey('raw', digest, 'AES-GCM', false, ['decrypt']);
     let plain;
     try { plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:raw.slice(0, 12), additionalData:new TextEncoder().encode(name)}, key, raw.slice(12)); } catch { throw new Invalid('code'); }
-    return JSON.parse(await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    const data = JSON.parse(await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    if (name === 'check') account = data.school || '';
+    return data;
   }
   let unlocking = null;
   function unlock() {
@@ -185,7 +187,18 @@
     return location.origin + base + 'desk/#k=' + code + '&p=' + btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
 
+  // School links open in the school Google account, whichever order the accounts are signed in.
+  function school(address) {
+    try {
+      const u = new URL(address);
+      if (!account || !['classroom.google.com', 'drive.google.com', 'docs.google.com'].includes(u.hostname)) return address;
+      u.pathname = u.pathname.replace(/\/u\/\d+(?=\/|$)/, ''); u.searchParams.set('authuser', account);
+      return u.href;
+    } catch { return address; }
+  }
+
   const routes = {
+    timetable:() => shipped('timetable'),
     async archive(body) {
       if (!body) return archive();
       const incoming = project(body), before = await archive();
@@ -236,5 +249,5 @@
       return reply({error:'This browser could not save that. Check it isn’t in private mode, then try again.'}, 503);
     }
   };
-  window.folioVault = {deviceLink, forget() { try { localStorage.removeItem(keyName); } catch { /* Nothing saved. */ } location.href = base; }, wipe:() => Promise.all(['archive', 'desk', 'mock-plan', 'backups'].map(del))};
+  window.folioVault = {deviceLink, school, forget() { try { localStorage.removeItem(keyName); } catch { /* Nothing saved. */ } location.href = base; }, wipe:() => Promise.all(['archive', 'desk', 'mock-plan', 'backups'].map(del))};
 })();
