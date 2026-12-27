@@ -25,6 +25,10 @@ section{padding:46px 0}.head{max-width:880px;margin-bottom:28px}.kicker{margin-b
 @media(max-width:960px){.numberGrid{grid-template-columns:repeat(3,1fr)}.alumniBand{grid-template-columns:1fr}}
 @media(max-width:620px){.numberGrid{grid-template-columns:repeat(2,1fr)}}
 .inlineLink{color:var(--primary);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;font-weight:800}.inlineLink:hover{color:var(--primary2)}
+
+/* five figures: one row when there is room, two columns on phones with the last one across */
+.numberGrid.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:760px){.numberGrid.five{grid-template-columns:repeat(2,minmax(0,1fr))}.numberGrid.five>:last-child{grid-column:1/-1}}
 </style>
 </head>
 <body class="locked">
@@ -63,24 +67,24 @@ section{padding:46px 0}.head{max-width:880px;margin-bottom:28px}.kicker{margin-b
 <article class="card"><div class="icon">🏠</div><h3>University housing</h3><p>Accommodation is included for full external scholarship students.</p></article>
 <article class="card"><div class="icon">💳</div><h3>Monthly stipend</h3><p>A monthly living allowance helps scholarship students cover everyday personal expenses.</p></article>
 <article class="card"><div class="icon">✈️</div><h3>Annual travel support</h3><p>Eligible scholarship students receive support for an economy journey home at the end of the academic year.</p></article>
-<article class="card"><div class="icon">🏥</div><h3>Free medical services</h3><p>Student healthcare is included among the services described in.</p></article>
+<article class="card"><div class="icon">🏥</div><h3>Free medical services</h3><p>Student healthcare is included in the university’s services.</p></article>
 <article class="card"><div class="icon">🚌</div><h3>Free transport</h3><p>Free university transport connects the campus with Masjid an-Nabawi.</p></article>
 <article class="card"><div class="icon">🍽️</div><h3>Subsidised meals</h3><p>Meals are offered at reduced student prices rather than ordinary commercial rates.</p></article>
-<article class="card"><div class="icon">📚</div><h3>Library and academic support</h3><p>Central library access, counselling, guidance, cultural activities and student service centres are listed.</p></article>
+<article class="card"><div class="icon">📚</div><h3>Library and academic support</h3><p>Central library access, counselling, guidance, cultural activities and student service centres are all available.</p></article>
 </div>
 </div></div></section>
 
 <section class="reveal" id="numbers"><div class="container"><div class="panel">
 <div class="head"><div class="kicker">The university in numbers</div><h2>A large, international university community</h2><p class="lead">Thousands of students study alongside a substantial academic and professional workforce, with nationalities represented from across the world.</p></div>
-<div class="numberGrid" style="grid-template-columns:repeat(5,1fr)">
-<div class="numberCard"><strong class="countUp" data-target="17873">0</strong><span>Students</span></div>
-<div class="numberCard"><strong class="countUp" data-target="1272">0</strong><span>Employees</span></div>
-<div class="numberCard"><strong class="countUp" data-target="878">0</strong><span>Teachers</span></div>
-<div class="numberCard"><strong class="countUp" data-target="12">0</strong><span>Colleges</span></div>
-<div class="numberCard"><strong class="countUp" data-target="180">0</strong><span>Nationalities</span></div>
+<div class="numberGrid five">
+<div class="numberCard"><strong class="countUp" data-target="17873">17,873</strong><span>Students</span></div>
+<div class="numberCard"><strong class="countUp" data-target="1272">1,272</strong><span>Employees</span></div>
+<div class="numberCard"><strong class="countUp" data-target="878">878</strong><span>Teachers</span></div>
+<div class="numberCard"><strong class="countUp" data-target="12">12</strong><span>Colleges</span></div>
+<div class="numberCard"><strong class="countUp" data-target="180">180</strong><span>Nationalities</span></div>
 </div>
 <div class="alumniBand">
-<div><div class="alumniBig"><span class="countUp" data-target="112000">0</span>+</div></div>
+<div><div class="alumniBig"><span class="countUp" data-target="112000">112,000</span>+</div></div>
 <div class="alumniCopy"><span class="alumniLabel">Global alumni network</span><h3>Alumni since 1964</h3><p>Graduates form a worldwide network and contribute through education, research, charity, public service and community leadership in countries across the world.</p></div>
 </div>
 </div></div></section>
@@ -100,8 +104,8 @@ section{padding:46px 0}.head{max-width:880px;margin-bottom:28px}.kicker{margin-b
 <div class="path">
 <div class="step"><div class="num">4</div><h3>Direct Arabic-faculty route</h3><p>Four-year Bachelor’s degree if the student enters directly and the programme follows the standard theoretical-course duration.</p></div>
 <div class="step"><div class="num">6</div><h3>Two-year Arabic scenario</h3><p>Up to two years of Arabic preparation followed by a four-year degree: approximately six years in total.</p></div>
-<div class="step"><div class="num">5</div><h3>Engineering or computing</h3><p> lists five years for engineering and computing programmes.</p></div>
-<div class="step"><div class="num">4</div><h3>Science subjects</h3><p> lists four years for science programmes such as physics, chemistry and mathematics.</p></div>
+<div class="step"><div class="num">5</div><h3>Engineering or computing</h3><p>The university lists five years for engineering and computing programmes.</p></div>
+<div class="step"><div class="num">4</div><h3>Science subjects</h3><p>The university lists four years for science programmes such as physics, chemistry and mathematics.</p></div>
 </div></div></section>
 
 <section class="reveal" id="courses"><div class="container"><div class="head"><div class="kicker">Courses and duration</div><h2>What can students study?</h2><p class="lead">The university offers both scientific and humanities-based routes, with programme length depending on the subject.</p></div>

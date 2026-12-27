@@ -314,6 +314,14 @@ Branch `ask-the-footprint-site`, then `footprint-reader`. Unlisted at /ask-the-f
 - Listening and print shape (branch `footprint-listen`): the opening no longer zooms into the footprint; "Where are you starting from?" shows one line from the book per answer. Reader pages are 170:240, the same as the PDF, and the smallest text size matches the printed type and margins. Listen button: "Before you begin" and Chapter 1 are recorded (ElevenLabs, voice Sterling, AI-made and said so on the page), encrypted as a/au1.bin and a/au2.bin, with sentence timings inside book.bin. The player follows the text, turns pages, and has 30-second skips, speed, sleep timer, chapter roll-on, lock-screen controls and one shared place. Workspace scripts: narr.py (script), au/build.py (joins and timings), assets3.py (packs; run it instead of the book.bin line in assets2.py). Checks: recordings compared with the text by a separate speech recogniser; Chrome and WebKit; phone and desktop; all earlier routes rerun. Not checked on a real iPhone. If the words of a recorded chapter change, record it again.
 Next step: Teo's feedback; then the real Amazon link, a payment provider, the finished book and its own domain.
 
+## Homepage phone width, 24 December 2026
+
+Branch fix/homepage-phone-width. The five university figures were fixed in one row, which stretched the homepage to 580 px on phones: the opening logo was cut off and two figures were off screen. They now use two columns up to 760 px. Checked locally at 360, 390, 430, 768 and 1440 px. Not yet checked live.
+
+## Homepage wording and numbers, 27 December 2026
+
+Branch fix/homepage-phone-width (pull request #63). Four sentences that had lost their subject read properly again, with no facts changed. The university figures are now in the HTML, so they show before the counting animation starts and to readers without scripts. Checked index.html at 320, 390, 768 and 1440 px with no overflow or script errors. quran.html is an unlinked app mock-up and was not changed. Next step: merge, then check the live homepage on a phone.
+
 ## Folio study desk, 27 December 2026
 
 Branch `folio-migration`. Unlisted at /folio/ (noindex, not linked from navigation or any sitemap). Moved from two ChatGPT Sites projects; the originals were not changed.
