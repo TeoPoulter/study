@@ -22,7 +22,7 @@
     try { const u = new URL(raw, location.origin); return u.protocol === 'https:' && !u.username ? u.href : ''; } catch { return ''; }
   }
   function ext(label, url, cls) {
-    const href = safe(url);
+    const href = folioVault.school(safe(url));
     return href ? el('a', {href, class:cls, target:'_blank', rel:'noopener noreferrer'}, label) : el('span', {}, label);
   }
   const link = (label, query, cls) => el('a', {href:'/folio/desk/' + (query ? '?' + query : ''), class:cls, 'data-in':'1'}, label);
