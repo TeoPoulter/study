@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfaf7"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Classroom resources · Folio</title>
+<link rel="icon" href="/folio/assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/folio/assets/reader.css?v=d520de1f"><link rel="stylesheet" href="/folio/assets/desk.css?v=f25a2692">
+<link rel="stylesheet" href="/folio/assets/vault.css?v=c0301a4d">
+<script defer src="/folio/assets/vault.js?v=8de27f0b"></script>
+<script defer src="/folio/assets/reader.js?v=0ba91f34"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to resources</a>
+<header class="shell topbar"><a class="brand" href="/folio/" rel="noreferrer"><img src="/folio/assets/mark.svg" width="37" height="37" alt=""><span>Folio</span></a><a class="home" href="/folio/" rel="noreferrer">Study desk</a></header>
+<nav class="shell tabs" aria-label="Private desk"><a href="/folio/desk/">Exams</a><a href="/folio/desk/?view=mocks" data-tab="mocks">Mock plan</a><a href="/folio/desk/?view=guides">Guides</a><a href="/folio/desk/?view=videos">Videos</a><a href="/folio/desk/?view=dal" aria-label="EconplusDal"><span class="wide">EconplusDal</span><span class="narrow" aria-hidden="true">Dal</span></a><a href="/folio/classroom/" aria-current="page">Classroom</a></nav>
+<main class="shell" id="main">
+  <header class="hero"><p class="eyebrow">Your private collection</p><h1>Classroom resources</h1><p id="totals" role="status">Opening your saved resources…</p><p id="source-date" class="source-date" hidden></p><a id="drive-folder" class="action secondary" target="_blank" rel="noopener noreferrer" hidden>Open private Drive folder</a></header>
+  <noscript><p>Enable JavaScript to open and search your resources.</p></noscript>
+  <div id="notice-area" hidden><p id="notice" role="status"></p><button type="button" id="retry-load" hidden>Try again</button></div>
+  <section id="library" aria-label="Classroom resources" hidden>
+    <form id="filters" role="search">
+      <label class="search-label">Search resources<input type="search" id="search" placeholder="Topic, advice or filename" autocomplete="off" maxlength="256"></label>
+      <label>Subject<select id="subject"><option value="">All subjects</option></select></label>
+      <label>Class<select id="course"><option value="">All classes</option></select></label>
+      <label>School year<select id="academic-year"><option value="">All years</option></select></label>
+      <div class="filter-actions"><button type="button" id="technique" aria-pressed="false" hidden>Teacher exam technique</button><button type="button" id="clear-filters" class="text-button" hidden>Clear filters</button></div>
+    </form>
+    <p id="match-count" aria-live="polite" aria-atomic="true"></p>
+    <div id="empty-results" class="empty-state" hidden><h2>No matching resources</h2><p>Try a shorter search or clear the filters.</p><button type="button" id="empty-clear">Clear filters</button></div>
+    <div id="posts"></div><button class="action" type="button" id="more" hidden>Show more posts</button>
+  </section>
+  <section id="empty-archive" class="empty-state" hidden><h2>Your collection is ready</h2><p>Choose your saved archive below to restore its posts and resource links.</p></section>
+  <details class="aux" id="coverage" hidden><summary>What’s included</summary><div id="coverage-content"></div></details>
+  <div class="archive-tools"><button type="button" id="download-index" class="action secondary" hidden>Download archive index</button><a class="local-link" href="/folio/classroom-local.html" rel="noreferrer">Use a local archive</a></div>
+  <p id="backup-feedback" class="quiet" role="status" hidden></p>
+  <details class="aux" id="import-panel"><summary>Update saved resources</summary>
+    <div class="import-body">
+      <p>This is a saved collection. New Classroom posts appear after an archive update.</p>
+      <p id="sync-date" class="quiet" hidden></p>
+      <p>Choose your Folio archive.json file, or paste its contents below. New entries are added to the collection in this browser. A backup is saved first.</p>
+      <label class="action choose" for="archive-file">Choose archive file<input type="file" id="archive-file" accept=".json,application/json"></label>
+      <label class="paste-label" for="archive-json">Archive JSON</label>
+      <textarea id="archive-json" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+      <button class="action primary" type="button" id="import-paste">Import pasted index</button>
+      <p id="import-feedback" role="status"></p>
+    </div>
+  </details>
+</main></body></html>

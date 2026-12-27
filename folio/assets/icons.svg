@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol id="cards" viewBox="0 0 88 78">
+ <g stroke="#594080" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path fill="#af90cd" d="m16 26 37-13a3 3 0 0 1 4 2l10 34-41 13z"/><path fill="#cfb9e5" d="m23 22 40-6a3 3 0 0 1 4 3l5 36-45 5z"/><g transform="rotate(5 50 42)"><rect x="27" y="24" width="45" height="36" rx="4" fill="#faf2ff"/><path fill="#8d67b1" d="m44 48 5-15h2l5 15h-2l-1.5-4.5h-6L46 48z" stroke-width="1"/><path d="m48 41 2.6-6 2 6" fill="#faf2ff" stroke="none"/></g></g>
+</symbol>
+<symbol id="papers" viewBox="0 0 88 78">
+ <g stroke="#3b6379" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m13 29 1 31h52l1-38H43l-6-6H18a5 5 0 0 0-5 5z" fill="#8db7ce"/><path d="m22 42-1-24 34-2 2 26z" fill="#f1f7f6"/><path d="m29 37-1-18 33 2-1 20z" fill="#f9faf3"/><path d="m34 25 16 1m-15 4 19 1" stroke-width="1.6"/><path d="M15 59c3 0 4-2 5-6l6-20h44q3 0 2 4l-7 22q-1 3-5 3H20q-4 0-5-3z" fill="#accfda"/><path d="m31 43 14 .2" stroke="#668e9d"/><path d="m31 47 8 .1" stroke="#668e9d" stroke-width="1.6"/></g>
+</symbol>
+<symbol id="video" viewBox="0 0 88 78">
+ <g stroke="#965332" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-5 43 40)"><rect x="15" y="27" width="55" height="36" rx="4" fill="#cf8869"/><rect x="18" y="23" width="55" height="36" rx="4" fill="#f6c6a9"/><path d="m41 32 12 7-12 8z" fill="#fff2df"/><path d="m23 53 44 0" stroke-width="1.6"/><path d="m23 53 12 0" stroke-width="3"/><circle cx="35" cy="53" r="2" fill="#965332" stroke="none"/><path d="M20 17h45" stroke="#c37d62" stroke-width="1.8"/></g>
+</symbol>
+<symbol id="technique" viewBox="0 0 88 78">
+ <g stroke="#496951" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-7 38 39)"><rect x="20" y="14" width="37" height="48" rx="3" fill="#97b29b"/><rect x="23" y="12" width="37" height="48" rx="3" fill="#eef2de"/><path d="m29 24 2 2 4-5m3 3h12m-21 9 2 2 4-5m3 3h10m-19 9 2 2 4-5m3 3h8" stroke-width="1.9"/></g><path d="m46 47 20-29 6 4-21 29-8 6z" fill="#b5c997"/><path d="m47 47 5 4m11-28 6 4m-24 27 3-2" stroke-width="1.7"/></g>
+</symbol>
+<symbol id="calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="5.5" width="16.8" height="15" rx="2.5"/><path d="M7.8 3.5v4M16.2 3.5v4M4 10h16M8 14h2m4 0h2m-8 3h2"/></g></symbol>
+<symbol id="keyboard" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="5.5" width="20" height="13" rx="2.5"/><path d="M6 10h.2m3.7 0h.2m3.7 0h.2m3.7 0h.2M7 14.5h10"/></g></symbol>
+<symbol id="classroom" viewBox="0 0 88 78">
+ <g stroke="#82662f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 59 2-38h46l2 38z" fill="#bba476"/><rect x="14" y="15" width="56" height="39" rx="4" fill="#f3deb1"/><rect x="18" y="19" width="48" height="31" rx="2" fill="#fff3d4"/><path d="M22 55h41m-38 0-5 9m36-9 5 9" fill="none"/><g stroke-width="1.8"><path d="M24 28h16m-16 5h12m-12 5h9" fill="none"/><path d="m42 41 6-7 5 2 6-8" fill="none"/><path d="m56 28 3 0 .4 3" fill="none"/></g></g>
+</symbol>
+</svg>
