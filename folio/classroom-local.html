@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#fbfaf7">
+<title>Classroom resources · Folio</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/folio.css">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="assets/classroom.css"><script defer src="assets/classroom.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="shell sitebar">
+ <a class="folio-brand" href="index.html" aria-label="Folio study desk"><img src="assets/mark.svg" alt="" width="37" height="37"><span class="wordmark">Folio</span></a>
+ <nav class="nav-end" aria-label="Main navigation">
+ <a class="home-link" href="index.html">Study desk</a>
+ <a class="dates-link" href="dates.html"><svg aria-hidden="true"><use href="assets/icons.svg#calendar"/></svg>Exam dates</a>
+ </nav>
+</header>
+<main class="shell classroom-main" id="main">
+ <h1>Classroom resources</h1>
+ <p class="intro">Your teachers’ assignments, handouts and exam advice for Year 12 and Year 13.</p>
+ <section class="synced-entry" aria-labelledby="synced-title">
+  <svg class="board" aria-hidden="true"><use href="assets/icons.svg#classroom"/></svg>
+  <div class="synced-copy"><h2 id="synced-title">Your saved Classroom resources</h2>
+   <p>Open your private archive on your phone or laptop.</p>
+   <a class="picker primary" href="/folio/classroom/" rel="noreferrer">Open my archive</a>
+   <nav class="subject-shortcuts" aria-label="Open a subject archive"><a href="/folio/classroom/?subject=French" rel="noreferrer">French</a><a href="/folio/classroom/?subject=Business" rel="noreferrer">Business</a><a href="/folio/classroom/?subject=Economics" rel="noreferrer">Economics</a></nav>
+   <p class="sign-in-note">Open the archive with your private link and use your school Google account for its Drive files.</p>
+  </div>
+ </section>
+ <details class="local-archive" id="local-panel"><summary>Use an archive on this device</summary>
+ <div class="local-content">
+ <section class="library-import" aria-labelledby="archive-title">
+  <svg class="board" aria-hidden="true"><use href="assets/icons.svg#classroom"/></svg>
+  <div class="import-content"><h2 id="archive-title">Archive on this device</h2>
+   <p>Choose an exported folder, or open an <strong>archive.json</strong> index. This optional copy stays in this browser.</p>
+   <div class="archive-actions">
+    <label class="picker primary">Choose folder<input id="folder" type="file" webkitdirectory multiple></label>
+    <label class="picker">Choose index<input id="index" type="file" accept=".json,application/json"></label>
+    <button class="picker" type="button" id="paste-toggle" aria-expanded="false" aria-controls="paste-panel">Paste index</button>
+    <a class="picker" id="drive-folder" target="_blank" rel="noopener noreferrer" hidden>Open private Drive folder</a>
+    <a class="muted-link" href="classroom-export.html">How to export</a>
+   </div>
+   <div id="paste-panel" hidden>
+    <label for="index-text">Archive JSON</label>
+    <textarea id="index-text" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+    <button class="picker primary" type="button" id="paste-save">Import pasted index</button>
+   </div>
+   <p class="privacy">Imported materials are stored in this browser on this device. Keep your original folder for backup or to use it on another device.</p>
+  </div>
+ </section>
+ <p id="feedback" role="status" aria-live="polite">Opening your archive…</p>
+ <noscript><p>Enable JavaScript to read a private archive on this device.</p></noscript>
+ <section id="workspace" hidden aria-labelledby="library-title">
+  <div class="library-heading"><div><h2 id="library-title">Your resources</h2><p id="totals"></p></div><button type="button" class="quiet" id="clear-archive">Clear this device</button></div>
+  <details class="export-coverage" id="coverage" hidden><summary id="coverage-summary">Export coverage</summary><div id="coverage-body"></div></details>
+  <details class="class-directory"><summary>Original Classrooms</summary><ul id="course-list"></ul></details>
+  <form role="search" class="library-filters" id="filters">
+   <label>Search<input type="search" placeholder="Topic, advice or filename" id="query" autocomplete="off"></label>
+   <label>Subject<select id="subject"><option value="">All subjects</option></select></label>
+   <label>Class<select id="course"><option value="">All classes</option></select></label>
+  </form>
+  <button type="button" class="picker" id="technique-filter" aria-pressed="false" hidden>Teacher exam technique</button>
+  <p id="matches" role="status" aria-live="polite"></p>
+  <div id="posts"></div><button type="button" id="more" class="picker" hidden>Show more posts</button>
+ </section>
+ </div></details>
+ <nav class="archive-footer" aria-label="Classroom links"><a href="https://classroom.google.com/" rel="noreferrer">Google Classroom</a><a href="https://classroom.google.com/h/archived" rel="noreferrer">Archived classes</a></nav>
+</main></body></html>
