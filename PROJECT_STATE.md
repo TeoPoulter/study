@@ -317,3 +317,7 @@ Next step: Teo's feedback; then the real Amazon link, a payment provider, the fi
 ## Homepage phone width, 24 December 2026
 
 Branch fix/homepage-phone-width. The five university figures were fixed in one row, which stretched the homepage to 580 px on phones: the opening logo was cut off and two figures were off screen. They now use two columns up to 760 px. Checked locally at 360, 390, 430, 768 and 1440 px. Not yet checked live.
+
+## Homepage wording and numbers, 27 December 2026
+
+Branch fix/homepage-phone-width (pull request #63). Four sentences that had lost their subject read properly again, with no facts changed. The university figures are now in the HTML, so they show before the counting animation starts and to readers without scripts. Checked index.html at 320, 390, 768 and 1440 px with no overflow or script errors. quran.html is an unlinked app mock-up and was not changed. Next step: merge, then check the live homepage on a phone.
