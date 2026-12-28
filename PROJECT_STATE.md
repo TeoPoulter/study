@@ -331,3 +331,7 @@ Branch `folio-migration`. Unlisted at /folio/ (noindex, not linked from navigati
 - Checks: every internal link, all 13 exams and 14 guides, mock plan, EconplusDal, archive counts (555 posts, 1,735 Drive copies), search, import, backup and restore, wrong code, second device, 390 px phone width, no console errors, in Chromium. Not checked on a real iPhone.
 - Update later on 27 December (branch `folio-december-posts`): 12 Classroom posts from 11 to 18 December added (567 in total), with links to the teachers' originals. School links now open in the right Google account through the account name held in the encrypted data. /folio/timetable/ shows the saved mock timetable, which used to be a ChatGPT library link. The original ChatGPT site's data files were compared by SHA-256 with the copies used here and matched.
 Next step: Teo's feedback. Classroom posts run to 18 December 2026 and there is no automatic Classroom sync.
+
+## Small phones and very large text, 28 December 2026
+
+Branch fix/large-text-small-phones, from main at 4805956. The homepage and faculty guides no longer run off the side at 200% text, guide fold-outs are taller to tap, and Ask the Footprint keeps its Menu button and both links on screen at 320 px (a line of animated letters was widening the page). faculty-guide.css is v=4 and the book's site.css is v=20261228a. Checked locally at 280, 320, 360, 390, sideways, 768 and 1440 px. No wording changed. Next step: owner review, then merge.

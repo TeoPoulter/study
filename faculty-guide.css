@@ -301,3 +301,22 @@ h3 { font: 650 1.18rem/1.35 var(--sans); letter-spacing: -.022em; }
 @media print {
   .reference-icon { display: none; }
 }
+
+/* Very large text on a phone: wrap instead of running off the side. Fold-out rows are easier to tap. */
+@media screen and (max-width: 760px) {
+  .bar { flex-wrap: wrap; }
+  .bar-actions { flex: 0 1 auto; flex-wrap: wrap; min-width: 0; }
+  .tabs { flex-wrap: wrap; row-gap: 0; }
+  .hero h1 { font-size: min(clamp(2.6rem, 5vw, 4.25rem), 13vw); overflow-wrap: break-word; }
+}
+@media screen and (max-width: 350px) {
+  .bar { gap: .4rem; }
+  .bar .brand { font-size: .86rem; }
+  .bar-actions { gap: .4rem; font-size: .86rem; }
+  .theme-toggle { font-size: .8rem; padding-inline: .4rem; }
+  .tabs { gap: .85rem; }
+  .tabs a { font-size: .9rem; }
+}
+@media screen {
+  .reading-group details > summary, .notice summary, .sources > summary, .summary-wrap summary { padding-block: .55rem; }
+}
