@@ -6,6 +6,20 @@
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
   <title>Page not found · Study in Madinah</title>
+  <link rel="icon" href="/favicon.svg">
+  <style>
+    :root{color-scheme:light dark;--bg:#f4f9fb;--ink:#0b2733;--soft:#48626d;--btn:#075f86;--btn-ink:#fff}
+    @media(prefers-color-scheme:dark){:root{--bg:#07151b;--ink:#eef7fa;--soft:#a9c0c9;--btn:#e9f6fb;--btn-ink:#075f86}}
+    body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:1.05rem/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+    main{max-width:28rem;padding:2rem 1.5rem;text-align:center}
+    main img{border-radius:1.1rem}
+    h1{margin:1.4rem 0 .5rem;font-size:clamp(1.9rem,8vw,2.6rem);line-height:1.1;letter-spacing:-.03em}
+    p{margin:0 0 1.6rem;color:var(--soft)}
+    nav{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center}
+    nav a{display:inline-flex;align-items:center;min-height:2.9rem;padding:0 1.25rem;border-radius:.75rem;border:1px solid var(--btn);color:var(--ink);font-weight:650;text-decoration:none}
+    nav a:first-child{background:var(--btn);color:var(--btn-ink)}
+    a:focus-visible{outline:3px solid #e9b85a;outline-offset:3px}
+  </style>
   <script>
     if (location.pathname.startsWith('/vellum/')) {
       const script = document.createElement('script');
@@ -17,8 +31,10 @@
 </head>
 <body>
   <main>
+    <img src="/favicon.svg" width="76" height="76" alt="">
     <h1>Page not found</h1>
-    <p><a href="/">Study in Madinah home</a></p>
+    <p>The link may be old, or there may be a letter out of place.</p>
+    <nav aria-label="Where to go next"><a href="/">Study in Madinah home</a><a href="/faculties/">Faculty guides</a></nav>
   </main>
 </body>
 </html>
