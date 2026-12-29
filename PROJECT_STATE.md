@@ -352,3 +352,13 @@ Next step: Teo's feedback.
 ## Small phones and very large text, 28 December 2026
 
 Branch fix/large-text-small-phones, from main at 4805956. The homepage and faculty guides no longer run off the side at 200% text, guide fold-outs are taller to tap, and Ask the Footprint keeps its Menu button and both links on screen at 320 px (a line of animated letters was widening the page). faculty-guide.css is v=4 and the book's site.css is v=20261228a. Checked locally at 280, 320, 360, 390, sideways, 768 and 1440 px. No wording changed. Next step: owner review, then merge.
+
+## EconplusDal transcript bank, 29 December 2026
+
+Branch `folio-dal-bank`. Unlisted at /folio/dal-bank/ (noindex), linked from the EconplusDal pages in /folio/desk/.
+- All 783 public videos on the channel, 780 with YouTube's own captions (fetched through Supadata). No captions: Gu1iuKzXtF8, b3xFhPphQVA, fO_QkDjf9lY.
+- Search across every transcript, a page for each of the 87 spec topics, and a player beside the transcript. Topic moments are matched automatically from a list of key terms; they have not been checked by a person.
+- bank.bin is encrypted with AES-256-GCM because this repository is public. It has its own code, held by the owner in the link's # part. Never commit the code or the unencrypted transcripts.
+- desk.js was edited here directly, so build.py in the owner's workspace must take these changes before it is run again.
+- Checked in Chromium at 1280 and 390 px: wrong code, search, all 87 topics, jumping to a passage, back button, download, links from the desk. Not checked on a real iPhone.
+Next step: Teo's feedback; transcripts for the two lessons without captions.
