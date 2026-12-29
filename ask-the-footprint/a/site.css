@@ -194,3 +194,8 @@ html:has(.flow) header .btn{display:none} .flow{background:var(--night);color:va
 .still .film{height:auto}.still .stage{position:static;height:auto;overflow:visible}.still .scene{position:relative;height:100svh;opacity:1!important;visibility:visible!important;overflow:hidden}.still .desert img{width:100%;height:100%;object-fit:cover;object-position:50% 62%}
 
 html:has(body.flow),body.flow{background:var(--night)}
+
+/* The smallest phones, and very large text: the menu button and both links stay on screen. */
+@media(max-width:760px){header{gap:min(1rem,4.5vw);padding-inline:min(var(--pad),6vw)}header .mark{font-size:min(1.06rem,5.2vw)}header .btn{font-size:min(.98rem,4.8vw);padding-inline:min(.75rem,3.6vw);min-height:min(2.75rem,14vw)}.menub{font-size:min(1.1rem,5.4vw)}.hero .words{left:min(var(--pad),6vw);right:min(var(--pad),6vw)}.hero .btns{gap:min(1.4rem,6vw)}.hero .btns .btn{font-size:min(1.13rem,5.55vw);min-height:min(3.35rem,18vw)}.hero .btns .btn:not(.quiet){padding-inline:min(1.7rem,5vw)}.letters{font-size:min(4rem,17vw)!important;gap:min(1em,3vw)!important}}
+@media(max-width:372px){header{gap:.6rem;padding-inline:14px}header .mark{font-size:.95rem}header .btn{padding-inline:.6rem;font-size:.9rem}.menub{font-size:1rem}.hero .btns{gap:1rem}.hero .btns .btn{font-size:1rem;padding-inline:1rem}.hero .btns .btn.quiet{padding-inline:.1rem}}
+@media(max-width:18em){header .btn{display:none}}
