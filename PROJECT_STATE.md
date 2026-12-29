@@ -356,9 +356,9 @@ Branch fix/large-text-small-phones, from main at 4805956. The homepage and facul
 ## EconplusDal transcript bank, 29 December 2026
 
 Branch `folio-dal-bank`. Unlisted at /folio/dal-bank/ (noindex), linked from the EconplusDal pages in /folio/desk/.
-- All 783 public videos on the channel, 780 with YouTube's own captions (fetched through Supadata). No captions: Gu1iuKzXtF8, b3xFhPphQVA, fO_QkDjf9lY.
+- All 783 public videos on the channel: 780 with YouTube's own captions and two (Gu1iuKzXtF8, b3xFhPphQVA) with AI transcripts, all fetched through Supadata. fO_QkDjf9lY (testimonials) has none.
 - Search across every transcript, a page for each of the 87 spec topics, and a player beside the transcript. Topic moments are matched automatically from a list of key terms; they have not been checked by a person.
 - bank.bin is encrypted with AES-256-GCM because this repository is public. It has its own code, held by the owner in the link's # part. Never commit the code or the unencrypted transcripts.
 - desk.js was edited here directly, so build.py in the owner's workspace must take these changes before it is run again.
 - Checked in Chromium at 1280 and 390 px: wrong code, search, all 87 topics, jumping to a passage, back button, download, links from the desk. Not checked on a real iPhone.
-Next step: Teo's feedback; transcripts for the two lessons without captions.
+Next step: Teo's feedback.

@@ -18,7 +18,7 @@
   const watch = (v, s, q) => url({v:v.i, ...(s ? {s} : {}), ...(q ? {q} : {})});
 
   async function open(code) {
-    const r = await fetch('bank.bin?v=bb5e0ef1'); if (!r.ok) throw new TypeError('offline');
+    const r = await fetch('bank.bin?v=f17ac973'); if (!r.ok) throw new TypeError('offline');
     const raw = new Uint8Array(await r.arrayBuffer());
     const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode('dal-bank:' + code)), 'AES-GCM', false, ['decrypt']);
     let plain; try { plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:raw.slice(0, 12)}, key, raw.slice(12)); } catch { throw new Error('code'); }
