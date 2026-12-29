@@ -339,6 +339,16 @@ Branch fix/homepage-facts-dec27. Compared index.html with the university's own p
 - Changed: 840 SAR is now described as reported by students (asmu.info), because no official page gives the amount; books allowance, application dates, and who the campus scholarship is for were added. Male applicants: enweb.iu.edu.sa/site_Page/31693. Distance learning for men and women: minhatee2.iu.edu.sa.
 - Not confirmed from an official page: meal prices, 1,272 employees, 878 teachers, 12 colleges (an older copy of the university's site says more than 9), and whether the books allowance is paid once or every year. The 1448 admission guide PDF and the benefits page could not be opened.
 
+## Folio username login, 29 December 2026
+
+Branch `folio-login`, from main at 3bdfc5e. A Log in button (top right on every Folio page) takes a username only, no password. Ticks for lessons, topics and past papers then save to that username and merge across browsers, newest tick per item winning.
+- Service: Cloudflare Worker `folio-sync` (folio-sync.teojop.workers.dev) with D1 database `folio`. Source: _folio-sync/worker.js (not published by Jekyll). Deploy by pasting it into the dashboard editor. Usernames are the USERS list in that file.
+- Only ticks are sent. Room, seat and note entries stay in the browser. Anyone who types the username can see and change ticks, so nothing private may be added to this service.
+- With a username but no private code, /folio/desk/ opens EconplusDal only, using the public lesson list from the service (/lessons, accepted only if it matches the SHA-256 in worker.js). Exams, guides, Classroom and the timetable still need the private code once per device.
+- New files: folio/assets/sync.js and sync.css. vault.js, desk.js and the Folio HTML were edited here directly, so build.py in the owner's workspace must take these changes before it is run again.
+- Checked in Chromium with two separate browsers, 1280 and 390 px: login, wrong username, ticks and unticks both ways, offline ticks, past papers, private pages, log out. Not checked on a real iPhone.
+Next step: Teo's feedback.
+
 ## Small phones and very large text, 28 December 2026
 
 Branch fix/large-text-small-phones, from main at 4805956. The homepage and faculty guides no longer run off the side at 200% text, guide fold-outs are taller to tap, and Ask the Footprint keeps its Menu button and both links on screen at 320 px (a line of animated letters was widening the page). faculty-guide.css is v=4 and the book's site.css is v=20261228a. Checked locally at 280, 320, 360, 390, sideways, 768 and 1440 px. No wording changed. Next step: owner review, then merge.

@@ -50,6 +50,8 @@
     return data;
   }
   let unlocking = null;
+  // Logged in by username without the private code: lessons and ticks only.
+  const publicOnly = () => !code && Boolean(window.folioSync?.user);
   function unlock() {
     return unlocking ||= (async () => {
       if (code) try { await decrypt('check', code); remember(); return code; } catch (e) { if (!(e instanceof Invalid)) { unlocking = null; throw e; } }
@@ -57,12 +59,21 @@
     })();
   }
   function remember() { try { localStorage.setItem(keyName, code); } catch { /* Works until the tab closes. */ } }
-  function ask(wrong) {
+  function ask(wrong, chosen) {
     return new Promise(ok => {
+      if (!wrong && !window.folioSync?.user && window.folioSync && location.pathname.startsWith(base + 'desk')) {
+        const first = document.createElement('div'); first.className = 'vault';
+        first.innerHTML = '<div class="vault-card"><img src="/folio/assets/mark.svg" width="44" height="44" alt=""><h1>Log in</h1><p>Type your username to pick up where you left off.</p><button class="login-plain" type="button">Use my private link instead</button><a href="/folio/">Back to the study desk</a></div>';
+        const other = first.querySelector('button');
+        other.before(folioSync.form(() => { location.replace(base + 'desk/?view=dal'); if (location.search === '?view=dal') location.reload(); }));
+        other.addEventListener('click', () => { first.remove(); ask(true, true).then(ok); });
+        document.documentElement.classList.add('locked'); document.body.append(first); first.querySelector('input').focus();
+        return;
+      }
       const box = document.createElement('div'); box.className = 'vault';
       box.innerHTML = '<form class="vault-card"><img src="/folio/assets/mark.svg" width="44" height="44" alt=""><h1>Open your desk</h1><p>Paste your private link or code. This device will remember it.</p><label for="vault-code">Private link or code</label><input id="vault-code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required><p class="vault-note" role="alert"></p><button class="action primary" type="submit">Open</button><a href="/folio/">Back to the study desk</a></form>';
       const note = box.querySelector('.vault-note'), input = box.querySelector('input'), button = box.querySelector('button');
-      if (wrong) note.textContent = 'The saved code didn’t open Folio. Enter it again.';
+      if (wrong && !chosen) note.textContent = 'The saved code didn’t open Folio. Enter it again.';
       box.querySelector('form').addEventListener('submit', async event => {
         event.preventDefault(); button.disabled = true; note.textContent = '';
         const typed = input.value.trim(), linked = typed.includes('#') ? new URLSearchParams(typed.slice(typed.indexOf('#') + 1)).get('k') : typed;
@@ -164,10 +175,15 @@
     return x;
   }
   async function progress(incoming) {
-    let all = mergeProgress((await shipped('check')).progress, await get('progress'));
+    let all = mergeProgress(publicOnly() ? {} : (await shipped('check')).progress, await get('progress'));
     if (carried) all = mergeProgress(all, carried);
     if (incoming) all = mergeProgress(all, incoming);
     await put('progress', all); carried = null;
+    if (window.folioSync?.user) try {
+      const cloud = await folioSync.exchange(all.done);
+      all = mergeProgress(mergeProgress(all, await get('progress')), {done:cloud});
+      await put('progress', all);
+    } catch { /* Kept here and sent next time. */ }
     return all;
   }
   function paperTicks(incoming) {
@@ -208,6 +224,10 @@
       return {posts:data.posts.length, classes:data.classes.length, syncedAt:data.syncedAt};
     },
     async desk(body) {
+      if (publicOnly() && !body) {
+        const r = await folioSync.lessons(); if (!r.ok) throw new TypeError('offline');
+        return {schema:1, publicOnly:true, exams:[], guides:[], videos:[], dal:await r.json()};
+      }
       const v = await version();
       if (!body) { const saved = await get('desk'); return saved?.version === v ? saved.data : shipped('desk'); }
       if (!isObject(body) || body.schema !== 1 || !['exams', 'guides', 'videos'].every(n => Array.isArray(body[n]))) return reply({error:'This is not a Folio desk file.'}, 400);
@@ -240,7 +260,7 @@
     const route = Object.hasOwn(routes, match[1]) && routes[match[1]];
     if (!route) return reply({error:'Page not found.'}, 404);
     try {
-      await unlock();
+      if (!(publicOnly() && (match[1] === 'progress' || (match[1] === 'desk' && !init?.body)))) await unlock();
       const result = await route(init?.body ? JSON.parse(init.body) : undefined);
       return result instanceof Response ? result : reply(result);
     } catch (e) {
@@ -249,5 +269,5 @@
       return reply({error:'This browser could not save that. Check it isn’t in private mode, then try again.'}, 503);
     }
   };
-  window.folioVault = {deviceLink, school, forget() { try { localStorage.removeItem(keyName); } catch { /* Nothing saved. */ } location.href = base; }, wipe:() => Promise.all(['archive', 'desk', 'mock-plan', 'backups'].map(del))};
+  window.folioVault = {deviceLink, unlock, school, forget() { try { localStorage.removeItem(keyName); } catch { /* Nothing saved. */ } location.href = base; }, wipe:() => Promise.all(['archive', 'desk', 'mock-plan', 'backups'].map(del))};
 })();
