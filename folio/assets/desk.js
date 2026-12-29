@@ -97,6 +97,20 @@
       return data;
     } finally { clearTimeout(limit); }
   }
+  function savedText() {
+    if (!folioSync.user) return 'Progress saved on this device. Log in to save it everywhere.';
+    return folioSync.synced ? 'Progress saved to ' + folioSync.user.toUpperCase() + '.' : 'Saved on this device. It will save to ' + folioSync.user.toUpperCase() + ' when you’re back online.';
+  }
+  // Pick up ticks made on another device, without interrupting a video.
+  let pulled = Date.now();
+  async function pull(force) {
+    if (!desk || !folioSync.user || (!force && Date.now() - pulled < 20000)) return;
+    pulled = Date.now();
+    const before = JSON.stringify(progress.done);
+    try { merge(progress, await call('/api/progress')); } catch { return; }
+    keepLocal(); saveState.textContent = savedText();
+    if (JSON.stringify(progress.done) !== before && !main.querySelector('iframe') && !main.contains(document.activeElement?.closest('form,input'))) render(false);
+  }
   async function push() {
     if (saving || !(Object.keys(pending.done).length + Object.keys(pending.own).length)) return;
     saving = true;
@@ -104,9 +118,9 @@
     try {
       merge(progress, await call('/api/progress', sent));
       for (const part of ['done', 'own']) for (const k of Object.keys(sent[part])) if (JSON.stringify(sent[part][k]) === JSON.stringify(pending[part][k])) delete pending[part][k];
-      saveState.textContent = 'Progress saved on this device.';
+      saveState.textContent = savedText();
     } catch (error) {
-      saveState.textContent = 'Saved on this device. ' + '';
+      saveState.textContent = 'Saved on this device.';
     } finally { saving = false; keepLocal(); }
   }
   function record(part, key, value) { progress[part][key] = value; pending[part][key] = value; keepLocal(); push(); }
@@ -458,17 +472,17 @@
     const core = d.videos.filter(v => v.k !== 'other'), seen = watched(core);
     const topicsDone = d.spec.filter(s => { const l = dalLessons(s.c); return l.length && watched(l) === l.length; }).length;
     const mockLeft = [...mock].filter(c => { const l = dalLessons(c); return l.length && watched(l) < l.length; }).length;
-    const nextCode = d.spec.map(s => s.c).filter(c => mock.has(c)).find(c => dalLessons(c).some(v => !v.e && !isDone(dalKey(v.i))));
+    const nextCode = d.spec.map(s => s.c).filter(c => desk.publicOnly || mock.has(c)).find(c => dalLessons(c).some(v => !v.e && !isDone(dalKey(v.i))));
     const next = nextCode && dalLessons(nextCode).find(v => !v.e && !isDone(dalKey(v.i)));
     const out = [el('section', {class:'dal-hero'},
       el('div', {class:'dal-hero-text'}, el('p', {class:'dal-eyebrow'}, 'Edexcel A Economics · 9EC0'), el('h1', {}, 'Economics, start to finish'),
         el('p', {}, 'Every EconplusDal lesson, in spec order. Pick a topic, watch, tick, move on.'),
         el('div', {class:'dal-overall'}, el('div', {class:'dal-overall-row'}, el('b', {}, pct(seen, core.length) + '%'), el('span', {}, seen + ' of ' + core.length + ' lessons watched')), bar(seen, core.length, 'Whole spec')),
-        el('dl', {class:'dal-stats'}, el('div', {}, el('dt', {}, 'Topics complete'), el('dd', {}, topicsDone + ' / ' + d.spec.length)), el('div', {}, el('dt', {}, 'Mock topics to go'), el('dd', {}, String(mockLeft))), el('div', {}, el('dt', {}, 'Lessons'), el('dd', {}, String(core.length))))),
+        el('dl', {class:'dal-stats'}, el('div', {}, el('dt', {}, 'Topics complete'), el('dd', {}, topicsDone + ' / ' + d.spec.length)), desk.publicOnly ? null : el('div', {}, el('dt', {}, 'Mock topics to go'), el('dd', {}, String(mockLeft))), el('div', {}, el('dt', {}, 'Lessons'), el('dd', {}, String(core.length))))),
       next ? el('a', {class:'dal-continue', href:'/folio/desk/?view=dal&t=' + nextCode + '&v=' + next.i, 'data-in':'1'}, el('div', {class:'dal-continue-media'}, thumbImg(next.i), el('span', {class:'dal-play', 'aria-hidden':'true'})),
-        el('div', {class:'dal-continue-text'}, el('span', {class:'dal-eyebrow'}, 'Up next for your mock'), el('b', {}, next.t), el('span', {}, nextCode + ' ' + dalSpecTitle(nextCode) + ' · ' + mins(next.d)))) : null),
+        el('div', {class:'dal-continue-text'}, el('span', {class:'dal-eyebrow'}, desk.publicOnly ? 'Up next' : 'Up next for your mock'), el('b', {}, next.t), el('span', {}, nextCode + ' ' + dalSpecTitle(nextCode) + ' · ' + mins(next.d)))) : null),
       el('div', {class:'dal-toolbar'}, el('label', {class:'dal-search'}, el('span', {class:'visually-hidden'}, 'Search lessons'), el('input', {type:'search', value:q, maxlength:'120', placeholder:'Search 700 lessons, e.g. monopsony', oninput:e => { clearTimeout(timer); timer = setTimeout(() => set('q', e.target.value.trim()), 160); }})),
-        el('div', {class:'switch dal-switch', role:'group', 'aria-label':'Show'}, [['', 'Whole spec'], ['mock', 'My mock'], ['todo', 'Not finished']].map(([id, label]) => el('button', {type:'button', 'aria-pressed':String(mode === id), onclick:() => set('k', id)}, label))))];
+        el('div', {class:'switch dal-switch', role:'group', 'aria-label':'Show'}, [['', 'Whole spec'], ['mock', 'My mock'], ['todo', 'Not finished']].filter(([id]) => id !== 'mock' || !desk.publicOnly).map(([id, label]) => el('button', {type:'button', 'aria-pressed':String(mode === id), onclick:() => set('k', id)}, label))))];
     if (words.length) {
       const hits = d.videos.filter(v => words.every(w => fold(v.t).includes(w)));
       out.push(el('h2', {}, plural(hits.length, 'lesson') + ' found'), hits.length ? el('ul', {class:'dal-results'}, hits.slice(0, 80).map(v => { const code = v.k === 'other' ? 'x:other' : v.k === 'tech' ? 'x:' + v.b : v.c[0]; return el('li', {}, el('a', {href:'/folio/desk/?view=dal&t=' + code + '&v=' + v.i, 'data-in':'1'}, thumbImg(v.i), el('span', {}, el('b', {}, v.t), el('span', {class:'sub'}, (code.startsWith('x:') ? bucketNames[code.slice(2)] : code + ' ' + dalSpecTitle(code)) + ' · ' + mins(v.d) + (isDone(dalKey(v.i)) ? ' · Watched' : ''))))); })) : el('p', {role:'status'}, 'Nothing matches. Try another word.'));
@@ -538,12 +552,14 @@
     const draw = all => list.replaceChildren(...(all.length ? [el('ul', {class:'bullets'}, all.map(n => el('li', {}, n.slice(6, 16) + ' at ' + n.slice(17, 22).replace('-', ':') + ' UTC ', el('button', {type:'button', class:'text-button', onclick:e => { const b = e.currentTarget; if (b.dataset.sure) run({action:'restore', name:n}, 'Restored. Your previous index was backed up first.'); else { b.dataset.sure = '1'; b.textContent = 'Press again to restore this copy'; } }}, 'Restore'))))] : [el('p', {}, 'No backups yet.')]));
     const file = el('input', {type:'file', accept:'.json,application/json', 'aria-label':'Choose a desk file', onchange:async e => { const f = e.target.files[0]; if (!f) return; try { const r = await call('/api/desk', JSON.parse(await f.text())); feedback.textContent = 'Updated: ' + r.guides + ' guides and ' + r.videos + ' videos.'; desk = await call('/api/desk'); index(); render(false); } catch (err) { feedback.textContent = err.message; } e.target.value = ''; }});
     return el('details', {class:'aux', ontoggle:async e => { if (e.target.open && !list.childNodes.length) { try { draw((await call('/api/backups')).backups); } catch (err) { list.textContent = err.message; } } }}, el('summary', {}, 'Other devices, backups and updates'),
-      el('div', {class:'import-body'}, el('h3', {}, 'Use Folio on another device'), el('p', {}, 'Ticks are saved on each device. This link opens Folio elsewhere and brings your current ticks with it. Keep it private: anyone with it can open your desk.'),
+      el('div', {class:'import-body'}, el('h3', {}, 'Use Folio on another device'), el('p', {}, 'Log in with your username to keep your ticks in step everywhere. This link also opens your exams, guides and Classroom pages on another device. Keep it private: anyone with it can open your desk.'),
         el('div', {class:'row-actions'}, el('button', {type:'button', class:'primary', onclick:async () => { try { const url = await folioVault.deviceLink(); if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({title:'Folio', url}); else { await navigator.clipboard.writeText(url); feedback.textContent = 'Link copied. Open it on your other device.'; } } catch (e) { if (e.name !== 'AbortError') feedback.textContent = 'The link could not be copied.'; } }}, 'Copy link with my ticks'), el('button', {type:'button', onclick:() => folioVault.forget()}, 'Lock Folio on this device')),
         el('h3', {}, 'Backups and updates'), el('p', {}, 'Updates and backups are kept in this browser. Guides checked ' + (desk.checked || 'recently') + '. Classroom does not sync by itself: import a new archive from the ', el('a', {href:'/folio/classroom/'}, 'Classroom page'), '. A backup is made before every import.'),
         el('div', {class:'row-actions'}, el('button', {type:'button', onclick:() => run({action:'create'}, 'Backup saved.')}, 'Back up Classroom now'), el('label', {class:'action choose'}, 'Update desk from a file', file)), feedback, list));
   }
   const missing = text => [el('h1', {}, 'Not found'), el('p', {class:'lead'}, text), el('div', {class:'row-actions'}, link('Go to your exams', '', 'action primary'))];
+  const privateView = () => [el('h1', {}, 'Private page'), el('p', {class:'lead'}, 'This page has your timetable and teachers’ notes, so it needs your private link once on this device. Your lessons and ticks are already open.'),
+    el('div', {class:'row-actions'}, link('Go to EconplusDal', 'view=dal', 'action primary'), el('button', {type:'button', onclick:() => folioVault.unlock().then(() => location.reload())}, 'Use my private link'))];
   function index() {
     desk.practice = desk.practice || {}; desk.codes = desk.codes || {};
     for (const e of desk.exams) for (const i of topicsOf(e)) if (i.spec && !desk.codes[e.subject + ':' + i.spec]) desk.codes[e.subject + ':' + i.spec] = (/^\d/.test(i.spec) ? i.spec + ' ' : '') + i.t;
@@ -552,7 +568,8 @@
     if (!desk) return;
     const view = params().get('view') || 'exams', typed = keepTyping && document.activeElement?.type === 'search' ? document.activeElement.selectionStart : -1;
     const content = {exams:examsView, exam:examView, guides:guidesView, guide:guideView, videos:videosView, dal:dalView, mocks:mockView}[view] || examsView;
-    main.replaceChildren(...content(now()).flat(4).filter(Boolean));
+    const shown = desk.publicOnly && view !== 'dal' ? privateView : content;
+    main.replaceChildren(...shown(now()).flat(4).filter(Boolean));
     const tab = {exam:'exams', guide:'guides'}[view] || view;
     for (const a of document.querySelectorAll('[data-tab]')) if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     document.title = (main.querySelector('h1')?.textContent.trim() || 'My desk') + ' · Folio';
@@ -582,7 +599,7 @@
       if (p.status === 'fulfilled') merge(progress, p.value); else saveState.textContent = 'Showing the progress saved on this device.';
       desk = d.value;
       if (desk.empty) { desk = {exams:[], guides:[], videos:[]}; index(); main.replaceChildren(el('h1', {}, 'Your desk is empty'), el('p', {class:'lead'}, 'Choose your Folio desk file to set it up.'), tools()); return; }
-      index(); keepLocal(); render(false); push();
+      index(); keepLocal(); render(false); push(); if (p.status === 'fulfilled') saveState.textContent = savedText();
       const open = params().get('t') && document.getElementById('t-' + params().get('t')); if (open) open.scrollIntoView({block:'center'});
       stateKey = ''; tick();
     } catch (error) {
@@ -596,7 +613,7 @@
     event.preventDefault(); go(a.getAttribute('href').split('?')[1] || '');
   });
   window.addEventListener('popstate', () => render(true));
-  for (const name of ['focus', 'pageshow', 'online']) window.addEventListener(name, () => { tick(); push(); });
+  for (const name of ['focus', 'pageshow', 'online']) window.addEventListener(name, () => { tick(); push(); pull(name === 'online'); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
   setInterval(tick, 15000);
   start();
