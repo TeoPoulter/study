@@ -332,6 +332,13 @@ Branch `folio-migration`. Unlisted at /folio/ (noindex, not linked from navigati
 - Update later on 27 December (branch `folio-december-posts`): 12 Classroom posts from 11 to 18 December added (567 in total), with links to the teachers' originals. School links now open in the right Google account through the account name held in the encrypted data. /folio/timetable/ shows the saved mock timetable, which used to be a ChatGPT library link. The original ChatGPT site's data files were compared by SHA-256 with the copies used here and matched.
 Next step: Teo's feedback. Classroom posts run to 18 December 2026 and there is no automatic Classroom sync.
 
+## Homepage facts check, 27 December 2026
+
+Branch fix/homepage-facts-dec27. Compared index.html with the university's own pages.
+- Confirmed: ages 17 to 25, certificate no more than five years old, living outside Saudi Arabia, good conduct, no other Saudi scholarship, medical fitness, tests, full Qur'an memorisation for the Qur'an college, security clearance and recommendation, application dates 19 April to 21 May 2026 (https://iu.edu.sa/%D8%A7%D9%84%D9%85%D9%88%D9%87%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%B7%D9%84%D9%88%D8%A8%D8%A9-%D9%84%D9%84%D8%B7%D9%84%D8%A7%D8%A8-%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%8A%D9%8A%D9%86-0); 112,000 alumni (enweb.iu.edu.sa/en-us); 17,873 students (enweb.iu.edu.sa, search copy); 4 and 5 year degrees, up to two years of Arabic, two-month arrival and three-month graduation payments, books allowance, housing, reduced meals, free transport and medical care (minhatee2.iu.edu.sa/Docs/UserGuides/Guide_French.pdf, an older guide).
+- Changed: 840 SAR is now described as reported by students (asmu.info), because no official page gives the amount; books allowance, application dates, and who the campus scholarship is for were added. Male applicants: enweb.iu.edu.sa/site_Page/31693. Distance learning for men and women: minhatee2.iu.edu.sa.
+- Not confirmed from an official page: meal prices, 1,272 employees, 878 teachers, 12 colleges (an older copy of the university's site says more than 9), and whether the books allowance is paid once or every year. The 1448 admission guide PDF and the benefits page could not be opened.
+
 ## Folio username login, 29 December 2026
 
 Branch `folio-login`, from main at 3bdfc5e. A Log in button (top right on every Folio page) takes a username only, no password. Ticks for lessons, topics and past papers then save to that username and merge across browsers, newest tick per item winning.
