@@ -362,3 +362,8 @@ Branch `folio-dal-bank`. Unlisted at /folio/dal-bank/ (noindex), linked from the
 - desk.js was edited here directly, so build.py in the owner's workspace must take these changes before it is run again.
 - Checked in Chromium at 1280 and 390 px: wrong code, search, all 87 topics, jumping to a passage, back button, download, links from the desk. Not checked on a real iPhone.
 Next step: Teo's feedback.
+
+## Online Sharia degree, 31 December 2026
+
+Branch fix/remote-sharia. The homepage answer on women studying now covers the online Bachelor's in Sharia, from the university's own 1448 guide (iu.edu.sa). The closing date, 8 August 2026, comes from Al-Madina and Okaz reports of the university's announcement; the guide gives no dates.
+Next step: the owner's yes to publish.
