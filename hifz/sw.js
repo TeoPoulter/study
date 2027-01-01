@@ -1,7 +1,7 @@
 "use strict";
 // Network first, saved copy when offline. Only this folder's files and the heading font.
-const CACHE = "hifz-app-v2";
-const FILES = ["/hifz/", "/hifz/app.js?v=2", "/hifz/manifest.webmanifest", "/hifz/icon-192.png", "/quran-reader/fonts/scheherazade-new.woff2"];
+const CACHE = "hifz-app-v3";
+const FILES = ["/hifz/", "/hifz/core.js?v=3", "/hifz/app.js?v=3", "/hifz/manifest.webmanifest", "/hifz/icon-192.png", "/quran-reader/fonts/scheherazade-new.woff2"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith("hifz-app-") && k !== CACHE) await caches.delete(k);
@@ -18,4 +18,12 @@ self.addEventListener("fetch", (e) => {
       return r;
     } catch (x) { return (await c.match(key)) || Response.error(); }
   })());
+});
+self.addEventListener("push", (e) => {
+  let m = {}; try { m = e.data.json(); } catch (x) {}
+  e.waitUntil(self.registration.showNotification(m.title || "Time for your hifz", { body: m.body || "", icon: "/hifz/icon-192.png", tag: "hifz", renotify: true }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((w) => { const c = w.find((x) => new URL(x.url).pathname.startsWith("/hifz/")); return c ? c.focus() : self.clients.openWindow("/hifz/"); }));
 });
