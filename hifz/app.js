@@ -1,28 +1,31 @@
 "use strict";
-const $ = (id) => document.getElementById(id), KEY = "hifz.v1";
-const blank = () => ({ v: 2, goal: 60, min: 15, roll: 4, sessions: [], run: null });
-// Accept only well-formed data, so a damaged save or backup can't break the page.
-function clean(d) {
-  const b = blank(), num = (v, lo, hi, def) => typeof v === "number" && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def;
-  if (!d || typeof d !== "object" || !Array.isArray(d.sessions)) return null;
-  b.goal = num(d.goal, 5, 240, 60); if (d.v !== 2 && b.goal === 30) b.goal = 60;   // the first version's default was 30 b.min = num(d.min, 5, b.goal, Math.min(15, b.goal)); b.roll = num(d.roll, 0, 6, 4);
-  b.sessions = d.sessions.filter((s) => s && num(s.at, 1, 8e15, 0) && num(s.mins, 0, 1440, 0) > 0)
-    .map((s) => ({ at: s.at, mins: num(s.mins, 1, 1440, 1), fresh: num(s.fresh, 0, 99, 0), rev: num(s.rev, 0, 604, 0) }));
-  const r = d.run;
-  if (r && num(r.at, 1, 8e15, 0)) b.run = { at: r.at, acc: num(r.acc, 0, 8e15, 0), from: num(r.from, 1, 8e15, 0) || null };
-  return b;
+const $ = (id) => document.getElementById(id), KEY = "hifz.v3", API = "https://hifz-sync.teojop.workers.dev/sync";
+const rid = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+const okCode = (c) => typeof c === "string" && /^[a-f0-9]{32}$/.test(c);
+// D.base is the last state from the server; D.q holds changes it hasn't confirmed. What's shown is base plus q.
+let D = { code: rid(), base: blank(), q: [], known: false, tap: "", push: false, key: "" };
+function load(text) { const d = JSON.parse(text), b = clean(d && d.base); if (!b || !okCode(d.code)) return false; D = { code: d.code, base: b, q: Array.isArray(d.q) ? d.q.filter((o) => o && okId(o.id)) : [], known: !!d.known, tap: okCode(d.tap) ? d.tap : "", push: !!d.push, key: String(d.key || "") }; return true; }
+function old(d) {   // data from the first version of the timer
+  if (!d || !Array.isArray(d.sessions)) return null;
+  const c = clean({ ...d, goal: d.v === 2 ? d.goal : d.goal === 30 ? 60 : d.goal, sessions: d.sessions.map((s, i) => ({ ...s, id: s && s.id || rid() })), run: d.run && { ...d.run, id: d.run.id || rid() } }); return c;
 }
-let S = blank();
-try { S = clean(JSON.parse(localStorage.getItem(KEY))) || S; } catch (e) {}
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast("Couldn't save on this device"); } }
+try { const t = localStorage.getItem(KEY); if (!t || !load(t)) { const c = old(JSON.parse(localStorage.getItem("hifz.v1"))); if (c) D.base = c; } } catch (e) {}
+let S; const view = () => { S = clean(D.base); for (const o of D.q) apply(S, o); };
+function keep() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { toast("Couldn't save on this device"); } }
+function act(op, more) { D.q.push({ id: rid(), t: Date.now(), op, ...more }); view(); keep(); draw(); sync(); }
 
-const elapsed = () => S.run ? S.run.acc + (S.run.from ? Math.max(0, Date.now() - S.run.from) : 0) : 0;
-// A session belongs to the day it started; the day turns over at S.roll, not midnight.
-const dayOf = (t) => { const d = new Date(t); if (d.getHours() < S.roll) d.setDate(d.getDate() - 1); d.setHours(12, 0, 0, 0); return d; };
-const key = (d) => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
-const back = (d, n) => { const x = new Date(d); x.setDate(x.getDate() - n); return x; };
-const hm = (m) => m < 60 ? m + "m" : Math.floor(m / 60) + "h" + (m % 60 ? " " + m % 60 + "m" : "");
-function totals() { const t = {}; for (const s of S.sessions) { const k = key(dayOf(s.at)); t[k] = (t[k] || 0) + s.mins; } return t; }
+let busy = false, again = false;
+async function sync(extra) {
+  if (busy && !extra) { again = true; return null; }
+  while (busy) await new Promise((r) => setTimeout(r, 100));
+  busy = true; again = false; const sent = D.q.slice(0, 500), code = D.code; let out = null;
+  try {
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, ops: sent, base: D.known ? undefined : D.base, ...extra }), signal: AbortSignal.timeout(12000) });
+    const j = r.ok ? await r.json() : null, b = j && clean(j.S);
+    if (b && code === D.code) { const ids = new Set(sent.map((o) => o.id)); D.base = b; D.q = D.q.filter((o) => !ids.has(o.id)); D.known = true; D.tap = okCode(j.tap) ? j.tap : ""; D.push = !!j.push; D.key = j.key; out = j; view(); keep(); draw(); }
+  } catch (e) {}
+  busy = false; $("off").hidden = !!out || !D.q.length; if (again) sync(); return out;
+}
 
 let toastT;
 function toast(msg, undo) {
@@ -30,89 +33,118 @@ function toast(msg, undo) {
   if (undo) { const b = document.createElement("button"); b.textContent = "Undo"; b.onclick = () => { undo(); t.hidden = true; }; t.append(b); }
   clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 6000);
 }
-
 const C = 2 * Math.PI * 92; $("arc").style.strokeDasharray = C;
 function tick() {
-  const ms = elapsed(), sec = Math.floor(ms / 1000), h = Math.floor(sec / 3600), p = (n) => String(n).padStart(2, "0");
-  const today = totals()[key(dayOf(Date.now()))] || 0;
-  const live = S.run && key(dayOf(S.run.at)) === key(dayOf(Date.now())) ? ms / 60000 : 0;
-  const all = today + live, part = Math.min(1, all / S.goal);
-  $("time").textContent = S.run ? (h ? h + ":" : "") + p(Math.floor(sec / 60) % 60) + ":" + p(sec % 60) : hm(today);
-  $("time").classList.toggle("long", S.run ? h > 0 : today >= 60);
+  const now = Date.now(), sec = Math.floor(ran(S, now) / 1000), h = Math.floor(sec / 3600), p = (n) => String(n).padStart(2, "0");
+  const all = doneToday(S, now), part = Math.min(1, all / S.goal);
+  $("time").textContent = S.run ? (h ? h + ":" : "") + p(Math.floor(sec / 60) % 60) + ":" + p(sec % 60) : hm(Math.floor(all));
+  $("time").classList.toggle("long", S.run ? h > 0 : all >= 60);
   $("state").textContent = S.run ? (S.run.from ? "Focusing" : "Paused") : "Today";
   $("goalText").textContent = all >= S.goal ? "Goal done, alhamdulillah" : hm(Math.ceil(S.goal - all)) + " to go";
   $("arc").style.strokeDashoffset = C * (1 - part); $("arc").style.opacity = part ? 1 : 0;
 }
 function draw() {
   $("go").textContent = S.run ? "Finish" : "Start"; $("pause").hidden = !S.run; $("pause").textContent = S.run && S.run.from ? "Pause" : "Carry on";
-  const t = totals(), now = dayOf(Date.now());
-  let n = 0, i = (t[key(now)] || 0) >= S.min ? 0 : 1;   // today not done yet doesn't break the streak
-  while ((t[key(back(now, i))] || 0) >= S.min) { n++; i++; }
+  const t = {}, now = dayNo(S, Date.now()); for (const s of S.sessions) { const k = dayNo(S, s.at); t[k] = (t[k] || 0) + s.mins; }
+  let n = 0, d = (t[now] || 0) >= S.min ? now : now - 1;   // today not done yet doesn't break the streak
+  while ((t[d] || 0) >= S.min) { n++; d--; }
   $("streak").textContent = n;
-  const monday = back(now, (now.getDay() + 6) % 7), wk = S.sessions.filter((s) => dayOf(s.at) >= monday && dayOf(s.at) <= now);
+  const monday = now - (now + 3) % 7, wk = S.sessions.filter((s) => { const k = dayNo(S, s.at); return k >= monday && k <= now; });
   $("wMin").textContent = hm(wk.reduce((a, s) => a + s.mins, 0)); $("wNew").textContent = wk.reduce((a, s) => a + s.fresh, 0);
-  const days = [6, 5, 4, 3, 2, 1, 0].map((x) => back(now, x)), top = Math.max(S.goal, ...days.map((d) => t[key(d)] || 0));
-  $("week").replaceChildren(...days.map((d) => {
-    const m = t[key(d)] || 0, e = document.createElement("div"), bar = document.createElement("div"), f = document.createElement("i");
+  const days = [6, 5, 4, 3, 2, 1, 0].map((x) => now - x), top = Math.max(S.goal, ...days.map((k) => t[k] || 0));
+  $("week").replaceChildren(...days.map((k) => {
+    const m = t[k] || 0, e = document.createElement("div"), bar = document.createElement("div"), f = document.createElement("i");
     bar.className = "bar"; f.style.height = m / top * 100 + "%"; if (m >= S.goal) f.className = "ok"; bar.append(f);
-    e.append(m ? hm(m) : "\u00a0", bar, d.toLocaleDateString("en-GB", { weekday: "short" })); if (key(d) === key(now)) e.className = "today"; return e;
+    e.append(m ? hm(m) : "\u00a0", bar, new Date(k * 864e5).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })); if (k === now) e.className = "today"; return e;
   }));
   const list = [...S.sessions].sort((a, b) => b.at - a.at).slice(0, 30);
   $("log").replaceChildren(...list.map((s) => {
-    const row = document.createElement("div"), a = document.createElement("span"), sm = document.createElement("small"), x = document.createElement("button");
+    const row = document.createElement("div"), a = document.createElement("button"), sm = document.createElement("small"), x = document.createElement("button");
     const bits = [s.fresh && s.fresh + " new", s.rev && s.rev + " revised"].filter(Boolean).join(", ");
-    a.textContent = hm(s.mins) + (bits ? " · " + bits : "");
-    sm.textContent = new Date(s.at).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); a.append(sm);
+    a.className = "ses"; a.textContent = hm(s.mins) + (bits ? " · " + bits : "");
+    sm.textContent = new Date(s.at).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + (bits ? "" : " · tap to add pages"); a.append(sm);
+    a.onclick = () => sheet({ ...s, kind: "edit" });
     x.className = "del"; x.textContent = "×"; x.setAttribute("aria-label", "Delete session");
-    x.onclick = () => { S.sessions = S.sessions.filter((o) => o !== s); save(); draw(); toast("Deleted", () => { S.sessions.push(s); save(); draw(); }); };
+    x.onclick = () => { act("del", { sid: s.id }); toast("Deleted", () => act("put", { s })); };
     row.append(a, x); return row;
   }));
   if (!list.length) { const p = document.createElement("p"); p.className = "mut"; p.textContent = "Your first session will show here."; $("log").append(p); }
-  tick();
+  $("remind").textContent = D.push && S.nudge ? "On" : "Turn on"; $("remindCard").hidden = D.push && S.nudge;
+  tick(); show();
 }
 
-let F = null;   // what the finish sheet is editing
+let F = null;   // what the session sheet is editing
 const lim = { mins: [1, 1440], fresh: [0, 99], rev: [0, 604], goal: [5, 240], min: [5, 240], roll: [0, 6] };
 for (const box of document.querySelectorAll("[data-k]")) {
   const k = box.dataset.k, st = +box.dataset.s, label = box.previousElementSibling.textContent;
   const mk = (sign) => { const b = document.createElement("button"); b.type = "button"; b.textContent = sign > 0 ? "+" : "−"; b.setAttribute("aria-label", (sign > 0 ? "More: " : "Less: ") + label);
-    b.onclick = () => { const o = k in S ? S : F; o[k] = Math.min(lim[k][1], Math.max(lim[k][0], o[k] + sign * st)); if (o === S) { S.min = Math.min(S.min, S.goal); save(); draw(); } show(); }; return b; };
+    b.onclick = () => { const cfg = k in S, v = Math.min(lim[k][1], Math.max(lim[k][0], (cfg ? S : F)[k] + sign * st)); if (cfg) act("set", { set: { [k]: v } }); else { F[k] = v; show(); } }; return b; };
   box.append(mk(-1), document.createElement("output"), mk(1));
 }
 function show() { for (const b of document.querySelectorAll("[data-k]")) { const o = b.dataset.k in S ? S : F; if (o) b.querySelector("output").textContent = o[b.dataset.k]; } }
 function sheet(f) {
-  F = f; $("finT").textContent = f.hand ? "Add a session" : "MashaAllah, well done"; $("longNote").hidden = f.hand || f.mins < 180;
-  $("back").textContent = f.hand ? "Cancel" : "Keep going"; $("discard").hidden = f.hand; show(); $("fin").showModal();
+  F = f; const fin = f.kind === "fin"; $("finT").textContent = fin ? "MashaAllah, well done" : f.kind === "edit" ? "Edit session" : "Add a session"; $("longNote").hidden = !fin || f.mins < LONG;
+  $("back").textContent = fin ? "Keep going" : "Cancel"; $("discard").hidden = !fin; show(); $("fin").showModal();
 }
 $("go").onclick = () => {
-  if (!S.run) { S.run = { at: Date.now(), acc: 0, from: Date.now() }; save(); draw(); return; }
-  const wasOn = !!S.run.from; S.run.acc = elapsed(); S.run.from = null; save(); draw();
-  sheet({ at: S.run.at, mins: Math.min(1440, Math.max(1, Math.round(S.run.acc / 60000))), fresh: 0, rev: 0, wasOn, hand: false });
+  if (!S.run) return act("start", { sid: rid() });
+  const wasOn = !!S.run.from; if (wasOn) act("pause");
+  if (S.run) sheet({ id: S.run.id, at: S.run.at, mins: Math.min(1440, Math.max(1, Math.round(S.run.acc / MIN))), fresh: S.run.fresh, rev: S.run.rev, wasOn, kind: "fin" });
 };
-$("pause").onclick = () => { if (S.run.from) { S.run.acc = elapsed(); S.run.from = null; } else S.run.from = Date.now(); save(); draw(); };
-$("add").onclick = () => sheet({ at: Date.now(), mins: 15, fresh: 0, rev: 0, hand: true });
-$("save").onclick = () => { S.sessions.push({ at: F.at, mins: F.mins, fresh: F.fresh, rev: F.rev }); if (!F.hand) S.run = null; save(); $("fin").close(); draw(); toast("Saved"); };
-function resume() { if (!F.hand && F.wasOn && S.run) S.run.from = Date.now(); save(); draw(); }
+$("pause").onclick = () => act(S.run && S.run.from ? "pause" : "resume");
+$("add").onclick = () => sheet({ id: rid(), at: Date.now(), mins: 15, fresh: 0, rev: 0, kind: "add" });
+const body = (f) => ({ id: f.id, at: f.at, mins: f.mins, fresh: f.fresh, rev: f.rev, end: 0 });
+$("save").onclick = () => { act("put", { s: body(F) }); $("fin").close(); toast("Saved"); };
+function resume() { if (F.kind === "fin" && F.wasOn) act("resume"); }
 $("back").onclick = () => { resume(); $("fin").close(); };
 $("fin").addEventListener("cancel", resume);
-$("discard").onclick = () => { const r = S.run; S.run = null; save(); $("fin").close(); draw(); toast("Discarded", () => { if (!S.run) { S.run = r; save(); draw(); } }); };
+$("discard").onclick = () => { const s = body(F); act("drop"); $("fin").close(); toast("Discarded", () => act("put", { s })); };
 $("set").onclick = () => { show(); $("opt").showModal(); };
 $("done").onclick = () => $("opt").close();
+for (const b of document.querySelectorAll(".how")) b.onclick = () => { $("opt").close(); $("btn").showModal(); if (!D.tap) sync(); };
+$("btnDone").onclick = () => $("btn").close();
+$("copy").onclick = async () => {
+  if (!D.tap) await sync({}); if (!D.tap) return toast("No connection. Try again in a moment");
+  const url = API.replace("/sync", "/tap/") + D.tap;
+  try { await navigator.clipboard.writeText(url); $("copy").textContent = "Link copied"; } catch (e) { $("link").value = url; $("link").hidden = false; $("link").select(); }
+};
+
+const ios = /iPhone|iPad/.test(navigator.userAgent), app = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+$("install").hidden = !ios || app;
+const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function remind() {
+  if (D.push && S.nudge) { act("set", { set: { nudge: false } }); return toast("Reminders off"); }
+  if (ios && !app) return toast("Open Hifz from your Home Screen first");
+  if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) return toast("This browser can't send reminders");
+  if (await Notification.requestPermission() !== "granted") return toast("Allow notifications for Hifz in iPhone Settings");
+  try {
+    if (!D.key) await sync({});
+    const reg = await navigator.serviceWorker.ready, key = Uint8Array.from(atob(D.key.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && b64(sub.options.applicationServerKey) !== D.key) { await sub.unsubscribe(); sub = null; }
+    sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    act("set", { set: { nudge: true } });
+    const r = await sync({ sub: { endpoint: sub.endpoint, p256dh: b64(sub.getKey("p256dh")), auth: b64(sub.getKey("auth")) }, test: true });
+    toast(r && r.test >= 200 && r.test < 300 ? "Reminders are on" : "Couldn't turn them on. Try again");
+  } catch (e) { toast("Couldn't turn them on. Try again"); }
+}
+$("remind").onclick = remind; $("remindBig").onclick = remind;
+
 $("exp").onclick = async () => {
-  const f = new File([JSON.stringify(S)], "hifz-backup.json", { type: "application/json" });
+  const f = new File([JSON.stringify(D)], "hifz-backup.json", { type: "application/json" });
   if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) {} return; }
   const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 };
 $("imp").onclick = () => $("file").click();
 $("file").onchange = async (e) => {
-  let d = null; try { d = clean(JSON.parse(await e.target.files[0].text())); } catch (x) {}
-  e.target.value = ""; $("opt").close(); if (!d) return toast("That isn't a hifz backup");
-  const old = S; S = d; save(); draw(); toast("Restored", () => { S = old; save(); draw(); });
+  const was = D; let ok = false;
+  try { const t = await e.target.files[0].text(); ok = load(t); if (!ok) { const c = old(JSON.parse(t)); if (c) { for (const s of c.sessions) D.q.push({ id: rid(), t: Date.now(), op: "put", s }); ok = true; } } } catch (x) { D = was; }
+  e.target.value = ""; $("opt").close(); if (!ok) return toast("That isn't a hifz backup");
+  view(); keep(); draw(); sync(); toast("Restored");
 };
-const ios = /iPhone|iPad/.test(navigator.userAgent), app = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
-$("install").hidden = !ios || app;
 setInterval(() => { if (!document.hidden) tick(); }, 500);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) draw(); });
+setInterval(() => { if (!document.hidden) sync(); }, 15000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { draw(); sync(); } });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/hifz/sw.js", { scope: "/hifz/" }).catch(() => {});
-draw();
+view(); keep(); draw(); sync();

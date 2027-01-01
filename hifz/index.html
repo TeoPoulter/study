@@ -51,13 +51,19 @@ h2{font-size:17px;margin:30px 0 12px}
 #log>div{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:10px 0}
 #log small{display:block;color:var(--mut)}
 .del{min-width:44px;min-height:44px;color:var(--mut);font-size:22px}
+.ses{flex:1;padding:0;text-align:left;min-height:44px}
+.card{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-radius:18px;padding:12px 16px;margin-top:14px}
+.card small{display:block;color:var(--mut)}
+.pill{background:var(--gold);color:var(--dark);font-weight:650;border-radius:14px;min-height:44px;padding:0 16px;white-space:nowrap}
+ol{padding-left:22px}ol li{margin:0 0 12px}
+#link{width:100%;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 10px;margin-top:10px}
 .link{min-height:44px;color:var(--gold);font-weight:600;padding:0 4px}
 dialog{border:0;color:var(--ink);background:var(--card);width:100%;max-width:460px;margin:auto auto 0;border-radius:26px 26px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto}
 dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 14px;font-size:22px}
 .step{display:flex;align-items:center;justify-content:space-between;padding:9px 0}
 .step div{display:flex;align-items:center;gap:6px}
-.step button{width:46px;height:46px;border-radius:50%;background:var(--line);font-size:24px}
+.step div button{width:46px;height:46px;border-radius:50%;background:var(--line);font-size:24px}
 .step output{min-width:58px;text-align:center;font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}
 dialog .btn{background:var(--line)}
 dialog .main{background:var(--gold)}
@@ -74,6 +80,9 @@ dialog .main{background:var(--gold)}
 <div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" stroke="#14302a"/><circle id="arc" cx="100" cy="100" r="92"/></svg>
 <div class="mid"><span class="mut" id="state"></span><div id="time" role="timer"></div><span class="mut" id="goalText"></span></div></div>
 <div class="row"><button class="btn main" id="go"></button><button class="btn" id="pause" hidden></button></div>
+<p class="mut" id="off" style="text-align:center;margin-top:12px" hidden>Offline. Your time is safe and will sync later.</p>
+<div class="card" id="remindCard"><span><b>Reminders</b><small>Every 2 hours from 6am until your goal is done</small></span><button class="pill" id="remindBig">Turn on</button></div>
+<div class="card"><span><b>Start it from Tarteel</b><small>A button that works over any app</small></span><button class="pill how">Set up</button></div>
 <div class="stats"><div><b id="streak"></b><span>day streak</span></div><div><b id="wMin"></b><span>this week</span></div><div><b id="wNew"></b><span>new pages</span></div></div>
 <h2>Last 7 days</h2><div id="week"></div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:24px"><h2 style="margin:0">Sessions</h2><button class="link" id="add">Add one by hand</button></div>
@@ -89,10 +98,21 @@ dialog .main{background:var(--gold)}
 <div class="step"><span>Daily goal (minutes)</span><div data-k="goal" data-s="5"></div></div>
 <div class="step"><span>Least that keeps the streak</span><div data-k="min" data-s="5"></div></div>
 <div class="step"><span>New day starts at (am)</span><div data-k="roll" data-s="1"></div></div>
-<p class="mut" style="margin:12px 0">Everything is kept on this device only. Save a backup now and then.</p>
+<div class="step"><span>Reminders</span><button class="link" id="remind"></button></div>
+<div class="step"><span>Start and stop from any app</span><button class="link how">Set up</button></div>
+<p class="mut" style="margin:12px 0">Your times are saved online under a private code kept on this phone. A backup keeps the code safe, so don't share it.</p>
 <div class="row"><button class="btn" id="exp">Save backup</button><button class="btn" id="imp">Restore</button></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 <div class="row" style="margin-top:12px"><button class="btn main" id="done">Done</button></div></dialog>
+<dialog id="btn" aria-labelledby="btnT"><h2 id="btnT">Start it from Tarteel</h2>
+<ol><li>Copy your private link.<br><button class="pill" id="copy" style="margin-top:8px">Copy link</button><input id="link" readonly aria-label="Your private link" hidden></li>
+<li>Open <b>Shortcuts</b>, tap <b>+</b> and add <b>Get Contents of URL</b>. Paste the link.</li>
+<li>Add <b>Show Notification</b>. Clear its text and choose <b>Contents of URL</b>. Name the shortcut <b>Hifz</b>.</li>
+<li>Go to iPhone <b>Settings › Action Button › Shortcut</b> and choose <b>Hifz</b>.</li></ol>
+<p class="mut">Now hold the Action button in any app. Once starts it, again stops and saves it.</p>
+<p class="mut" style="margin-top:10px">Prefer a button on the screen? Settings › Accessibility › Touch › AssistiveTouch, turn it on, then set Single-Tap to Hifz.</p>
+<div class="row" style="margin-top:16px"><button class="btn main" id="btnDone">Done</button></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="/hifz/app.js?v=2"></script>
+<script src="/hifz/core.js?v=3"></script>
+<script src="/hifz/app.js?v=3"></script>
 </body></html>
