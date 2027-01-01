@@ -1,7 +1,7 @@
 "use strict";
 // Network first, saved copy when offline. Only this folder's files and the heading font.
-const CACHE = "hifz-app-v1";
-const FILES = ["/hifz/", "/hifz/app.js?v=1", "/hifz/manifest.webmanifest", "/hifz/icon-192.png", "/quran-reader/fonts/scheherazade-new.woff2"];
+const CACHE = "hifz-app-v2";
+const FILES = ["/hifz/", "/hifz/app.js?v=2", "/hifz/manifest.webmanifest", "/hifz/icon-192.png", "/quran-reader/fonts/scheherazade-new.woff2"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith("hifz-app-") && k !== CACHE) await caches.delete(k);
