@@ -375,3 +375,13 @@ Checks: timer, pause, reload, late-night day rule, streak, undo, damaged data an
 Next step: owner's feedback; reminders and a friends' leaderboard would need a server.
 
 Daily goal default is now 60 minutes (branch `hifz-goal`); saved data from the first version with the old default of 30 moves to 60 once.
+
+### Hifz timer sync, button and reminders, 1 January 2027
+
+Branch `hifz-sync`. This replaces the device-only storage described above.
+- Service: Cloudflare Worker `hifz-sync` (hifz-sync.teojop.workers.dev), D1 database `hifz` bound as DB, cron `*/15 * * * *`. Source: _hifz-sync (not published). worker.js = head.js + hifz/core.js + body.js, joined by build.sh; deploy by pasting it into the dashboard editor. If hifz/core.js changes, rebuild and redeploy too.
+- Each device makes a random private code; the server keeps only its hash. The app works offline: changes queue and sync later. A backup file holds the code.
+- /tap/<key> starts or stops the timer and answers in plain text, for an iPhone Shortcut on the Action button or AssistiveTouch. The key can only start and stop. Starting within 5 minutes of a tap-stop carries on the same session.
+- Reminders are our own Web Push at even hours, 6am to 10pm London time, until the daily goal is done, plus one nudge if a timer runs past 90 minutes. At most 40 people can be registered.
+Checks: server tests in Node (push decrypted and signature verified, time zones, duplicates, clashing writes), app tests in Chromium and WebKit at three sizes against the real server code. Not yet tried on a real iPhone.
+Next step: owner's feedback; a friends' leaderboard can use the same service.
