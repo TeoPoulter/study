@@ -373,3 +373,5 @@ Next step: the owner's yes to publish.
 Unlisted page /hifz/ (noindex, not linked), made as a Home Screen app: start/pause/finish timer, minutes and pages per session, daily goal, streak, last 7 days, backup and restore. Branch `hifz-timer`. Plain HTML and JS, no account or server; data is in localStorage (hifz.v1) on each device, and Safari and the Home Screen app keep separate data on iPhone. The running timer is a saved start time, so it survives the app closing. Days turn over at 4 am by default. When app.js changes, bump ?v= in index.html and sw.js, and the cache name in sw.js.
 Checks: timer, pause, reload, late-night day rule, streak, undo, damaged data and restore in Chromium and WebKit at phone, small phone and Mac sizes; offline opening in Chromium. Not yet tried on a real iPhone.
 Next step: owner's feedback; reminders and a friends' leaderboard would need a server.
+
+Daily goal default is now 60 minutes (branch `hifz-goal`); saved data from the first version with the old default of 30 moves to 60 once.

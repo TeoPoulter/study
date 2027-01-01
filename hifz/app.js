@@ -1,11 +1,11 @@
 "use strict";
 const $ = (id) => document.getElementById(id), KEY = "hifz.v1";
-const blank = () => ({ goal: 30, min: 15, roll: 4, sessions: [], run: null });
+const blank = () => ({ v: 2, goal: 60, min: 15, roll: 4, sessions: [], run: null });
 // Accept only well-formed data, so a damaged save or backup can't break the page.
 function clean(d) {
   const b = blank(), num = (v, lo, hi, def) => typeof v === "number" && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def;
   if (!d || typeof d !== "object" || !Array.isArray(d.sessions)) return null;
-  b.goal = num(d.goal, 5, 240, 30); b.min = num(d.min, 5, b.goal, Math.min(15, b.goal)); b.roll = num(d.roll, 0, 6, 4);
+  b.goal = num(d.goal, 5, 240, 60); if (d.v !== 2 && b.goal === 30) b.goal = 60;   // the first version's default was 30 b.min = num(d.min, 5, b.goal, Math.min(15, b.goal)); b.roll = num(d.roll, 0, 6, 4);
   b.sessions = d.sessions.filter((s) => s && num(s.at, 1, 8e15, 0) && num(s.mins, 0, 1440, 0) > 0)
     .map((s) => ({ at: s.at, mins: num(s.mins, 1, 1440, 1), fresh: num(s.fresh, 0, 99, 0), rev: num(s.rev, 0, 604, 0) }));
   const r = d.run;
