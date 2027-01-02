@@ -8,7 +8,7 @@
   if (!LANGS.some((l) => l[0] === lang)) lang = 'en';
 
   const sheet = document.querySelector('#settingsSheet .body');
-  if (!sheet) return;
+  if (!sheet || sheet.querySelector('.qr-lang')) return;
   const row = document.createElement('div'); row.className = 'row qr-lang';
   row.innerHTML = '<div class="lbl">Language · زبان · भाषा</div><div class="seg"></div>';
   LANGS.forEach(([k, name]) => {
@@ -28,7 +28,7 @@
   const T = [
     ['Auto-scroll', 'خود اسکرول', 'अपने-आप स्क्रॉल'], ['Scroll', 'اسکرول', 'स्क्रॉल'], ['Listen', 'سنیں', 'सुनें'], ['Pause', 'روکیں', 'रोकें'], ['Recite', 'تلاوت', 'तिलावत'],
     ['Go to', 'جائیں', 'जाएँ'], ['Sūrah', 'سورت', 'सूरह'], ['Juzʾ', 'پارہ', 'पारा'], ['Saved', 'محفوظ', 'सेव'], ['Āyah', 'آیت', 'आयत'], ['Go', 'چلیں', 'चलें'],
-    ['Search name or number', 'نام یا نمبر لکھیں', 'नाम या नंबर लिखें'], ['of 30 ajzāʾ read', '30 میں سے پارے پڑھے', '30 में से पारे पढ़े'],
+    ['Search name or number', 'نام یا نمبر لکھیں', 'नाम या नंबर लिखें'], 
     ['Start a new khatm', 'نیا ختم شروع کریں', 'नया ख़त्म शुरू करें'], ['Bookmarks', 'نشانیاں', 'बुकमार्क'], ['Weak spots', 'کمزور مقامات', 'कमज़ोर जगहें'],
     ['Words you got wrong or needed shown while reciting from memory', 'زبانی پڑھتے وقت جو الفاظ غلط ہوئے یا دیکھنے پڑے', 'ज़बानी पढ़ते वक़्त जो लफ़्ज़ ग़लत हुए या देखने पड़े'],
     ['Text', 'متن', 'टेक्स्ट'], ['View', 'انداز', 'दृश्य'], ['Flowing', 'مسلسل', 'लगातार'], ['Muṣḥaf pages', 'مصحف کے صفحات', 'मुसहफ़ के पन्ने'],
