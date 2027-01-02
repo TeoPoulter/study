@@ -15,3 +15,12 @@ button, input { font: inherit; }
 main { width: min(1160px, calc(100% - 2rem)); margin: 0 auto; padding: clamp(1rem, 3vw, 2.5rem) 0 3rem; }
 .studio-pill { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 12px 22px; border-radius: 99px; border: 1px solid transparent; font: 600 .95rem/1.2 var(--sans); text-decoration: none; cursor: pointer; }
 .studio-pill.ink { background: var(--ink); color: var(--page); }
+
+/* Urdu and Hindi (lang.js) */
+.zd-lang{display:flex;justify-content:center;gap:6px;margin:10px 0 4px}
+.zd-lang button{min-height:40px;padding:4px 16px;border-radius:999px;border:1px solid currentColor;background:none;color:inherit;font:inherit;opacity:.65;cursor:pointer}
+.zd-lang button[aria-pressed="true"]{opacity:1;font-weight:700}
+.zd-note{margin:6px auto 0;max-width:36rem;text-align:center;opacity:.8}
+[lang="ur"],[lang="hi"]{unicode-bidi:plaintext}
+[lang="ur"]{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",system-ui,sans-serif;letter-spacing:0;line-height:1.9}
+[lang="hi"]{letter-spacing:0}

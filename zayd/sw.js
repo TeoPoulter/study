@@ -5,7 +5,7 @@
 const APP = 'zayd-app-v1', LIB = 'zayd-lib-8b40ceac', AUDIO = 'zayd-audio-v1', SAVED = 'zayd-saved-v1', WEEK = 7 * 86400000, MODEL = 'zayd-model-411e72c6', SMALL = 'zayd-model-411e72c6';
 const ROOT = new URL('./', self.location.href).pathname;
 const W = 'models/onnx-community/moonshine-base-ONNX/';
-const PAGE = ['./', 'app.css', 'app.js', 'core.js', 'phrase.js', 'voice.js', 'commands.js', 'loose.js', 'phrases.js', 'hear.js', 'far.js', 'names.js', 'memory.js', 'known.js', 'reply.js', 'portion.js', 'worker.js', 'english-worker.js', 'manifest.webmanifest', 'theme.css', 'who.js', 'portal.js'];
+const PAGE = ['./', 'app.css', 'app.js', 'core.js', 'phrase.js', 'voice.js', 'commands.js', 'loose.js', 'phrases.js', 'hear.js', 'far.js', 'names.js', 'memory.js', 'known.js', 'reply.js', 'portion.js', 'worker.js', 'english-worker.js', 'manifest.webmanifest', 'theme.css', 'who.js', 'portal.js', 'lang.js'];
 const FILES = ['fb.bin', 'vocab.json', 'wbwmap.json', 'fonts/kfgqpc-hafs.woff2', 'quran/words.json', 'quran/vowels.json', 'quran/index.json', 'quran/names-3.bin', 'voice/voice-28.bin',
   'vendor/ort.wasm.bundle.min.mjs', 'vendor/ort-wasm-simd-threaded.mjs', 'vendor/ort-wasm-simd-threaded.wasm',
   'vendor/voice/transformers.min.js', 'vendor/voice/ort-wasm-simd-threaded.jsep.mjs', 'vendor/voice/ort-wasm-simd-threaded.jsep.wasm',
