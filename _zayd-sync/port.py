@@ -55,7 +55,7 @@ patch('app.js', "import * as memory from './memory.js';", "import * as memory fr
 patch('memory.js', "const KEY = 'rv.memory'; let data = null;", "import { mine } from './who.js';\nconst KEY = mine('memory'); let data = null;")
 
 # Practice is told to the portal that opened this page (portal.js decides whether anyone is listening).
-patch('app.js', line('const record = () =>'), (OUT / 'app.js').read_text().split('const record = () =>')[1].split('\n')[0].join(['const record = () =>', '']) + "\nconst tell = (final = false) => { if (q && startedAt) report({ at: startedAt, said, log, end: seenAt, q }, final); };\nonFlush(() => { if (running) tell(true); });")
+patch('app.js', line('const record = () =>'), (OUT / 'app.js').read_text().split('const record = () =>')[1].split('\n')[0].join(['const record = () =>', '']) + "\nconst tell = (final = false) => { if (q && startedAt) report({ at: startedAt, said, log, q }, final); };\nonFlush(() => { if (running) tell(true); });")
 patch('app.js', "const keepLive = () => { store.set('live', record()); };", "const keepLive = () => { store.set('live', record()); };\nsetInterval(() => { if (running) tell(); }, 30000);\ndocument.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && running) tell(); });")
 patch('app.js', 'running = false; clearInterval(ticker); clearInterval(quick); const id = recId,', 'tell(true); running = false; clearInterval(ticker); clearInterval(quick); const id = recId,')
 

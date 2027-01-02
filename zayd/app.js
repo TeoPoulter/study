@@ -689,7 +689,7 @@ function reached(i) {
 let counted = new Set(), visit = 0, said = new Set();
 function passed(i) { let k = seenAt >= 0 && i > seenAt && i - seenAt <= 60 ? seenAt + 1 : seenAt < 0 && i - ayahStart(i) <= 60 ? ayahStart(i) : i; for (; k <= i; k++) said.add(k + '@' + visit); }
 const record = () => ({ at: startedAt, mins: Math.round((Date.now() - startedAt) / 60000), secs: Math.round((Date.now() - startedAt) / 1000), scope: scopeName(), choice: { ...choice }, ayat: seen.size, log, end: seenAt });
-const tell = (final = false) => { if (final && running && session && session.pos - 1 > seenAt && session.pos - 1 - seenAt <= 60) passed(session.pos - 1); if (q && startedAt) report({ at: startedAt, said, log, end: seenAt, q }, final); };
+const tell = (final = false) => { if (final && running && session && session.pos - 1 > seenAt && session.pos - 1 - seenAt <= 60) passed(session.pos - 1); if (q && startedAt) report({ at: startedAt, said, log, q }, final); };
 onFlush(() => { if (running) tell(true); });
 const keepLive = () => { store.set('live', record()); };
 setInterval(() => { if (running) tell(); }, 30000);
