@@ -7,7 +7,7 @@ import { placeWord, stretchOf, rankPhrases, heardWhole, stretches, cutsAhead, qu
 import { parseKnown, unknown, choose, knownSurahs } from './known.js';
 import { answerTo } from './reply.js';
 import { portionSpan, portionIn } from './portion.js';
-import { whose, explains, resaid, mineDone, readMine, unname, BETWEEN, GOESON, LETSLIP, juzIn, surahIn, writtenIn, misheard, closes, remark, sentences, talkIn, sureCommand, commandFrom, setSurahs, asksWhat, saysYes, saysNo, understand, friendly } from './commands.js';
+import { whose, whichOf, explains, resaid, mineDone, readMine, unname, BETWEEN, GOESON, LETSLIP, juzIn, surahIn, writtenIn, misheard, closes, remark, sentences, talkIn, sureCommand, commandFrom, setSurahs, asksWhat, saysYes, saysNo, understand, friendly } from './commands.js';
 import { addressed, whoIs } from './loose.js';
 import { writtenDown, meaning, canAsk } from './far.js';
 import * as memory from './memory.js';
@@ -478,7 +478,7 @@ const tone = () => setting.tone === 'none' ? Promise.resolve() : beep([[587, 0.0
 const gotIt = () => beep([[880, 0.05]], 0.05);        // heard a command
 const chime = () => beep([[523, 0.09], [659, 0.09], [784, 0.12]], 0.1);
 // clips: the same thing in the recorded voice. The device's own voice is never used: what was not recorded is shown, not said.
-const VOICE = 'voice/voice-27.bin'; let lastSaid = { t: 0, text: '' }; const spoken = [], spokenAt = [];
+const VOICE = 'voice/voice-28.bin'; let lastSaid = { t: 0, text: '' }; const spoken = [], spokenAt = [];
 // the same thing said in more than one way, never the same way twice running
 const WAYS = { again2: ['again2', 'again3', 'again4', 'again5'], right: ['right', 'right2', 'right3', 'right4'], anytime: ['anytime', 'anytime2'], hear: ['hear', 'here2'], slipped: ['slipped', 'slipped2'], sorry2: ['sorry2', 'sorry3'], noted: ['noted', 'noted2', 'noted3', 'noted4'], ready2: ['ready2', 'go2', 'go3'] }, used = {};
 const vary = (id) => { const l = (WAYS[id] || []).filter((x) => canSay([x])); if (l.length < 2) return id; const n = used[id] = used[id] === undefined ? Math.floor(Math.random() * l.length) : (used[id] + 1) % l.length; return l[n]; };
@@ -786,6 +786,8 @@ async function wrapUp() {
   }
   // only if he has asked for it in the settings: his āyah is not finished and he has gone quiet, so he is told that there is more of it
   if (setting.quiet === 'nudge' && turning() && !busy && !resting && !session.hold && session.silentFor > 8 && session.silentFor < 20 && session.pos > nextAyah(drill.queue[drill.k]) && session.pos < nextAyah(nextAyah(drill.queue[drill.k])) && drill.told !== session.lastSpeech) { drill.told = session.lastSpeech; const mine = session, my = ++turn; busy = true; session.mute(); await say('', ['bitmore']); await tailOff(); if (!running || session !== mine || turn !== my) return; return chatted(false); }
+  // its āyah was broken off by something he said, and he has not begun his own: it reads it again
+  if (turning() && drill.cutAt === drill.queue[drill.k] && !busy && !resting && !open) { const his = nextAyah(drill.cutAt); if (session.pos > his || trail > drill.cutAt) drill.cutAt = -1; else if (!session.hold && session.silentFor > 2.6 && session.silentFor < 20) { drill.k--; drill.cutAt = -1; return ask(); } }
   // he recited the reciter's āyah himself and has stopped: the next one is the reciter's
   if (turning() && drill.reread && !busy && !resting && !session.hold && session.silentFor > 5 && session.silentFor < 20 && trail === nextAyah(drill.queue[drill.k]) && session.pos === trail) return turnFrom(trail);
   const d = drill, x = session; if (!running || busy || resting || !d || !d.goal || x.pos < 0 || x.pos < d.goal - 3 || !(x.silentFor > 0.7) || x.silentFor > 20 || x.hold || d.wrapped === x.lastSpeech) return;
@@ -818,6 +820,8 @@ const wentOn = (heard, a) => { const h = (heard || '').split(' ').filter(Boolean
   }
   return -1; };
 let heardEnd = { i: -1, t: 0 };                       // the end of the āyah, if the last thing read to him went that far
+// was a word left out? What was heard fits the word after the one that was due
+const missedWord = (m) => !m.vowel && !nearly(m.heard, q.W[m.i]) && !!q.W[m.i + 1] && nearly(m.heard, q.W[m.i + 1]);
 const goesOn = (heard, n, from) => movedOn(q.W, heard, n, from, ayahEnd(n));
 async function tellsNothing(i, heard) {
   const r = ref(i), first = i - r.w; let from; try { from = first + placeWord(await tokensOf(r.s, r.a), r.w).from; } catch (x) { return false; } if (from >= i) return false;
@@ -923,7 +927,11 @@ async function handle(e) {
       if (m.closing) { session.commandResult(e.token, 'talk'); said.command = 'close'; const at = session.pos; for (let k = 0; k < 60 && here(); k++) { if (utterances[utterances.length - 1] !== said || session.pos !== at) return; const on = session.lastSpeech > ended + 0.6; if (on ? session.silentFor > 1.6 : k >= 14) return stop(true); await new Promise((z) => setTimeout(z, 100)); } return; }      // unless he goes on talking
       const goneOn = session.lastSpeech > ended + 0.6 && (session.silentFor < 0.8 || utterances.slice(utterances.indexOf(said) + 1).some((u) => u.s > 0.7));
       if (nudge && !busy && !resting && !goneOn && !m.command && !m.talk && !m.recitation && /[a-z]{2}/i.test(m.text || '')) { const x = nudge; nudge = null; lastMistake = { i: -1, t: 0, n: 0 }; said.command = 'help'; session.commandResult(e.token, 'next', true); return handle({ ...x.e, later: true }); }      // only the tone so far, and he wonders what it was for
-      if (LETSLIP.test(m.text || '')) { m.asks = false; m.command = null; m.meant = undefined; m.reply = 'missedit'; said.note = true; }
+      // "it's easy", from the small ear alone, is too little to choose a sūrah by
+      if (openNow() && !m.far && farEar() && canAsk() && /^\W*(?:it'?s |something )?(?:easy|long|short|quick)\W*$/i.test(m.text || '')) { session.commandResult(e.token, null, true); return; }
+      // "no, I read that right, check that": he is told what was heard, once; if he still says so, he is believed
+      if (/\bcheck (?:that|it|again)\b|\bare you sure\b|\blisten again\b/i.test(m.text || '') && !busy) { const x = [...log].reverse().find((y) => y.kind === 'mistake'); if (x && !x.told && Date.now() - startedAt - x.t < 60000) { m.command = { name: 'check', sure: true }; m.talk = m.reply = null; m.meant = undefined; m.asks = false; } }
+      if (!whichOf(m.text || '') && (LETSLIP.test(m.text || '') || (/\byou (?:didn'?t|did not|never) correct (?:me|that|it)\b/i.test(m.text || '') && !nudge && Date.now() - lastMistake.t > 45000))) { m.asks = false; m.command = null; m.meant = undefined; m.reply = 'missedit'; said.note = true; }
       // "no, that's not the help I needed": the first words were not enough, so the whole āyah
       if (NOTHELP.test(m.text || '') && log.some((x) => x.kind === 'prompt' && Date.now() - startedAt - x.t < 45000)) { m.command = { name: 'whole' }; m.talk = m.reply = null; m.meant = undefined; m.asks = false; }
       // he is explaining how it should work: what comes next belongs to that, unless it is plainly a request
@@ -1028,7 +1036,7 @@ function whoseIs(id) {
   const at = Math.max(spot(), 0), d = drill;
   if (id === 'full') {
     if (heardOut && Date.now() - heardOut.t < 30000 && session.pos <= heardOut.upto + 1 && heardOut.upto >= ayahEnd(heardOut.pos)) return 'yeswhole';
-    if (session.pos < 0 || (!seen.size && !turning())) return null; if (turning() && session.pos <= nextAyah(d.queue[d.k])) return 'yeswhole';
+    if (session.pos < 0) return turning() && trail >= 0 ? 'yeswhole' : null; if (!seen.size && !turning()) return null; if (turning() && session.pos <= nextAyah(d.queue[d.k])) return 'yeswhole';
     return q.wi[session.pos] === 0 ? 'yeswhole' : 'moreleft';
   }
   if (d && d.mode === 'turns' && d.queue && d.k >= 0 && d.queue[d.k] !== undefined) {
@@ -1235,6 +1243,7 @@ async function command(c, text = '') {
   if (name === 'page' && c.which && !c.surah) c = { ...c, surah: q.surah[session.pos >= 0 ? spot() : movedTo >= 0 ? movedTo : span[0]] };
   if (resting) { if (name === 'resume' || name === 'next') return wakeUp(); if (!['goto', 'portion', 'juz', 'page', 'read', 'check', 'return', 'where', 'test', 'free', 'turns', 'solid', 'whole', 'start', 'before', 'nextayah', 'left', 'recite', 'fact', 'way', 'back', 'surah', 'nextsurah', 'prevsurah', 'mistakes', 'last', 'ayah'].includes(name)) return; resting = false; session.rest(false); }
   if (name === 'goto' && c.slip) { const l = log[log.length - 1]; if (!l) return command({ name: 'check' }, text); return moveTo(ayahStart(l.i), { cue: true }); }
+  if (drill && !['check', 'wrong', 'which', 'louder', 'quieter', 'pause', 'resume', 'text', 'way'].includes(name)) drill.cutAt = -1;
   if (name === 'goto') { const s = c.surah || (c.ayah > 227 && c.ayah < 287 ? 2 : 0) || (session.pos >= 0 ? q.surah[spot()] : q.surah[span[0]]), a = Math.min(c.ayah || 1, index.surahs[s - 1].v); if (c.ayah > a && c.ayah < 999) showCmd(`${surahName(s)} has ${a} āyāt`, 5000); return moveTo(firstWordOf(s, a), { aloud: (c.surah ? surahName(s) : '') + (c.ayah ? ` ayah ${a}` : ''), clips: [...(c.surah ? ['s' + s] : []), ...(c.ayah ? ['a' + a] : [])], cue: !!c.ayah, whole: !!c.read }); }
   // "how long is Surah al-Wāqiʿah", "which juz is it in", "what comes after al-Mulk": told, and the reading goes on from where it was
   if (name === 'fact') {
@@ -1324,13 +1333,13 @@ async function command(c, text = '') {
     // The moment he recites over it, the reciter stops: he has it.
     // The āyah was read to him a moment ago and he still does not know: he means what comes after it, not the same words again.
     if (hint.pos !== pos) hint = { pos, n: 0, asks: 0, from: heardOut && heardOut.pos === pos && Date.now() - heardOut.t < 60000 && heardOut.upto >= pos && heardOut.upto + 1 < q.W.length ? heardOut.upto + 1 : pos };
-    const p0 = hint.from ?? pos, lead0 = hint.asks || p0 !== pos || q.wi[pos] > 2 ? 0 : q.wi[pos];      // a word or two into the āyah: from its beginning, so he knows where he is
+    const p0 = hint.from ?? pos, lead0 = hint.asks > 1 || p0 !== pos || q.wi[pos] > 3 ? 0 : q.wi[pos];      // a word or two into the āyah: from its beginning, so he knows where he is
     if (name === 'more' && !hint.asks) hint.asks = 1;
     hint.asks++; const r = ref(pos); slipped.add(r.s + ':' + r.a);
     if (hint.asks <= 2 && !log.some((x) => x.kind === 'prompt' && x.i === pos)) { log.push({ t: Date.now() - startedAt, kind: 'prompt', i: pos }); keepLive(); drawMarks(); }
     status('Next', p0);
     const all = /whole|full|entire/.test(text) || hint.asks >= 4, i = all || hint.asks < 3 ? p0 : Math.min(p0 + hint.n, ayahEnd(p0));
-    const got = await readTo(() => playPhrase(i - (hint.asks === 1 && !all ? lead0 : 0), all ? 0 : hint.asks === 2 ? { one: 2, few: 5, long: 8 }[setting.give] : hint.asks === 1 ? GIVES[setting.give] + lead0 : 3, { whole: all }).catch(() => i)); upto = got.upto; if (upto >= ayahEnd(p0)) heardEnd = { i: ayahEnd(p0), t: Date.now() }; if (!all) hint.n = upto - p0 + 1; if (all) to = ayahStart(p0);
+    const got = await readTo(() => playPhrase(i - (hint.asks < 3 && !all ? lead0 : 0), all ? 0 : hint.asks === 2 ? { one: 2, few: 5, long: 8 }[setting.give] + lead0 : hint.asks === 1 ? GIVES[setting.give] + lead0 : 3, { whole: all }).catch(() => i)); upto = got.upto; if (upto >= ayahEnd(p0)) heardEnd = { i: ayahEnd(p0), t: Date.now() }; if (!all) hint.n = upto - p0 + 1; if (all) to = ayahStart(p0);
     if (got.cut) { if (here()) carryOn(p0); return; }
   }
   else if (name === 'ayah') { const k = q.wi[pos] <= 1 && pos > 0 && (!/this/.test(text) || /\b(?:repeat|again)\b/i.test(text)) ? Math.min(at, pos) : pos; if (c.from || /start/.test(text)) { await gotIt(); to = ayahStart(k); } else { const got = await readTo(() => playPhrase(k, 0, { whole: true }).catch(() => k)); if (got.cut) { hint = { pos: -1, n: 0, asks: 0 }; if (here()) carryOn(ayahStart(k)); return; } upto = got.upto; to = pos; } }
@@ -1352,9 +1361,15 @@ async function command(c, text = '') {
   // āyah n of the sūrah he is in, read to him
   else if (name === 'read') { const s = q.surah[have ? at : pos], k = firstWordOf(s, Math.max(1, Math.min(c.ayah, index.surahs[s - 1].v))); status('Listen', k); const got = await readTo(() => playPhrase(k, 0, { whole: true }).catch(() => k)); if (got.cut) { if (here()) carryOn(k); return; } upto = got.upto; to = k; }
   // was that right? what did I get wrong?
-  else if (name === 'check') { const m = [...log].reverse().find((x) => x.kind === 'mistake'), wrong = m && (/wrong|slip|mistake/i.test(text) || (Date.now() - startedAt - m.t < 60000 && pos <= m.i + 1 && q.surah[pos] === q.surah[m.i])); if (wrong) { await say('There was a slip in there. It was here.', ['slipped']); if (here()) await playPhrase(m.i, 1, { lead: 1 }).catch(() => {}); } else if (/\bwrong|slip|mistake/i.test(text)) await tell('', ['none2']); else await tell(seen.size ? 'Yes, that sounded right to me.' : 'I am ready when you are.', [seen.size ? 'right' : 'ready2']); to = pos; upto = pos; }
+  else if (name === 'check') { const m = [...log].reverse().find((x) => x.kind === 'mistake'), wrong = m && (/wrong|slip|mistake/i.test(text) || (Date.now() - startedAt - m.t < 60000 && pos <= m.i + 1 && q.surah[pos] === q.surah[m.i])); if (wrong) { m.told = true; await say('There was a slip in there. It was here.', [c.sure ? 'stillslip' : missedWord(m) ? 'missword' : m.heard && !m.vowel ? 'diffword' : 'slipped']); if (here()) await playPhrase(m.i, 1, { lead: 1 }).catch(() => {}); } else if (/\bwrong|slip|mistake/i.test(text)) await tell('', ['none2']); else await tell(seen.size ? 'Yes, that sounded right to me.' : 'I am ready when you are.', [seen.size ? 'right' : 'ready2']); to = pos; upto = pos; }
   else if (name === 'nextayah') { const k = q.wi[pos] <= 1 ? ayahStart(pos) : Math.min(q.W.length - 1, ayahEnd(pos) + 1); status('Next', k); const got = await readTo(() => playPhrase(k, 2).catch(() => k)); if (got.cut) { if (here()) carryOn(k); return; } upto = got.upto; to = k; }
   else if (name === 'left') { const r = ref(at), total = index.surahs[r.s - 1].v, n = Math.max(0, total - r.a); await tell(n ? `${plural(n, 'ayah', 'ayahs')} left in ${surahName(r.s)}` : `This is the last ayah of ${surahName(r.s)}`, [leftClip(n)]); }
+  // "is it bihi or bihā?": the word in what he has just recited, from the reciter
+  else if (name === 'which') {
+    const end = Math.max(0, (trail > 0 ? trail : pos) - 1), from = ayahStart(end), l = (c.of || [''])[0].replace(/[aeiouwy]/g, '').slice(0, 2), LAT = { ب: 'b', ت: 't', ث: 't', ج: 'j', ح: 'h', خ: 'k', د: 'd', ذ: 'd', ر: 'r', ز: 'z', س: 's', ش: 's', ص: 's', ض: 'd', ط: 't', ظ: 'd', غ: 'g', ف: 'f', ق: 'q', ك: 'k', ل: 'l', م: 'm', ن: 'n', ه: 'h' };
+    let k = end; for (let x = end; x >= Math.max(from, end - 14); x--) { const w = [...q.W[x]].map((y) => LAT[y] || '').join(''); if (w.startsWith(l) && w.length <= l.length + 2) { k = x; break; } }
+    const a = Math.max(from, k - 2); status('Listen', k); await readTo(() => playPhrase(a, Math.min(ayahEnd(k), k + 1) - a).catch(() => {})); if (!here()) return; to = pos; upto = pos;
+  }
   else if (name === 'wrong') {                       // it was wrong, not you: forget that slip and move past it
     const k = log.map((x) => x.kind).lastIndexOf('mistake'); if (k >= 0 && Date.now() - startedAt - log[k].t < 60000) { const [x] = log.splice(k, 1), r = ref(x.i); x.kind = 'overruled'; overruled.push(x); slipped.delete(r.s + ':' + r.a); memory.forgive(r.s, r.a); keepLive(); drawMarks(); if (pos <= x.i + 1) to = Math.min(q.W.length - 1, x.i + 1); } await tell('Sorry about that. Carry on.', ['sorry']);
   }
@@ -1466,7 +1481,7 @@ async function solid(done) {
   d.goal = d.end; visit++; seenAt = i; session.strikes = 0; session.resume(i, false, i); busy = false; hint = { pos: -1, n: 0, asks: 0 }; status(d.clean || d.list.length > 1 ? count() : 'Your turn', i);
 }
 async function ask(done = false) {                    // the next question: play the lead-in, then listen for what follows it
-  const d = drill, mine = session; if (!d || busy) return; if (d.mode === 'solid') return solid(done); const my = ++turn; busy = true; session.mute(); d.goal = 0; d.reread = false;
+  const d = drill, mine = session; if (!d || busy) return; if (d.mode === 'solid') return solid(done); const my = ++turn; busy = true; session.mute(); d.goal = 0; d.reread = false; d.cutAt = -1;
   if (!d.queue) { d.queue = questions(d.mode); d.k = -1; }
   if (done && d.mode === 'weak') { const r = ref(d.queue[d.k]), id = r.s + ':' + r.a; if (slipped.has(id)) { d.queue.splice(Math.min(d.queue.length, d.k + 3), 0, d.queue[d.k]); slipped.delete(id); } }
   if (done && d.mode === 'weak') await chime();
@@ -1492,7 +1507,7 @@ async function ask(done = false) {                    // the next question: play
       const told = await readTo(() => speak('The signal is weak here, so you take this one too.', ['weaksig'])); if (!running || session !== mine || drill !== d || turn !== my) return; d.goal = from < q.W.length && q.surah[from] === q.surah[i] ? goal : from; d.read = true; visit++; seenAt = i; hint = { pos: -1, n: 0, asks: 0 };
       if (told.cut) return carryOn(i); await tailOff(); if (!running || session !== mine || drill !== d || turn !== my) return; session.strikes = 0; session.resume(i, false, i); busy = false; status('Your turn', i); prefetch(i); return;
     }
-    if (!running || session !== mine || drill !== d || turn !== my) return; const got = await readTo(() => playPhrase(i, 0, { whole: true }).catch(() => {})); d.read = played.length > had; if (got.cut && running && session === mine && drill === d && turn === my && from < q.W.length) { d.goal = goal; hint = { pos: -1, n: 0, asks: 0 }; return carryOn(from); }
+    if (!running || session !== mine || drill !== d || turn !== my) return; const got = await readTo(() => playPhrase(i, 0, { whole: true }).catch(() => {})); d.read = played.length > had; if (got.cut && running && session === mine && drill === d && turn === my && from < q.W.length) { d.goal = goal; d.cutAt = i; hint = { pos: -1, n: 0, asks: 0 }; return carryOn(from); }
     if (from >= q.W.length || from >= ((d.range || span)[1]) || q.surah[from] !== q.surah[i]) { await tailOff(); if (running && session === mine && drill === d && turn === my) { busy = false; return ask(); } return; }
   }
   await tailOff(); if (!running || session !== mine || drill !== d || turn !== my) return;

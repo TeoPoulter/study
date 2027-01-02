@@ -5,7 +5,7 @@ import { melFeatures, reduceLogProbs, vowelLogProbs } from './core.js';
 const HERE = new URL('./', self.location.href);
 // the model comes from this site in parts; each part is kept as soon as it arrives, so a broken download carries on
 // two forms of the same model: the first is what earlier visitors already have, and they keep it; the second is a third smaller
-const PART = 8388608, FORMS = { v3: { size: 116439240, path: 'model-s/', cache: 'zayd-model-v3' } };
+const PART = 8388608, FORMS = { v3: { size: 116439240, path: 'model-s/', cache: 'zayd-model-411e72c6' } };
 ort.env.wasm.wasmPaths = new URL('vendor/', HERE).href;
 ort.env.wasm.numThreads = 1;                          // more when the page allows it, see load
 ort.env.logLevel = 'error';

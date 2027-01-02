@@ -388,6 +388,6 @@ Next step: owner's feedback; a friends' leaderboard can use the same service.
 
 ## Zayd, Murājaʿah's revision companion (2 January 2027)
 
-/zayd/ is hands-free revision (recite from memory, corrections in a reciter's voice, spoken commands, test me, take turns, daily plan) beside the reader at /quran-reader/, which has a "Zayd" button in its top bar. It is unlisted and noindex. It is a copy of the Āyah Captions revision tool with no server: nothing is recorded or uploaded. Do not edit zayd/ by hand. Change _zayd-sync/ and run `python3 _zayd-sync/port.py <ayah-captions>`; the model parts in zayd/model-s/ come from _zayd-sync/model.mjs.
+/zayd/ is hands-free revision (recite from memory, corrections in a reciter's voice, spoken commands, test me, take turns, daily plan) beside the reader at /quran-reader/, which has a "Zayd" button in its top bar. It is unlisted and noindex. It is a copy of the Āyah Captions revision tool with no server: nothing is recorded or uploaded. Do not edit zayd/ by hand. Change _zayd-sync/ and run `sh _zayd-sync/sync.sh <ayah-captions>`, which rebuilds, tests and records the source version. The Madrasa Desk 22:13 night run does this daily (madrasadesk-source, notes/autopilot/agents/builder.md).
 
 The Madrasa Desk client portals open it inside their own page (madrasadesk-source, murajaah.php?zayd=1). zayd/portal.js sends that page the sūrah, āyāt, words, mistakes and seconds, only to https://portal.madrasadesk.co.uk.
