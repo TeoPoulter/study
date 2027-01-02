@@ -11,6 +11,9 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   const types = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.woff2': 'font/woff2' };
   await c.route('https://portal.madrasadesk.co.uk/**', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><script>window.got=[];addEventListener("message",e=>{if(e.data&&e.data.type==="zayd:practice")got.push(...e.data.entries)})</script><iframe style="border:0;width:390px;height:844px" src="https://studyinmadinah.uk/zayd/#u=test" allow="microphone; autoplay"></iframe>' }));
   await c.route('https://studyinmadinah.uk/**', (r) => { let p = decodeURIComponent(new URL(r.request().url()).pathname); if (p.endsWith('/')) p += 'index.html'; const f = root + p; if (!fs.existsSync(f)) { errs.push('missing ' + p); return r.fulfill({ status: 404, body: '' }); } r.fulfill({ body: fs.readFileSync(f), headers: { 'content-type': types[path.extname(f)] || 'application/octet-stream', 'access-control-allow-origin': '*' } }); });
+  // nothing may be sent anywhere: only plain fetches, and only to this site, the stand-in portal and the reciters
+  const allowed = /^(studyinmadinah\.uk|portal\.madrasadesk\.co\.uk|verses\.quran\.com|api\.quran\.com|audio\.qurancdn\.com|download\.quranicaudio\.com|mirrors\.quranicaudio\.com|cdn\.mp3quran\.net)$/;
+  c.on('request', (r) => { const u = new URL(r.url()); if (!/^(blob|data):$/.test(u.protocol) && (r.method() !== 'GET' || !allowed.test(u.hostname))) errs.push('sent ' + r.method() + ' ' + u.hostname + u.pathname); });
   const p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message));
   await p.goto('https://portal.madrasadesk.co.uk/t'); await p.waitForTimeout(4000);
   const frame = () => p.frames().find((x) => x.url().startsWith('https://studyinmadinah.uk'));

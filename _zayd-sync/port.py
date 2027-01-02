@@ -101,3 +101,15 @@ patch('app.js', 'let counted = new Set(), visit = 0;', "let counted = new Set(),
 patch('app.js', '  if (i < seenAt) visit++; seenAt = i;', '  if (i < seenAt) visit++; passed(i); seenAt = i;')
 patch('app.js', 'log = []; seen = new Set();', 'log = []; said = new Set(); seen = new Set();')
 patch('app.js', 'const tell = (final = false) => { ', 'const tell = (final = false) => { if (final && running && session && session.pos - 1 > seenAt && session.pos - 1 - seenAt <= 60) passed(session.pos - 1); ')
+
+# Phones keep the large files until their cache's name changes, so each is named after what it holds, and only that.
+import hashlib
+def digest(files):
+    h = hashlib.sha256()
+    for f in sorted(files): h.update(str(f.relative_to(SRC)).encode() + b'\0' + f.read_bytes())
+    return h.hexdigest()[:8]
+lib = digest([f for d in ('vendor', 'models', 'quran', 'cuts', 'fonts', 'voice') for f in (SRC / d).rglob('*') if f.is_file()] + [SRC / f for f in ('fb.bin', 'vocab.json', 'wbwmap.json')])
+model = digest([SRC / 'model-s.json'])
+patch('sw.js', "LIB = 'zayd-lib-v1'", f"LIB = 'zayd-lib-{lib}'")
+patch('sw.js', "MODEL = 'zayd-model-v3', SMALL = 'zayd-model-v3'", f"MODEL = 'zayd-model-{model}', SMALL = 'zayd-model-{model}'")
+patch('worker.js', "cache: 'zayd-model-v3'", f"cache: 'zayd-model-{model}'")

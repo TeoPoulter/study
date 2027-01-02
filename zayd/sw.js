@@ -2,7 +2,7 @@
 // LIB: large files that do not change. Raise its number when one does. APP: the small page files, always the
 // newest when there is a connection. AUDIO: recitation just used, kept for a week.
 // SAVED: recitation the person asked to keep for offline use, until they remove it.
-const APP = 'zayd-app-v1', LIB = 'zayd-lib-5fbebccd', AUDIO = 'zayd-audio-v1', SAVED = 'zayd-saved-v1', WEEK = 7 * 86400000, MODEL = 'zayd-model-v3', SMALL = 'zayd-model-v3';
+const APP = 'zayd-app-v1', LIB = 'zayd-lib-8b40ceac', AUDIO = 'zayd-audio-v1', SAVED = 'zayd-saved-v1', WEEK = 7 * 86400000, MODEL = 'zayd-model-411e72c6', SMALL = 'zayd-model-411e72c6';
 const ROOT = new URL('./', self.location.href).pathname;
 const W = 'models/onnx-community/moonshine-base-ONNX/';
 const PAGE = ['./', 'app.css', 'app.js', 'core.js', 'phrase.js', 'voice.js', 'commands.js', 'loose.js', 'phrases.js', 'hear.js', 'far.js', 'names.js', 'memory.js', 'known.js', 'reply.js', 'portion.js', 'worker.js', 'english-worker.js', 'manifest.webmanifest', 'theme.css', 'who.js', 'portal.js'];
