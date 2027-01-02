@@ -1,0 +1,17 @@
+/* The few colours and shared styles app.css expects, in Murājaʿah's cream, green and gold. */
+:root { color-scheme: light; --page: #fbf7ee; --panel: #fffdf7; --inset: #f2ebda; --ink: #1f1b14; --soft: #5b5343; --muted: #6f6656; --line: #e6dcc7; --selected: #fffdf7; --caption-accent: #14574a; --focus: #14574a; --gold: #8a671f; --sand: #d9c597;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif; }
+:root[data-theme="sepia"] { --page: #f2e5c9; --panel: #f8eed8; --inset: #eadbb8; --ink: #33240f; --soft: #5f4e30; --muted: #6d5b3c; --line: #dcc9a3; --selected: #f8eed8; }
+:root[data-theme="dark"], :root[data-theme="black"] { color-scheme: dark; --page: #181818; --panel: #222; --inset: #2a2a2a; --ink: #fff; --soft: #cfcfcf; --muted: #a8a8a8; --line: #333; --selected: #383838; --caption-accent: #6fd3b6; --focus: #6fd3b6; --gold: #e6c58c; --sand: #5a5144; }
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--page); -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); font: 1rem/1.55 var(--sans); }
+a { color: var(--caption-accent); }
+button, input { font: inherit; }
+.zd-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: min(1160px, calc(100% - 2rem)); margin: 0 auto; padding: max(.6rem, env(safe-area-inset-top)) 0 .6rem; border-bottom: 1px solid var(--line); }
+.zd-head a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; text-decoration: none; }
+.zd-head span { color: var(--muted); font-size: .9rem; }
+.zd-inside .zd-head { display: none; }
+main { width: min(1160px, calc(100% - 2rem)); margin: 0 auto; padding: clamp(1rem, 3vw, 2.5rem) 0 3rem; }
+.studio-pill { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 12px 22px; border-radius: 99px; border: 1px solid transparent; font: 600 .95rem/1.2 var(--sans); text-decoration: none; cursor: pointer; }
+.studio-pill.ink { background: var(--ink); color: var(--page); }

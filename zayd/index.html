@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en-GB" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="google" content="notranslate">
+<meta name="apple-mobile-web-app-title" content="Zayd">
+<title>Zayd · Murājaʿah revision companion</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../quran-reader/apple-touch-icon.png">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="app.css">
+<script>try{var t=JSON.parse(localStorage.getItem('qr.settings.v2')||'{}').theme;document.documentElement.setAttribute('data-theme',t||'dark')}catch(e){document.documentElement.setAttribute('data-theme','dark')}</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="zd-head"><a href="../quran-reader/">‹ Murājaʿah</a><span>Your revision companion</span></header>
+<main>
+<div class="rv" data-view="home">
+ <section id="home" class="rv-view">
+  <p class="rv-bism" dir="rtl" lang="ar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>
+  <div class="rv-hero">
+   <div class="rv-intro">
+    <h1>Revise with Zayd, <em>hands-free.</em></h1>
+    <p class="rv-lede">Recite aloud. If a word slips, you hear a soft tone and where to go back to, in a reciter’s voice.</p>
+    <ul class="rv-say">
+     <li><b>“What’s next?”</b><span>about three words; recite over him and he stops</span></li>
+     <li><b>“Say that again”</b><span>the last āyah once more</span></li>
+     <li><b>“Where am I?”</b><span>your sūrah and āyah</span></li>
+     <li><b>“Was that right?”</b><span>whether it heard a slip</span></li>
+     <li><b>“Go to Sūrah Yā-Sīn”</b><span>switch sūrah at any time</span></li>
+     <li><b>“Test me from a random point”</b><span>an āyah, then you carry on</span></li>
+    </ul>
+   </div>
+   <div class="rv-card">
+    <h2 id="what">What are you revising?</h2>
+    <div class="rv-seg" id="scope" role="radiogroup" aria-labelledby="what"><i aria-hidden="true"></i><button type="button" role="radio" data-v="juz">Juz</button><button type="button" role="radio" data-v="surahs">Sūrahs</button><button type="button" role="radio" data-v="all">Whole Qur’an</button></div>
+    <div class="rv-pane" id="pane-juz">
+     <div class="rv-wheel" id="juzwheel"><div class="rv-roll" id="juzgrid" role="radiogroup" aria-label="Juz"></div></div>
+     <div class="rv-seg small" id="part" role="radiogroup" aria-label="How much of the juz"><i aria-hidden="true"></i><button type="button" role="radio" data-v="whole">Whole juz</button><button type="button" role="radio" data-v="first">First half</button><button type="button" role="radio" data-v="second">Second half</button></div>
+    </div>
+    <div class="rv-pane rv-pair" id="pane-surahs" hidden>
+     <button type="button" class="rv-pick" id="from"><span>From</span><strong></strong></button>
+     <button type="button" class="rv-pick" id="to"><span>To</span><strong></strong></button>
+    </div>
+    <p class="rv-range" id="range" aria-live="polite"></p>
+    <div class="rv-seg small rv-modes" id="mode" role="radiogroup" aria-label="How to revise"><i aria-hidden="true"></i><button type="button" role="radio" data-v="revise">Revise</button><button type="button" role="radio" data-v="test">Test me</button><button type="button" role="radio" data-v="turns">Take turns</button></div>
+    <p class="rv-range" id="modenote"></p>
+    <button type="button" class="rv-pick rv-reciter" id="reciter"><span>Corrected by</span><strong></strong></button>
+    <button type="button" class="rv-start" id="start" disabled><i id="fill" aria-hidden="true"></i><span id="startlabel">Getting ready…</span></button>
+    <p class="rv-note" id="note" role="status"></p>
+    <p class="rv-note" id="mictip" hidden>Asked about the microphone every time? In Safari, tap the menu button beside the address, choose Website Settings, then set Microphone to Allow.</p>
+   </div>
+  </div>
+  <div class="rv-below">
+   <div class="rv-tiles" id="tiles"></div>
+   <div class="rv-road"><div><h2>Ready for the road</h2><p id="savenote">Save this selection and corrections play even with no signal.</p></div><button type="button" class="studio-pill" id="savebtn">Save for offline</button></div>
+   <section id="past" hidden aria-labelledby="pasth"><h2 id="pasth">Past sessions</h2><div id="history"></div></section>
+   <section id="map" aria-labelledby="maph"><div class="rv-maphead"><h2 id="maph">Your Qur’an</h2><p class="rv-key"><i class="strong"></i>Strong<i class="shaky"></i>Shaky<i class="due"></i>Due again</p></div><p class="rv-range" id="weekline" hidden></p><div class="rv-map" id="juzmap"></div><p class="rv-range" id="mapnote">Tap a juz to choose it. It fills in as you revise.</p></section>
+   <details class="rv-more"><summary>Settings and credits</summary>
+    <h3>How strict it is</h3><div class="rv-seg small rv-short" id="level" role="radiogroup" aria-label="How strict it is"><i aria-hidden="true"></i><button type="button" role="radio" data-v="gentle">Gentle</button><button type="button" role="radio" data-v="normal">Normal</button><button type="button" role="radio" data-v="strict">Strict</button></div>
+    <h3>The tone before a correction</h3><div class="rv-seg small rv-short" id="tone" role="radiogroup" aria-label="The tone before a correction"><i aria-hidden="true"></i><button type="button" role="radio" data-v="soft">Soft</button><button type="button" role="radio" data-v="softer">Softer</button><button type="button" role="radio" data-v="none">None</button></div>
+    <h3>When a word slips</h3><p>Hear one word to go back to and find the rest yourself, or have the right words read to you. Slip there again and they are read either way.</p><div class="rv-seg small rv-short" id="fix" role="radiogroup" aria-label="When a word slips"><i aria-hidden="true"></i><button type="button" role="radio" data-v="place">Where to go back</button><button type="button" role="radio" data-v="words">The right words</button></div>
+    <h3>When you’re stuck</h3><p>How much “what’s next” gives you. Ask again and you get more.</p><div class="rv-seg small rv-short" id="give" role="radiogroup" aria-label="When you’re stuck"><i aria-hidden="true"></i><button type="button" role="radio" data-v="one">One word</button><button type="button" role="radio" data-v="few">A few words</button><button type="button" role="radio" data-v="long">A long phrase</button></div>
+    <h3>“Read my āyah for me”</h3><p>Once it has been read to you, carry on from the next āyah, or say it yourself first.</p><div class="rv-seg small rv-short" id="mine" role="radiogroup" aria-label="“Read my āyah for me”"><i aria-hidden="true"></i><button type="button" role="radio" data-v="on">Move on</button><button type="button" role="radio" data-v="repeat">I’ll say it too</button></div>
+    <h3>If you go quiet in your āyah</h3><p>Only when you take turns: wait for you, or tell you after 8 seconds that there is more of it.</p><div class="rv-seg small rv-short" id="quiet" role="radiogroup" aria-label="If you go quiet in your āyah"><i aria-hidden="true"></i><button type="button" role="radio" data-v="wait">Wait</button><button type="button" role="radio" data-v="nudge">Tell me</button></div>
+    <div class="rv-switch"><div><h3>A closing duʿāʾ</h3><p>A few words when a session ends. Your slips are never read out.</p></div><button type="button" class="rv-toggle" role="switch" id="recap" aria-checked="true" aria-label="A closing duʿāʾ when a session ends"><i></i></button></div>
+    <h3>Daily plan</h3><p>Choose the juz you have memorised and how much to revise a day. It brings up what is due.</p><div class="rv-map" id="planjuz"></div><div class="rv-seg small rv-short" id="pace" role="radiogroup" aria-label="How much a day"><i aria-hidden="true"></i><button type="button" role="radio" data-v="1">Half a juz</button><button type="button" role="radio" data-v="2">One</button><button type="button" role="radio" data-v="4">Two</button><button type="button" role="radio" data-v="6">Three</button></div>
+    <h3>What you can say</h3><p>Say it after a short pause, in your own words, as you would to a friend. These are only examples.</p><dl class="rv-words" id="words"></dl><div id="cmds"></div>
+    <h3>Credits</h3><p>Recitation is recognised on your device. Model: <a href="https://huggingface.co/mrmuminov/quran-fastconformer-ctc-ar">Quranic character-level CTC</a> by mrmuminov (CC BY 4.0), made smaller to download, built on NVIDIA’s Arabic FastConformer (CC BY 4.0). Recitation audio and word timings: the <a href="https://quran.foundation">Quran Foundation</a> (Quran.com), by the reciter you choose; Sheikh Ahmad an-Nufais: <a href="https://mp3quran.net">mp3quran.net</a>. Text: KFGQPC Ḥafṣ.</p>
+   </details>
+  </div>
+ </section>
+ <section id="session" class="rv-view" hidden aria-label="Revision session">
+  <div class="rv-top"><span id="scopeline"></span><button type="button" id="textbtn" aria-pressed="false">Text</button><span class="rv-time"><i id="recdot" role="img" aria-label="Recording" title="Recording" hidden></i><span id="clock">0:00</span></span></div>
+  <div class="rv-mid"><div id="bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div><div id="state" role="status">Listening</div><div id="where"></div><p id="text" dir="rtl" lang="ar" hidden></p><div id="cmdline"></div></div>
+  <div class="rv-bottom">
+   <div class="rv-bar" id="bar" hidden><button type="button" id="prev" aria-label="Previous sūrah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" id="barbtn" aria-label="Change sūrah"><span class="rv-barline"><b id="barname"></b><span id="barleft"></span></span><span class="rv-track"><i></i><span id="barmarks"></span></span><span class="rv-all"><i></i></span></button>
+    <button type="button" id="nextbtn" aria-label="Next sūrah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+   <button type="button" id="stop">End session</button></div>
+ </section>
+ <section id="sum" class="rv-view" hidden aria-labelledby="sumh">
+  <div class="rv-sumhead"><div><p id="sumwhen"></p><h1 id="sumh" tabindex="-1">Your <em>session</em></h1><p class="rv-lede" id="sumlede"></p></div><div class="rv-actions"><button type="button" class="studio-pill" id="goover" hidden>Go over these</button><button type="button" class="studio-pill" id="done">Done</button><button type="button" class="studio-pill ink" id="again">Revise again</button></div></div>
+  <dl class="rv-stats" id="stats"></dl>
+  <div id="summary"></div>
+ </section>
+ <dialog class="rv-sheet" id="sheet" aria-labelledby="sheeth"><div class="rv-sheethead"><h2 id="sheeth"></h2><button type="button" id="sheetx" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rv-from" id="fromayah" hidden><label for="ayahno">From āyah <output id="ayahout">1</output></label><input type="range" id="ayahno" min="1" value="1"><button type="button" class="studio-pill ink" id="gohere">Start from here</button></div><input type="search" id="find" placeholder="Search by name or number" autocomplete="off" aria-label="Search sūrahs"><p class="rv-none" id="findnone" role="status" hidden>No sūrah found. Try its number, or fewer letters.</p><div id="sheetlist"></div></dialog>
+ <dialog class="rv-sheet rv-ask" id="hello" aria-labelledby="helloh"><h2 id="helloh" tabindex="-1" autofocus>Like revising with a friend</h2><ol class="rv-steps"><li><b>Pick what you are revising</b><span>and tap Start once. Then put the phone down.</span></li><li><b>Recite aloud</b><span>from anywhere in it. Pause as long as you like. A slip gets a soft tone and the word to go back to. Slip again and you hear the right words.</span></li><li><b>Stuck? Say “next”</b><span>or tap anywhere. Keep the screen on: it cannot listen while the phone is locked.</span></li><li><b>Talk to it</b><span>as you would to a friend. “Test me”, “what’s the whole āyah?”, “let’s do Sūrah Yā Sīn”. Your voice is heard on this device only: nothing is recorded or sent.</span></li></ol><div class="rv-actions"><button type="button" class="studio-pill ink" id="hellook">Got it</button></div></dialog>
+ <dialog class="rv-sheet rv-ask" id="asksheet" aria-labelledby="askh"><h2 id="askh">May we keep your recordings?</h2><p>They help us find and fix mistakes in this tool. Only we can hear them, they are deleted after 6 months, and you can change your mind or delete them at any time in the settings. If anyone is with you, ask them too. It works either way; with recording on, what you say in English is understood better.</p><div class="rv-actions"><button type="button" class="studio-pill ink" id="askyes">Yes, that is fine</button><button type="button" class="studio-pill" id="askno">No, thank you</button></div></dialog>
+</div>
+</main>
+</body>
+</html>

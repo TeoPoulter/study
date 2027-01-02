@@ -194,6 +194,7 @@ html[data-hide="on"] .ayah .w.miss { background: color-mix(in srgb, var(--miss) 
 html[data-hide="on"] .ayah .w.peek, html[data-hide="on"] .ayah .w.peek * { color: #c9853c !important; }
 .icon-btn { width: 40px; height: 40px; flex: none; border-radius: 12px; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; }
 .icon-btn svg { width: 20px; height: 20px; }
+.zayd-go { flex: none; height: 40px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 700 14px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-decoration: none; direction: ltr; }
 
 /* ---------- dock ---------- */
 #dock { position: fixed; z-index: 20; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 7px; background: var(--dock); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: opacity .35s, transform .35s; max-width: calc(100vw - 16px); }
@@ -418,6 +419,7 @@ html[data-hide="on"] #hideBtn { box-shadow: inset 0 0 0 1.5px color-mix(in srgb,
   <div class="tb-row">
     <span class="brand" role="img" aria-label="مراجعة, Murājaʿah"><i></i><i></i></span><span class="tb-sep"></span>
     <div id="where" role="button" aria-label="Go to sūrah or juzʾ"><div class="t"><b>Qur'an</b><small></small></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+    <a class="zayd-go" href="../zayd/" aria-label="Revise with Zayd, your revision companion" title="Revise with Zayd, hands-free">Zayd</a>
     <button class="icon-btn" id="fsBtn" title="Full screen (F)" aria-label="Full screen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     </button>
