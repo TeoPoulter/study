@@ -4,7 +4,8 @@
 set -e
 cd "$(dirname "$0")/.."; ac=$(cd "$1" && pwd)
 # what the copy is made from: the tool itself, and everything here that shapes it
-now="$(git -C "$ac" rev-parse HEAD:revise) $(cat _zayd-sync/port.py _zayd-sync/shell.html _zayd-sync/own/* | sha256sum | cut -c1-16)"
+src=$(git -C "$ac" rev-parse HEAD:revise)
+now="$src $(cat _zayd-sync/port.py _zayd-sync/shell.html _zayd-sync/own/* | sha256sum | cut -c1-16)"
 [ "$now" = "$(cat _zayd-sync/source.txt 2>/dev/null)" ] && { echo "up to date"; exit 0; }
 python3 _zayd-sync/port.py "$ac"
 # the model changes rarely; when it does, take the parts Āyah Captions already serves and check each one
