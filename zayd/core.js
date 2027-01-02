@@ -114,14 +114,16 @@ export function lookalike(q, g, R, H, T, al, i, stopped) {
   if (s1 < 0 && !stopped) { if (!next || next.b > T - 3 || next.gap > 2 || next.extra) return null; post = q.full[g + 1]; }
   const lo = pre ? Math.max(0, al[i - 1].a - 2) : Math.max(s0 + 1, al[i].a - 4), hi = post ? Math.min(T, next.b + 2) : s1 > 0 ? s1 : Math.min(T, al[i].b + 10); if (hi - lo < 2) return null;
   const score = (f) => { let v = fits(R, H, lo, hi, pre + f + post); if (stopped && !post && bare(f) !== f) v = Math.max(v, fits(R, H, lo, hi, bare(f)) - 1.5); return v; };
-  const e = score(right); let by = -1e9, form = '';
+  const e = score(right); let by = -1e9, form = '', small = 1;
   const nr = noHamza(right);
   for (const f of forms) {
     const nf = noHamza(f), last = nf.slice(-1) + nr.slice(-1), same = bare(nf) === bare(nr);         // same: only the ending differs
     if (f === right || nf === nr || isVowel(f[0]) !== isVowel(right[0]) || (same && (nf.length !== nr.length || PAIRS.has(last))) || (stopped && same)) continue;
-    const v = (score(f) - e) * (same ? 0.65 : 1); if (v > by) { by = v; form = f; }
+    // "bihi" and "bihā", "lahu" and "lahā": another person is meant, and the two are heard far apart. Right ones all scored below -4 in 919, his slip 10
+    const him = same && /ه.$/.test(nf) && /ه.$/.test(nr) && last.includes('َ') && /^.?[َُِ]{2}$/.test(last);
+    const v = (score(f) - e) * (him ? 1.2 : same ? 0.65 : 1); if (v > by) { by = v; form = f; small = him ? 1 : 0.55; }
   }
-  if (q.W[g].length <= 2) by *= 0.55;                                    // little words give little to go on
+  if (q.W[g].length <= 2) by *= small;                                    // little words give little to go on
   return by < 500 ? { by, form } : null;                               // more than that: the right word had no room to fit at all
 }
 

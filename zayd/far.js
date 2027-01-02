@@ -24,6 +24,7 @@ export async function writtenDown(samples, id, names = '', again = false) {
   if (samples.length > MOST) samples = samples.slice(-MOST);
   const sec = samples.length / 16000, r = await ask('hear', small(samples), 4800 + sec * 250, id, names); if (!r) return null;
   if (onlyNames(r.text)) return again || !names ? { text: '', unsure: true } : writtenDown(samples, id, '', true);
-  const w = r.text.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(' ').filter(Boolean), odd = (r.lp !== null && r.lp < -1) || (w.length > 8 && new Set(w).size < w.length * 0.4) || w.length > 8 + sec * 6 || /^(?:thank you|thanks for watching|you|bye)[. ]*$/i.test(r.text); return { text: odd ? '' : r.text, unsure: r.lp !== null && r.lp < -0.72 };      // real speech scores above -0.7, road noise written down as words below -0.75
+  const w = r.text.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(' ').filter(Boolean), odd = (r.lp !== null && r.lp < -1) || (w.length > 8 && new Set(w).size < w.length * 0.4) || w.length > 8 + sec * 6 || /^(?:thank you|thanks for watching|you|bye)[. ]*$/i.test(r.text); if (/notes on the qur/i.test(r.text) || (sec > 6 && /^(?:(?:and|hey zayd)\W+)?sura[ht]? [a-z'’ʿʾ -]{2,22}\W*$/i.test(r.text))) return { text: '', unsure: true };      // a long stretch of sound and nothing but a name from the list it was given
+  return { text: odd ? '' : r.text, unsure: r.lp !== null && r.lp < -0.72 };      // real speech scores above -0.7, road noise written down as words below -0.75
 }
 export const meaning = (text, before, id, open = '', now = '') => ask('meant', JSON.stringify({ text, before, ...(open ? { open } : {}), now }), 3500, id);
