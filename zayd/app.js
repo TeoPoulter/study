@@ -12,7 +12,7 @@ import { addressed, whoIs } from './loose.js';
 import { writtenDown, meaning, canAsk } from './far.js';
 import * as memory from './memory.js';
 import { mine } from './who.js';
-import { report } from './portal.js';
+import { report, onFlush } from './portal.js';
 
 const $ = (id) => document.getElementById(id);
 // Settings kept on this device. A damaged one is as good as none: it must never keep the page from opening.
@@ -684,13 +684,15 @@ function reached(i) {
   if (i < 0) return; const key = q.surah[i] * 1000 + q.ayah[i];
   if (seenAt >= 0 && i > seenAt) for (let k = seenAt; k <= i; k++) if (k === ayahEnd(k) && (k < i || i === ayahEnd(i))) { const r = ref(k), id = r.s + ':' + r.a; if (seen.has(r.s * 1000 + r.a) && !counted.has(id + '@' + visit)) { counted.add(id + '@' + visit); memory.recited(r.s, r.a, slipped.has(id)); } }
   if (!seen.has(key)) { seen.add(key); keepLive(); }
-  if (i < seenAt) visit++; seenAt = i;
+  if (i < seenAt) visit++; passed(i); seenAt = i;
 }
-let counted = new Set(), visit = 0;
+let counted = new Set(), visit = 0, said = new Set();
+function passed(i) { let k = seenAt >= 0 && i > seenAt && i - seenAt <= 60 ? seenAt + 1 : seenAt < 0 && i - ayahStart(i) <= 60 ? ayahStart(i) : i; for (; k <= i; k++) said.add(k + '@' + visit); }
 const record = () => ({ at: startedAt, mins: Math.round((Date.now() - startedAt) / 60000), secs: Math.round((Date.now() - startedAt) / 1000), scope: scopeName(), choice: { ...choice }, ayat: seen.size, log, end: seenAt });
-const tell = () => { if (q && startedAt) report({ at: startedAt, seen, log, q }); };
+const tell = (final = false) => { if (final && running && session && session.pos - 1 > seenAt && session.pos - 1 - seenAt <= 60) passed(session.pos - 1); if (q && startedAt) report({ at: startedAt, said, log, end: seenAt, q }, final); };
+onFlush(() => { if (running) tell(true); });
 const keepLive = () => { store.set('live', record()); };
-setInterval(() => { if (running) tell(); }, 60000);
+setInterval(() => { if (running) tell(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && running) tell(); });  // so a session survives the page being closed on it
 const clock = (s) => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, z = (n) => String(n).padStart(2, '0'); return (h ? h + ':' + z(m) : m) + ':' + z(Math.floor(s) % 60); };
 // Somebody who taps twice: the second tap lands on whatever has just taken the place of the first. On a phone "End session" stands where
@@ -720,7 +722,7 @@ async function start(from = -1) {
   if (soon) chime();
   $('note').textContent = ''; keepAwake(); span = rangeWords(); chat.t = 0; chat.kind = '';
   session = new Session(q, infer, span, englishReady, LEVELS[setting.level] || {}); if (farEar()) session.longest = 40;
-  firm = backAt = -1; nudge = null; foundAt = -1; done1 = { name: '', from: 0, to: 0 }; lastMistake = { i: -1, t: 0, n: 0 }; log = []; seen = new Set(); slipped.clear(); tookOver = trail = -1; doneAt = 0; letGo = false; kept1 = null; lastLoud = -1e9; leftover = null; blessed = false; review = open = null; offered.length = 0; finished = false; parting = heardOut = null; heardEnd = { i: -1, t: 0 }; astray = null; recovered = unsure = 0; counted = new Set(); visit = 0; seenAt = -1; startedAt = Date.now(); hint = { pos: -1, n: 0, asks: 0 }; inferMs = []; states.length = 0; utterances = []; hearMs = []; played.length = spoken.length = 0; busy = false; needTap = false; away = false; resting = false; running = true; touched = Date.now(); movedTo = -1; placed = -2; barSurah = 0; drill = null;
+  firm = backAt = -1; nudge = null; foundAt = -1; done1 = { name: '', from: 0, to: 0 }; lastMistake = { i: -1, t: 0, n: 0 }; log = []; said = new Set(); seen = new Set(); slipped.clear(); tookOver = trail = -1; doneAt = 0; letGo = false; kept1 = null; lastLoud = -1e9; leftover = null; blessed = false; review = open = null; offered.length = 0; finished = false; parting = heardOut = null; heardEnd = { i: -1, t: 0 }; astray = null; recovered = unsure = 0; counted = new Set(); visit = 0; seenAt = -1; startedAt = Date.now(); hint = { pos: -1, n: 0, asks: 0 }; inferMs = []; states.length = 0; utterances = []; hearMs = []; played.length = spoken.length = 0; busy = false; needTap = false; away = false; resting = false; running = true; touched = Date.now(); movedTo = -1; placed = -2; barSurah = 0; drill = null;
   titled(drillName() || scopeName()); $('clock').textContent = '0:00'; $('bar').hidden = true; $('text').hidden = true; delete $('session').dataset.mood; $('textbtn').setAttribute('aria-pressed', String(setting.text));
   show('session'); status('Listening'); showCmd(); mediaKeys();
   ticker = setInterval(tick, 1000); headStart = null; clearInterval(quick); quick = setInterval(often, 50); loop();
@@ -1502,7 +1504,7 @@ function mediaKeys() {                                // steering-wheel and head
 }
 function stop(aloud = false) {
   if (!running) return; hush();
-  tell(); running = false; clearInterval(ticker); clearInterval(quick); const id = recId, rec = record(); sendLog(id); const sound = ctx; closeMic(true); recId = ''; try { wake && wake.release(); } catch (e) {} wake = null; drill = null;
+  tell(true); running = false; clearInterval(ticker); clearInterval(quick); const id = recId, rec = record(); sendLog(id); const sound = ctx; closeMic(true); recId = ''; try { wake && wake.release(); } catch (e) {} wake = null; drill = null;
   { const done = new Set([...counted].map((x) => x.split('@')[0])); for (const x of log) { const r = ref(x.i), id = r.s + ':' + r.a; if (!done.has(id)) { done.add(id); memory.recited(r.s, r.a, true); } } } memory.flush();      // slips in an āyah left unfinished count too
   store.set('live', null); if (choice.mode === 'revise' && rec.end >= 0) store.set('last', { i: rec.end + 1 < q.W.length ? rec.end + 1 : 0, choice: rec.choice, at: rec.at });
   if (rec.ayat || rec.log.length) store.set('history', [rec, ...store.get('history', [])].slice(0, 40));
@@ -1608,7 +1610,7 @@ function showSaved() {
   if (saving) return; const done = store.get('saved', []).includes(saveKey());
   $('savebtn').textContent = done ? 'Remove saved' : 'Save for offline'; $('savenote').textContent = done ? `${scopeName()} is saved on this device, recited by ${RECITERS.find(([id]) => id === choice.reciter)[1]}, from ${SURAHFILES[choice.reciter] ? 'mp3quran.net' : 'the Quran Foundation'}. Corrections play with no signal.` : 'Save this selection and corrections play even with no signal.';
 }
-const SHELF = 'ayah-revise-saved-v1';                  // recitation kept because the person asked for it
+const SHELF = 'zayd-saved-v1';                  // recitation kept because the person asked for it
 async function removeSaved() { await caches.delete(SHELF).catch(() => {}); store.set('saved', []); showSaved(); }
 (async () => { try { if (await caches.has('ayah-revise-audio-v1')) { if (store.get('saved', []).length) { const a = await caches.open('ayah-revise-audio-v1'), b = await caches.open(SHELF); for (const q of await a.keys()) { const r = await a.match(q); if (r) await b.put(q, r); } } await caches.delete('ayah-revise-audio-v1'); } } catch (e) {} })();
 async function saveOffline() {

@@ -51,13 +51,13 @@ patch('app.js', "artist: 'Āyah Captions'", "artist: 'Zayd · Murājaʿah'")
 
 # Each pupil's settings, history and weak āyāt are their own on a shared device.
 patch('app.js', line('const store = { get:'), (OUT / 'app.js').read_text().split('const store = { get:')[1].split('\n')[0].join(['const store = { get:', '']).replace("'rv.' + k", 'mine(k)'))
-patch('app.js', "import * as memory from './memory.js';", "import * as memory from './memory.js';\nimport { mine } from './who.js';\nimport { report } from './portal.js';")
+patch('app.js', "import * as memory from './memory.js';", "import * as memory from './memory.js';\nimport { mine } from './who.js';\nimport { report, onFlush } from './portal.js';")
 patch('memory.js', "const KEY = 'rv.memory'; let data = null;", "import { mine } from './who.js';\nconst KEY = mine('memory'); let data = null;")
 
 # Practice is told to the portal that opened this page (portal.js decides whether anyone is listening).
-patch('app.js', line('const record = () =>'), (OUT / 'app.js').read_text().split('const record = () =>')[1].split('\n')[0].join(['const record = () =>', '']) + "\nconst tell = () => { if (q && startedAt) report({ at: startedAt, seen, log, q }); };")
-patch('app.js', "const keepLive = () => { store.set('live', record()); };", "const keepLive = () => { store.set('live', record()); };\nsetInterval(() => { if (running) tell(); }, 60000);\ndocument.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && running) tell(); });")
-patch('app.js', 'running = false; clearInterval(ticker); clearInterval(quick); const id = recId,', 'tell(); running = false; clearInterval(ticker); clearInterval(quick); const id = recId,')
+patch('app.js', line('const record = () =>'), (OUT / 'app.js').read_text().split('const record = () =>')[1].split('\n')[0].join(['const record = () =>', '']) + "\nconst tell = (final = false) => { if (q && startedAt) report({ at: startedAt, said, log, end: seenAt, q }, final); };\nonFlush(() => { if (running) tell(true); });")
+patch('app.js', "const keepLive = () => { store.set('live', record()); };", "const keepLive = () => { store.set('live', record()); };\nsetInterval(() => { if (running) tell(); }, 30000);\ndocument.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && running) tell(); });")
+patch('app.js', 'running = false; clearInterval(ticker); clearInterval(quick); const id = recId,', 'tell(true); running = false; clearInterval(ticker); clearInterval(quick); const id = recId,')
 
 # One form of the model, the smaller one, kept beside the page.
 patch('worker.js', line('const PART = 8388608, FORMS ='), "const PART = 8388608, FORMS = { v3: { size: 116439240, path: 'model-s/', cache: 'zayd-model-v3' } };")
@@ -92,4 +92,12 @@ print('built', OUT)
 # Inside a portal the page cannot be isolated, so it must not ask to be, nor reload itself to try.
 patch('sw.js', '})().then(isolate));', "})().then(req.destination === 'iframe' ? (r) => r : isolate));")
 patch('app.js', '  if (!self.crossOriginIsolated && ', '  if (window.parent === window && !self.crossOriginIsolated && ')
-print('patched for embedding')
+
+# Saved-for-offline recitation is read by the service worker, so both must use one name.
+patch('app.js', "'ayah-revise-saved-v1'", "'zayd-saved-v1'")
+
+# Words recited: every word his place passes over, once for each time he goes over it.
+patch('app.js', 'let counted = new Set(), visit = 0;', "let counted = new Set(), visit = 0, said = new Set();\nfunction passed(i) { let k = seenAt >= 0 && i > seenAt && i - seenAt <= 60 ? seenAt + 1 : seenAt < 0 && i - ayahStart(i) <= 60 ? ayahStart(i) : i; for (; k <= i; k++) said.add(k + '@' + visit); }")
+patch('app.js', '  if (i < seenAt) visit++; seenAt = i;', '  if (i < seenAt) visit++; passed(i); seenAt = i;')
+patch('app.js', 'log = []; seen = new Set();', 'log = []; said = new Set(); seen = new Set();')
+patch('app.js', 'const tell = (final = false) => { ', 'const tell = (final = false) => { if (final && running && session && session.pos - 1 > seenAt && session.pos - 1 - seenAt <= 60) passed(session.pos - 1); ')
