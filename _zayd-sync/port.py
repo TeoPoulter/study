@@ -67,7 +67,7 @@ patch('worker.js', "  caches.delete('ayah-revise-model-v1').catch(() => {});\n",
 
 # Offline keeping, under its own names so it never disturbs another page on the same site.
 patch('sw.js', line("const APP = 'ayah-revise-app-v3'"), "const APP = 'zayd-app-v1', LIB = 'zayd-lib-v1', AUDIO = 'zayd-audio-v1', SAVED = 'zayd-saved-v1', WEEK = 7 * 86400000, MODEL = 'zayd-model-v3', SMALL = 'zayd-model-v3';\nconst ROOT = new URL('./', self.location.href).pathname;")
-patch('sw.js', "'manifest.webmanifest', '/style.css', '/theme.css', '/theme.js'];", "'manifest.webmanifest', 'theme.css', 'who.js', 'portal.js'];")
+patch('sw.js', "'manifest.webmanifest', '/style.css', '/theme.css', '/theme.js'];", "'manifest.webmanifest', 'theme.css', 'who.js', 'portal.js', 'lang.js'];")
 patch('sw.js', line('const isLib = '), r"const isLib = { test: (p) => p.startsWith(ROOT) && /^(?:(?:vendor|models|quran|cuts|fonts|voice)\/|(?:fb\.bin|vocab\.json|wbwmap\.json)$)/.test(p.slice(ROOT.length)) };")
 patch('sw.js', "/^ayah-revise-lib-v/", "/^zayd-lib-v/")
 patch('sw.js', "/^ayah-revise-/.test(k) && ![APP, LIB, AUDIO, SAVED, MODEL, SMALL, 'ayah-revise-audio-v1']", "/^zayd-/.test(k) && ![APP, LIB, AUDIO, SAVED, MODEL, SMALL]")
