@@ -385,3 +385,9 @@ Branch `hifz-sync`. This replaces the device-only storage described above.
 - Reminders are our own Web Push at even hours, 6am to 10pm London time, until the daily goal is done, plus one nudge if a timer runs past 90 minutes. At most 40 people can be registered.
 Checks: server tests in Node (push decrypted and signature verified, time zones, duplicates, clashing writes), app tests in Chromium and WebKit at three sizes against the real server code. Not yet tried on a real iPhone.
 Next step: owner's feedback; a friends' leaderboard can use the same service.
+
+## Zayd, Murājaʿah's revision companion (2 January 2027)
+
+/zayd/ is hands-free revision (recite from memory, corrections in a reciter's voice, spoken commands, test me, take turns, daily plan) beside the reader at /quran-reader/, which has a "Zayd" button in its top bar. It is unlisted and noindex. It is a copy of the Āyah Captions revision tool with no server: nothing is recorded or uploaded. Do not edit zayd/ by hand. Change _zayd-sync/ and run `python3 _zayd-sync/port.py <ayah-captions>`; the model parts in zayd/model-s/ come from _zayd-sync/model.mjs.
+
+The Madrasa Desk client portals open it inside their own page (madrasadesk-source, murajaah.php?zayd=1). zayd/portal.js sends that page the sūrah, āyāt, words, mistakes and seconds, only to https://portal.madrasadesk.co.uk.
